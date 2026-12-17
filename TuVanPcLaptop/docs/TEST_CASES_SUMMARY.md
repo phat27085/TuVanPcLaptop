@@ -4,7 +4,7 @@ Tài liệu này tổng hợp **37 ca kiểm thử (Test Cases)** sử dụng **
 
 ---
 
-## 1. Phân hệ Build PC (`PcBuilderServiceTests` — 15 Tests)
+## 1. Phân hệ Build PC (`PcBuilderServiceTests` — 17 Tests)
 
 | Mã TC | Tên Test Method | Kịch bản kiểm thử | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|
@@ -28,7 +28,7 @@ Tài liệu này tổng hợp **37 ca kiểm thử (Test Cases)** sử dụng **
 
 ---
 
-## 2. Phân hệ Tư vấn Laptop (`LaptopAdvisorServiceTests` — 17 Test Runs)
+## 2. Phân hệ Tư vấn Laptop (`LaptopAdvisorServiceTests` — 18 Test Runs)
 
 | Mã TC | Tên Test Method | Kịch bản kiểm thử | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|
