@@ -1,0 +1,93 @@
+@model ConsultationDetailViewModel
+@{
+    ViewData["Title"] = "Xem lại kết quả tư vấn";
+    var compareIds = string.Join(",", Model.Items.Take(3).Select(i => i.Snapshot.LaptopId));
+}
+
+<form id="antiForgeryForm" class="d-none">@Html.AntiForgeryToken()</form>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="bi bi-clock-history text-primary me-2"></i>Kết quả Tư vấn đã lưu</h3>
+        <div class="small text-muted">
+            Ngày tư vấn: @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm") •
+            Ngành: <strong>@Model.MajorName</strong> •
+            Ngân sách: <strong class="text-danger">@Model.BudgetVnd.ToVnd()</strong>
+            @if (!string.IsNullOrEmpty(Model.Priority))
+            {
+                <span>• Ưu tiên: <strong>@Model.Priority</strong></span>
+            }
+        </div>
+        @if (Model.SoftwareNames.Count > 0)
+        {
+            <div class="small mt-1">
+                Phần mềm đã chọn:
+                @foreach (var sw in Model.SoftwareNames)
+                {
+                    <span class="badge bg-light text-dark border me-1">@sw</span>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="d-flex gap-2">
+        @if (Model.Items.Count >= 2)
+        {
+            <a asp-controller="Laptop" asp-action="Compare" asp-route-ids="@compareIds" class="btn btn-primary btn-sm">
+                <i class="bi bi-bar-chart-line me-1"></i>So sánh Top máy này
+            </a>
+        }
+        <a asp-action="Profile" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại Trang cá nhân
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    @for (int i = 0; i < Model.Items.Count; i++)
+    {
+        var item = Model.Items[i];
+        var snap = item.Snapshot;
+        var lap = item.CurrentLaptop;
+
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-3">
+                    <div class="row align-items-center g-3">
+                        <div class="col-md-2 text-center">
+                            <span class="badge bg-dark me-1">#@(i + 1)</span>
+                            <img src="@snap.ImageUrl" alt="@snap.Model" height="64" class="img-fluid" />
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <h5 class="fw-bold mb-0">@snap.Brand @snap.Model</h5>
+                                <span class="badge bg-success">@snap.MatchPercent% Phù hợp</span>
+                            </div>
+                            <div class="text-danger fw-bold mt-1">@((lap?.PriceVnd ?? snap.PriceVnd).ToVnd())</div>
+                            @if (lap != null)
+                            {
+                                <div class="small text-muted mt-1">
+                                    @lap.CpuName • @lap.GpuName • @lap.RamGb GB RAM • @lap.SsdGb GB SSD • @lap.WeightKg kg
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-4 text-md-end d-flex justify-content-md-end gap-2">
+                            <button type="button" class="btn btn-sm @(item.IsFavorite ? "btn-danger" : "btn-outline-danger") btn-toggle-favorite"
+                                    data-laptop-id="@snap.LaptopId">
+                                <i class="bi @(item.IsFavorite ? "bi-bookmark-heart-fill" : "bi-bookmark-heart")"></i>
+                                <span class="fav-label">@(item.IsFavorite ? "Đã lưu" : "Nhắm tới")</span>
+                            </button>
+                            <a asp-controller="Laptop" asp-action="Details" asp-route-id="@snap.LaptopId" class="btn btn-sm btn-outline-primary">
+                                Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/laptop-advisor.js" asp-append-version="true"></script>
+}

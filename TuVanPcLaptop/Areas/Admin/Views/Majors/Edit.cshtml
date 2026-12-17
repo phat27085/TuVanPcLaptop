@@ -1,0 +1,15 @@
+@model Major
+@{
+    ViewData["Title"] = "Sửa Ngành học & Trọng số";
+}
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <partial name="_MajorForm" model="Model" />
+            <button type="submit" class="btn btn-primary btn-sm">Cập nhật</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Hủy</a>
+        </form>
+    </div>
+</div>

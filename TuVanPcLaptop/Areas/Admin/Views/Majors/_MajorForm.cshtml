@@ -1,0 +1,106 @@
+@model Major
+@{
+    var softwares = ViewBag.Softwares as List<Software> ?? new();
+    var selectedSw = ViewBag.SelectedSoftwareIds as int[] ?? Array.Empty<int>();
+}
+
+<div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <label asp-for="Code" class="form-label fw-semibold">Mã ngành</label>
+        <input asp-for="Code" class="form-control" placeholder="VD: AI_DS" />
+    </div>
+    <div class="col-md-5">
+        <label asp-for="Name" class="form-label fw-semibold">Tên ngành học</label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+    <div class="col-md-2">
+        <label asp-for="IconName" class="form-label fw-semibold">Icon Pixel</label>
+        <select asp-for="IconName" class="form-select">
+            <option value="pixel-it.svg">pixel-it.svg</option>
+            <option value="pixel-graphic.svg">pixel-graphic.svg</option>
+            <option value="pixel-arch.svg">pixel-arch.svg</option>
+            <option value="pixel-econ.svg">pixel-econ.svg</option>
+            <option value="pixel-office.svg">pixel-office.svg</option>
+        </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+        <div class="form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label fw-semibold">Kích hoạt</label>
+        </div>
+    </div>
+    <div class="col-12">
+        <label asp-for="Description" class="form-label fw-semibold">Mô tả</label>
+        <input asp-for="Description" class="form-control" />
+    </div>
+</div>
+
+<div class="card bg-light border mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">Trọng số chấm điểm Laptop (Tổng phải = 100%)</h6>
+            <span id="weightSumBadge" class="badge bg-success">Tổng: 100%</span>
+        </div>
+        <div class="row g-2">
+            <div class="col-4 col-md-2"><label class="small">CPU</label><input asp-for="WeightCpu" class="form-control form-control-sm weight-input" type="number" /></div>
+            <div class="col-4 col-md-2"><label class="small">GPU</label><input asp-for="WeightGpu" class="form-control form-control-sm weight-input" type="number" /></div>
+            <div class="col-4 col-md-2"><label class="small">RAM</label><input asp-for="WeightRam" class="form-control form-control-sm weight-input" type="number" /></div>
+            <div class="col-4 col-md-2"><label class="small">Di động</label><input asp-for="WeightPortability" class="form-control form-control-sm weight-input" type="number" /></div>
+            <div class="col-4 col-md-2"><label class="small">Màn hình</label><input asp-for="WeightDisplay" class="form-control form-control-sm weight-input" type="number" /></div>
+            <div class="col-4 col-md-2"><label class="small">Giá</label><input asp-for="WeightPrice" class="form-control form-control-sm weight-input" type="number" /></div>
+        </div>
+    </div>
+</div>
+
+<div class="card bg-light border mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">Tỷ lệ chia ngân sách Auto-Build PC (Tổng phải = 100%)</h6>
+            <span id="budgetSumBadge" class="badge bg-success">Tổng: 100%</span>
+        </div>
+        <div class="row g-2">
+            <div class="col-3 col-md"><label class="small">CPU %</label><input asp-for="BudgetCpuPct" class="form-control form-control-sm budget-input" type="number" /></div>
+            <div class="col-3 col-md"><label class="small">VGA %</label><input asp-for="BudgetGpuPct" class="form-control form-control-sm budget-input" type="number" /></div>
+            <div class="col-3 col-md"><label class="small">Main %</label><input asp-for="BudgetMainPct" class="form-control form-control-sm budget-input" type="number" /></div>
+            <div class="col-3 col-md"><label class="small">RAM %</label><input asp-for="BudgetRamPct" class="form-control form-control-sm budget-input" type="number" /></div>
+            <div class="col-3 col-md"><label class="small">SSD %</label><input asp-for="BudgetSsdPct" class="form-control form-control-sm budget-input" type="number" /></div>
+            <div class="col-3 col-md"><label class="small">PSU %</label><input asp-for="BudgetPsuPct" class="form-control form-control-sm budget-input" type="number" /></div>
+            <div class="col-3 col-md"><label class="small">Case %</label><input asp-for="BudgetCasePct" class="form-control form-control-sm budget-input" type="number" /></div>
+        </div>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label class="form-label fw-bold">Phần mềm cốt lõi của ngành</label>
+    <div class="row g-2">
+        @foreach (var sw in softwares)
+        {
+            <div class="col-6 col-md-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="selectedSoftwareIds" value="@sw.Id" id="msw_@sw.Id"
+                           @(selectedSw.Contains(sw.Id) ? "checked" : null) />
+                    <label class="form-check-label small" for="msw_@sw.Id">@sw.Name</label>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    (function () {
+        function updateSum(cls, badgeId) {
+            const sum = Array.from(document.querySelectorAll('.' + cls)).reduce((a, el) => a + (parseInt(el.value, 10) || 0), 0);
+            const badge = document.getElementById(badgeId);
+            if (badge) {
+                badge.textContent = 'Tổng: ' + sum + '%';
+                badge.className = 'badge ' + (sum === 100 ? 'bg-success' : 'bg-danger');
+            }
+        }
+        document.querySelectorAll('.weight-input').forEach(el => el.addEventListener('input', () => updateSum('weight-input', 'weightSumBadge')));
+        document.querySelectorAll('.budget-input').forEach(el => el.addEventListener('input', () => updateSum('budget-input', 'budgetSumBadge')));
+        updateSum('weight-input', 'weightSumBadge');
+        updateSum('budget-input', 'budgetSumBadge');
+    })();
+</script>

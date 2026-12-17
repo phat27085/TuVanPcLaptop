@@ -1,0 +1,38 @@
+﻿USE TuVanPcLaptopDB;
+GO
+UPDATE dbo.Laptops SET ImageUrl = N'/images/laptops/modern-14-c12mo-660vn.jpg' WHERE Model = N'Modern 14 C12MO-660VN';
+UPDATE dbo.Laptops SET ImageUrl = N'/images/laptops/inspiron-15-3530.jpg' WHERE Model = N'Inspiron 15 3530';
+UPDATE dbo.Laptops SET ImageUrl = N'/images/laptops/macbook-air-m2-13-inch-16gb-256gb.jpg' WHERE Model = N'MacBook Air M2 13 inch (16GB/256GB)';
+UPDATE dbo.Laptops SET ImageUrl = N'/images/laptops/ultrabook.svg' WHERE Model = N'Zenbook 14 OLED UX3405MA';
+UPDATE dbo.Laptops SET ImageUrl = N'/images/laptops/inspiron-14-plus-7430.jpg' WHERE Model = N'Inspiron 14 Plus 7430';
+UPDATE dbo.Laptops SET ImageUrl = N'/images/laptops/macbook-air-m3-13-inch-16gb-512gb.jpg' WHERE Model = N'MacBook Air M3 13 inch (16GB/512GB)';
+UPDATE dbo.Laptops SET ImageUrl = N'/images/laptops/latitude-5440.jpg' WHERE Model = N'Latitude 5440';
+UPDATE dbo.Laptops SET ImageUrl = N'/images/laptops/xps-13-9340.jpg' WHERE Model = N'XPS 13 9340';
+UPDATE dbo.Laptops SET ImageUrl = N'/images/laptops/macbook-pro-14-m3-16gb-512gb.jpg' WHERE Model = N'MacBook Pro 14 M3 (16GB/512GB)';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/mainboard-asus-rog-strix-b650e-i-gaming-wifi.jpg' WHERE Name = N'ASUS ROG STRIX B650E-I GAMING WIFI';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/ram-kingston-fury-beast-16gb-2x8gb-ddr4-3200.jpg' WHERE Name = N'Kingston Fury Beast 16GB (2x8GB) DDR4 3200';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/ram-kingston-fury-beast-32gb-2x16gb-ddr4-3600.jpg' WHERE Name = N'Kingston Fury Beast 32GB (2x16GB) DDR4 3600';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/ram-corsair-vengeance-32gb-2x16gb-ddr5-5600.jpg' WHERE Name = N'Corsair Vengeance 32GB (2x16GB) DDR5 5600';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/ram-g-skill-trident-z5-neo-32gb-2x16gb-ddr5-6000.jpg' WHERE Name = N'G.Skill Trident Z5 Neo 32GB (2x16GB) DDR5 6000';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/ram-teamgroup-t-force-delta-rgb-32gb-ddr5-6000.jpg' WHERE Name = N'TeamGroup T-Force Delta RGB 32GB DDR5 6000';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/vga-gigabyte-geforce-rtx-3050-windforce-oc-6gb.jpg' WHERE Name = N'Gigabyte GeForce RTX 3050 Windforce OC 6GB';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/vga-gigabyte-geforce-rtx-4070-windforce-oc-12gb.jpg' WHERE Name = N'Gigabyte GeForce RTX 4070 Windforce OC 12GB';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/default-vga.svg' WHERE Name = N'ASUS TUF Gaming RTX 4070 SUPER 12GB';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/vga-sapphire-pulse-radeon-rx-7700-xt-12gb.jpg' WHERE Name = N'Sapphire Pulse Radeon RX 7700 XT 12GB';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/ssd-kingston-nv2-500gb-pcie-4-0-nvme.jpg' WHERE Name = N'Kingston NV2 500GB PCIe 4.0 NVMe';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/ssd-wd-blue-sn580-500gb-pcie-4-0-nvme.jpg' WHERE Name = N'WD Blue SN580 500GB PCIe 4.0 NVMe';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/ssd-kingston-nv2-1tb-pcie-4-0-nvme.jpg' WHERE Name = N'Kingston NV2 1TB PCIe 4.0 NVMe';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/ssd-wd-black-sn770-1tb-pcie-4-0-nvme.jpg' WHERE Name = N'WD Black SN770 1TB PCIe 4.0 NVMe';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/ssd-samsung-980-pro-1tb-pcie-4-0-nvme.jpg' WHERE Name = N'Samsung 980 PRO 1TB PCIe 4.0 NVMe';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/ssd-lexar-nm790-1tb-pcie-4-0-nvme.jpg' WHERE Name = N'Lexar NM790 1TB PCIe 4.0 NVMe';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/ssd-samsung-990-pro-2tb-pcie-4-0-nvme.jpg' WHERE Name = N'Samsung 990 PRO 2TB PCIe 4.0 NVMe';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/psu-cooler-master-mwe-450-bronze-v2-450w.jpg' WHERE Name = N'Cooler Master MWE 450 Bronze V2 450W';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/psu-msi-mag-a550bn-550w-80-plus-bronze.jpg' WHERE Name = N'MSI MAG A550BN 550W 80 Plus Bronze';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/psu-deepcool-pk650d-650w-80-plus-bronze.jpg' WHERE Name = N'DeepCool PK650D 650W 80 Plus Bronze';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/psu-corsair-cx650-650w-80-plus-bronze.jpg' WHERE Name = N'Corsair CX650 650W 80 Plus Bronze';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/psu-msi-mag-a750bn-pcie5-750w.jpg' WHERE Name = N'MSI MAG A750BN PCIE5 750W';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/psu-corsair-rm750e-750w-80-plus-gold.jpg' WHERE Name = N'Corsair RM750e 750W 80 Plus Gold';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/psu-asus-tuf-gaming-850w-gold.jpg' WHERE Name = N'ASUS TUF Gaming 850W Gold';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/case-xigmatek-nyx-3f-matx.jpg' WHERE Name = N'Xigmatek NYX 3F (mATX)';
+UPDATE dbo.PcComponents SET ImageUrl = N'/images/components/case-montech-air-100-lite-matx.jpg' WHERE Name = N'Montech AIR 100 LITE (mATX)';
+GO

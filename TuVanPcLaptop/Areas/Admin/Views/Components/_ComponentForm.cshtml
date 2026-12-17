@@ -1,0 +1,27 @@
+@model PcComponent
+<div asp-validation-summary="All" class="text-danger small mb-3"></div>
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <label class="form-label small fw-semibold">Loại linh kiện</label>
+        <select asp-for="Category" class="form-select">
+            <option value="CPU">CPU</option><option value="Mainboard">Mainboard</option><option value="RAM">RAM</option>
+            <option value="VGA">VGA</option><option value="SSD">SSD</option><option value="PSU">PSU</option>
+            <option value="Case">Case</option><option value="Monitor">Monitor</option>
+        </select>
+    </div>
+    <div class="col-md-3"><label class="form-label small fw-semibold">Hãng</label><input asp-for="Brand" class="form-control" /></div>
+    <div class="col-md-6"><label class="form-label small fw-semibold">Tên linh kiện</label><input asp-for="Name" class="form-control" /></div>
+    <div class="col-md-3"><label class="form-label small fw-semibold">Giá (VNĐ)</label><input asp-for="PriceVnd" class="form-control" type="number" /></div>
+    <div class="col-md-3"><label class="form-label small fw-semibold">Socket (LGA1700/AM4/AM5)</label><input asp-for="Socket" class="form-control" /></div>
+    <div class="col-md-3"><label class="form-label small fw-semibold">RamType (DDR4/DDR5)</label><input asp-for="RamType" class="form-control" /></div>
+    <div class="col-md-3"><label class="form-label small fw-semibold">FormFactor (ATX/mATX/ITX)</label><input asp-for="FormFactor" class="form-control" /></div>
+    <div class="col-md-3"><label class="form-label small fw-semibold">TDP (W)</label><input asp-for="TdpWatt" class="form-control" type="number" /></div>
+    <div class="col-md-3"><label class="form-label small fw-semibold">Công suất PSU (W)</label><input asp-for="PsuWattage" class="form-control" type="number" /></div>
+    <div class="col-md-3"><label class="form-label small fw-semibold">Điểm hiệu năng (1-100)</label><input asp-for="PerformanceScore" class="form-control" type="number" /></div>
+    <div class="col-md-3 d-flex align-items-end">
+        <div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label small fw-semibold">Đang bán</label></div>
+    </div>
+    <div class="col-md-6"><label class="form-label small fw-semibold">Đường dẫn ảnh</label><input asp-for="ImageUrl" class="form-control" /></div>
+    <div class="col-md-6"><label class="form-label small fw-semibold">Tải ảnh mới (.jpg/.png/.webp ≤ 2MB)</label><input type="file" name="imageFile" class="form-control" accept=".jpg,.jpeg,.png,.webp" /></div>
+    <div class="col-12"><label class="form-label small fw-semibold">Tóm tắt thông số</label><input asp-for="SpecsSummary" class="form-control" /></div>
+</div>

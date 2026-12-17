@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 112" shape-rendering="crispEdges">
+  <!-- Nền phòng công nghệ ban đêm -->
+  <rect width="160" height="112" fill="#0f172a"/>
+  <rect x="0" y="0" width="160" height="84" fill="#1e293b"/>
+  <!-- Lưới pixel nền nhẹ -->
+  <rect x="8" y="8" width="144" height="2" fill="#334155"/>
+  <rect x="8" y="10" width="2" height="68" fill="#334155"/>
+  <!-- Mặt bàn gỗ tối hiện đại -->
+  <rect x="0" y="84" width="160" height="4" fill="#475569"/>
+  <rect x="0" y="88" width="160" height="24" fill="#1e293b"/>
+  <!-- Bàn phím & Chuột pixel -->
+  <rect x="18" y="92" width="44" height="8" fill="#0f172a"/>
+  <rect x="20" y="94" width="40" height="4" fill="#38bdf8" opacity="0.55"/>
+  <rect x="68" y="93" width="8" height="7" fill="#0f172a"/>
+  <rect x="70" y="94" width="4" height="2" fill="#22c55e"/>
+</svg>

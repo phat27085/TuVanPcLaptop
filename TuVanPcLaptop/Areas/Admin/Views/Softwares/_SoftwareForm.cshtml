@@ -1,0 +1,16 @@
+@model Software
+<div asp-validation-summary="All" class="text-danger small mb-3"></div>
+<div class="row g-3 mb-3">
+    <div class="col-md-5"><label asp-for="Name" class="form-label fw-semibold">Tên phần mềm</label><input asp-for="Name" class="form-control" /></div>
+    <div class="col-md-4"><label asp-for="Category" class="form-label fw-semibold">Nhóm</label><input asp-for="Category" class="form-control" /></div>
+    <div class="col-md-3 d-flex align-items-end">
+        <div class="form-check"><input asp-for="NeedDedicatedGpu" class="form-check-input" /><label asp-for="NeedDedicatedGpu" class="form-check-label fw-semibold">Cần GPU rời</label></div>
+    </div>
+    <div class="col-md-2"><label class="form-label small">Min RAM (GB)</label><input asp-for="MinRamGb" class="form-control" type="number" /></div>
+    <div class="col-md-2"><label class="form-label small">Rec RAM (GB)</label><input asp-for="RecRamGb" class="form-control" type="number" /></div>
+    <div class="col-md-2"><label class="form-label small">Min CPU (1-100)</label><input asp-for="MinCpuScore" class="form-control" type="number" /></div>
+    <div class="col-md-2"><label class="form-label small">Rec CPU (1-100)</label><input asp-for="RecCpuScore" class="form-control" type="number" /></div>
+    <div class="col-md-2"><label class="form-label small">Min GPU (1-100)</label><input asp-for="MinGpuScore" class="form-control" type="number" /></div>
+    <div class="col-md-2"><label class="form-label small">Rec GPU (1-100)</label><input asp-for="RecGpuScore" class="form-control" type="number" /></div>
+    <div class="col-12"><label asp-for="Description" class="form-label fw-semibold">Mô tả</label><input asp-for="Description" class="form-control" /></div>
+</div>

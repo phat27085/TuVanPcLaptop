@@ -1,0 +1,57 @@
+<div id="aiChatRoot" class="ai-chat-root">
+    <!-- Nút mở khung chat nổi góc dưới phải -->
+    <button type="button" id="aiChatToggleBtn" class="ai-chat-fab" aria-label="Mở Trợ lý Pixel AI">
+        <img src="/images/pixel/mascot-pc.svg" alt="Pixel AI" class="ai-fab-icon" />
+        <span class="ai-fab-label">Hỏi Trợ lý AI</span>
+    </button>
+
+    <!-- Cửa sổ chat -->
+    <div id="aiChatPanel" class="ai-chat-panel d-none" role="dialog" aria-label="Trợ lý Pixel AI">
+        <div class="ai-chat-header">
+            <div class="d-flex align-items-center gap-2">
+                <div class="ai-avatar-box">
+                    <img src="/images/pixel/mascot-pc.svg" alt="Pixel Mascot" width="28" height="28" />
+                </div>
+                <div>
+                    <div class="fw-bold text-white lh-sm" style="font-size:0.95rem;">Trợ lý Pixel AI</div>
+                    <div class="text-white-50" style="font-size:0.72rem;" id="aiChatModeLabel">Sẵn sàng tư vấn Laptop &amp; PC</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+                <button type="button" id="aiChatClearBtn" class="btn btn-sm text-white-50 p-1" title="Xóa lịch sử chat">
+                    <i class="bi bi-trash3"></i>
+                </button>
+                <button type="button" id="aiChatCloseBtn" class="btn btn-sm text-white p-1" title="Đóng">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="aiChatMessages" class="ai-chat-messages">
+            <!-- Tin nhắn sẽ được render bằng ai-chat.js -->
+        </div>
+
+        <div id="aiQuickPrompts" class="ai-quick-prompts">
+            <div class="text-muted fw-semibold mb-1" style="font-size:0.72rem;">Gợi ý hỏi nhanh:</div>
+            <div class="d-flex flex-column gap-1">
+                <button type="button" class="ai-quick-btn" data-prompt="Học năm 1 CNTT, 18 triệu nên mua laptop nào?">
+                    <i class="bi bi-laptop text-primary me-1"></i>Học năm 1 CNTT, 18 triệu nên mua laptop nào?
+                </button>
+                <button type="button" class="ai-quick-btn" data-prompt="20 triệu học Đồ họa nên mua Laptop hay Build PC?">
+                    <i class="bi bi-palette text-info me-1"></i>20 triệu học Đồ họa nên mua Laptop hay Build PC?
+                </button>
+                <button type="button" class="ai-quick-btn" data-prompt="Máy 8GB RAM có chạy nổi Docker và Android Studio không?">
+                    <i class="bi bi-lightning-charge text-warning me-1"></i>Máy 8GB RAM có chạy nổi Docker và Android Studio không?
+                </button>
+            </div>
+        </div>
+
+        <form id="aiChatForm" class="ai-chat-input-bar">
+            <input type="text" id="aiChatInput" class="form-control form-control-sm border-0 bg-transparent shadow-none"
+                   placeholder="Hỏi về laptop, ngành học, build PC..." autocomplete="off" maxlength="500" />
+            <button type="submit" id="aiChatSendBtn" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,92 @@
+@model PcBuilderShareViewModel
+@{
+    ViewData["Title"] = $"Cấu hình PC: {Model.Build.BuildName}";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2 no-print">
+    <div>
+        <h2 class="fw-bold mb-1">@Model.Build.BuildName</h2>
+        <div class="small text-muted">
+            Mã chia sẻ: <code>@Model.Build.ShareCode</code> •
+            Ngành: <strong>@(Model.Build.Major?.Name ?? "Tùy chỉnh")</strong> •
+            Ngày tạo: @Model.Build.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" asp-route-loadShareCode="@Model.Build.ShareCode" class="btn btn-primary btn-sm">
+            <i class="bi bi-pencil-square me-1"></i>Nạp vào Build PC để chỉnh sửa
+        </a>
+        <button type="button" class="btn btn-outline-dark btn-sm" onclick="window.print()">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Xuất phiếu PDF
+        </button>
+    </div>
+</div>
+
+<div class="print-only text-center mb-4">
+    <h2 class="fw-bold mb-1">PHIẾU CẤU HÌNH PC — TƯ VẤN PC &amp; LAPTOP</h2>
+    <div>@Model.Build.BuildName (Mã: @Model.Build.ShareCode)</div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Loại linh kiện</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Thông số kỹ thuật</th>
+                    <th class="text-end">Đơn giá</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Build.Items)
+                {
+                    <tr>
+                        <td class="fw-bold">@item.SlotCategory</td>
+                        <td>@item.PcComponent.Name <span class="badge bg-light text-dark border">@item.PcComponent.Brand</span></td>
+                        <td class="small text-muted">@item.PcComponent.SpecsSummary</td>
+                        <td class="text-end fw-bold text-danger">@item.UnitPriceVnd.ToVnd()</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="table-light">
+                    <th colspan="3" class="text-end">Tổng công suất ước tính: @Model.Validation.EstimatedWattage W | TỔNG TIỀN:</th>
+                    <th class="text-end text-danger fs-5">@Model.Build.TotalPrice.ToVnd()</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h6 class="fw-bold mb-2">Đánh giá tương thích &amp; Hiệu năng</h6>
+        @if (Model.Validation.OverallStatus == "ok")
+        {
+            <div class="text-success fw-semibold">✅ Cấu hình tương thích hoàn hảo 100% (Socket, RAM, Case, PSU).</div>
+        }
+        else if (Model.Validation.OverallStatus == "incomplete")
+        {
+            <div class="text-primary fw-semibold">ℹ️ Đang hoàn thiện cấu hình (@Model.Validation.EssentialSelectedCount/@Model.Validation.EssentialTotalCount linh kiện thiết yếu) — Các linh kiện đã chọn hiện tương thích tốt.</div>
+        }
+        else if (Model.Validation.OverallStatus == "empty")
+        {
+            <div class="text-muted">Chưa có linh kiện nào trong cấu hình.</div>
+        }
+        else
+        {
+            <ul class="mb-0 small">
+                @foreach (var e in Model.Validation.Errors) { <li class="text-danger fw-semibold">❌ @e</li> }
+                @foreach (var w in Model.Validation.Warnings) { <li class="text-warning-emphasis">⚠️ @w</li> }
+            </ul>
+        }
+    </div>
+</div>
+
+@if (Model.AutoPrint)
+{
+    @section Scripts {
+        <script>window.addEventListener('load', () => setTimeout(() => window.print(), 300));</script>
+    }
+}

@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+}
+
+<div class="alert alert-danger shadow-sm">
+    <h4 class="alert-heading"><i class="bi bi-shield-x me-2"></i>Truy cập bị từ chối</h4>
+    <p class="mb-0">Tài khoản của bạn không có quyền truy cập chức năng này. Vui lòng đăng nhập bằng tài khoản Quản trị viên (Admin).</p>
+</div>
+<a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-sm">Về Trang chủ</a>

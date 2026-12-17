@@ -1,0 +1,14 @@
+@model Major
+@{
+    ViewData["Title"] = "Thêm Ngành học";
+}
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <partial name="_MajorForm" model="Model" />
+            <button type="submit" class="btn btn-primary btn-sm">Lưu ngành học</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Hủy</a>
+        </form>
+    </div>
+</div>

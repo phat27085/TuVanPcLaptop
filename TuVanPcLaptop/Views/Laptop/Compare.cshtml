@@ -1,0 +1,315 @@
+@using System.Text.Json
+@model LaptopCompareViewModel
+@{
+    ViewData["Title"] = "So sánh Laptop & Biểu đồ Radar";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-bar-chart-line text-primary me-2"></i>So sánh 2–3 Mẫu Laptop</h2>
+        <p class="text-muted mb-0">Ô được tô xanh là thông số vượt trội hơn (hoặc nhẹ hơn / giá tốt hơn).</p>
+    </div>
+    <a asp-action="Advisor" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Quay lại Tư vấn
+    </a>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.DatabaseWarning))
+{
+    <div class="alert alert-warning shadow-sm">@Model.DatabaseWarning</div>
+}
+else
+{
+    <div class="card border-0 shadow-sm mb-4 no-print">
+        <div class="card-body">
+            <form id="comparePickerForm" class="row g-2 align-items-end">
+                @for (int slot = 0; slot < 3; slot++)
+                {
+                    int currentId = slot < Model.SelectedIds.Count ? Model.SelectedIds[slot] : 0;
+                    <div class="col-md-4 col-lg-3">
+                        <label class="form-label small fw-semibold">Máy @(slot + 1) @(slot == 2 ? "(Tùy chọn)" : "")</label>
+                        <select class="form-select form-select-sm compare-slot-select">
+                            @if (slot == 2) { <option value="">-- Không chọn máy 3 --</option> }
+                            @foreach (var lap in Model.AllLaptops)
+                            {
+                                <option value="@lap.Id" selected="@(lap.Id == currentId)">
+                                    @lap.Brand @lap.Model (@lap.PriceVnd.ToVnd())
+                                </option>
+                            }
+                        </select>
+                    </div>
+                }
+                <div class="col-md-12 col-lg-3">
+                    <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold">
+                        <i class="bi bi-arrow-repeat me-1"></i>Cập nhật so sánh
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.SelectedLaptops.Count >= 2)
+    {
+        var cheapest = Model.SelectedLaptops.OrderBy(x => x.Laptop.PriceVnd).First().Laptop;
+        var strongest = Model.SelectedLaptops.OrderByDescending(x => x.Laptop.CpuScore + x.Laptop.GpuScore).First().Laptop;
+        var mostPortable = Model.SelectedLaptops.OrderByDescending(x => x.Laptop.PortabilityScore).First().Laptop;
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body py-3 px-4">
+                <div class="fw-bold small text-uppercase text-primary mb-2">
+                    <i class="bi bi-lightning-charge-fill me-1"></i>Tóm tắt lựa chọn nhanh
+                </div>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <div class="p-2 px-3 rounded-3 bg-light border h-100">
+                            <div class="small text-muted">Tiết kiệm nhất</div>
+                            <div class="fw-bold text-dark small">@cheapest.Brand @cheapest.Model</div>
+                            <div class="text-success fw-bold small price-tabular">@cheapest.PriceVnd.ToVnd()</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 px-3 rounded-3 bg-light border h-100">
+                            <div class="small text-muted">Hiệu năng CPU/GPU mạnh nhất</div>
+                            <div class="fw-bold text-dark small">@strongest.Brand @strongest.Model</div>
+                            <div class="text-primary fw-bold small">CPU @strongest.CpuScore/100 • GPU @strongest.GpuScore/100</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 px-3 rounded-3 bg-light border h-100">
+                            <div class="small text-muted">Cơ động &amp; Pin tốt nhất</div>
+                            <div class="fw-bold text-dark small">@mostPortable.Brand @mostPortable.Model</div>
+                            <div class="text-info-emphasis fw-bold small">@mostPortable.WeightKg kg • ~@mostPortable.BatteryHours giờ</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white fw-bold py-3">Bảng đối chiếu thông số kỹ thuật</div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle mb-0 text-center">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-start align-middle">Tiêu chí</th>
+                                    @foreach (var item in Model.SelectedLaptops)
+                                    {
+                                        <th class="compare-col-header" style="min-width: 170px;">
+                                            <div class="compare-img-box mb-2">
+                                                <img src="@item.Laptop.ImageUrl" alt="@item.Laptop.Brand @item.Laptop.Model"
+                                                     onerror="this.onerror=null;this.src='/images/laptops/ultrabook.svg';" />
+                                            </div>
+                                            <div class="fw-bold small mb-2 compare-title-slot">@item.Laptop.Brand @item.Laptop.Model</div>
+                                            <a asp-action="Details" asp-route-id="@item.Laptop.Id" class="btn btn-xs btn-outline-primary btn-sm py-0 px-2">
+                                                Xem chi tiết
+                                            </a>
+                                        </th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    bool diffPrice = Model.SelectedLaptops.Select(x => x.Laptop.PriceVnd).Distinct().Count() > 1;
+                                    bool diffCpu = Model.SelectedLaptops.Select(x => x.Laptop.CpuScore).Distinct().Count() > 1;
+                                    bool diffGpu = Model.SelectedLaptops.Select(x => x.Laptop.GpuScore).Distinct().Count() > 1;
+                                    bool diffRam = Model.SelectedLaptops.Select(x => x.Laptop.RamGb).Distinct().Count() > 1;
+                                    bool diffSsd = Model.SelectedLaptops.Select(x => x.Laptop.SsdGb).Distinct().Count() > 1;
+                                    bool diffGamut = Model.SelectedLaptops.Select(x => x.Laptop.ColorGamutPercent).Distinct().Count() > 1;
+                                    bool diffWeight = Model.SelectedLaptops.Select(x => x.Laptop.WeightKg).Distinct().Count() > 1;
+                                    bool diffBattery = Model.SelectedLaptops.Select(x => x.Laptop.BatteryHours).Distinct().Count() > 1;
+                                    bool diffRamUpgrade = Model.SelectedLaptops.Select(x => x.Laptop.IsRamUpgradeable).Distinct().Count() > 1;
+                                }
+                                <tr>
+                                    <th class="text-start bg-light">Giá bán</th>
+                                    @foreach (var item in Model.SelectedLaptops)
+                                    {
+                                        var win = diffPrice && item.Laptop.PriceVnd == Model.LowestPrice;
+                                        <td class="@(win ? "compare-winner" : "") price-tabular fw-semibold">
+                                            @item.Laptop.PriceVnd.ToVnd()
+                                            @if (win) { <i class="bi bi-check-circle-fill ms-1"></i> }
+                                        </td>
+                                    }
+                                </tr>
+                                <tr>
+                                    <th class="text-start bg-light">CPU (Điểm)</th>
+                                    @foreach (var item in Model.SelectedLaptops)
+                                    {
+                                        var win = diffCpu && item.Laptop.CpuScore == Model.BestCpuScore;
+                                        <td class="@(win ? "compare-winner" : "")">
+                                            <div class="small">@item.Laptop.CpuName</div>
+                                            <strong>@item.Laptop.CpuScore / 100</strong>
+                                        </td>
+                                    }
+                                </tr>
+                                <tr>
+                                    <th class="text-start bg-light">GPU (Điểm)</th>
+                                    @foreach (var item in Model.SelectedLaptops)
+                                    {
+                                        var win = diffGpu && item.Laptop.GpuScore == Model.BestGpuScore;
+                                        <td class="@(win ? "compare-winner" : "")">
+                                            <div class="small">@item.Laptop.GpuName</div>
+                                            <strong>@item.Laptop.GpuScore / 100</strong>
+                                        </td>
+                                    }
+                                </tr>
+                                <tr>
+                                    <th class="text-start bg-light">RAM</th>
+                                    @foreach (var item in Model.SelectedLaptops)
+                                    {
+                                        <td class="@(diffRam && item.Laptop.RamGb == Model.BestRamGb ? "compare-winner" : "")">@item.Laptop.RamGb GB</td>
+                                    }
+                                </tr>
+                                <tr>
+                                    <th class="text-start bg-light">Khả năng nâng cấp RAM</th>
+                                    @foreach (var item in Model.SelectedLaptops)
+                                    {
+                                        var win = diffRamUpgrade && item.Laptop.IsRamUpgradeable;
+                                        <td class="@(win ? "compare-winner" : "")">
+                                            @(item.Laptop.IsRamUpgradeable ? "Có thể nâng cấp" : "RAM hàn chết")
+                                        </td>
+                                    }
+                                </tr>
+                                <tr>
+                                    <th class="text-start bg-light">SSD NVMe</th>
+                                    @foreach (var item in Model.SelectedLaptops)
+                                    {
+                                        <td class="@(diffSsd && item.Laptop.SsdGb == Model.BestSsdGb ? "compare-winner" : "")">@item.Laptop.SsdGb.ToStorageText()</td>
+                                    }
+                                </tr>
+                                <tr>
+                                    <th class="text-start bg-light">
+                                        Độ phủ màu
+                                        <i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="Độ chuẩn màu sắc của màn hình: 100% sRGB hiển thị màu tươi và chính xác (cần cho thiết kế/chỉnh ảnh), còn 45–65% chỉ phù hợp học tập và lập trình cơ bản."></i>
+                                    </th>
+                                    @foreach (var item in Model.SelectedLaptops)
+                                    {
+                                        <td class="@(diffGamut && item.Laptop.ColorGamutPercent == Model.BestColorGamut ? "compare-winner" : "")">@item.Laptop.ColorGamutPercent% sRGB</td>
+                                    }
+                                </tr>
+                                <tr>
+                                    <th class="text-start bg-light">Trọng lượng (nhẹ hơn)</th>
+                                    @foreach (var item in Model.SelectedLaptops)
+                                    {
+                                        <td class="@(diffWeight && item.Laptop.WeightKg == Model.LightestWeightKg ? "compare-winner" : "")">@item.Laptop.WeightKg kg</td>
+                                    }
+                                </tr>
+                                <tr>
+                                    <th class="text-start bg-light">Thời lượng pin</th>
+                                    @foreach (var item in Model.SelectedLaptops)
+                                    {
+                                        <td class="@(diffBattery && item.Laptop.BatteryHours == Model.BestBatteryHours ? "compare-winner" : "")">~@item.Laptop.BatteryHours giờ</td>
+                                    }
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white fw-bold py-3">
+                        <i class="bi bi-diagram-3 text-primary me-1"></i>Biểu đồ Radar 5 trục (Thang 0–100)
+                    </div>
+                    <div class="card-body d-flex align-items-center justify-content-center">
+                        <div style="width:100%; max-width:420px; height:380px;">
+                            <canvas id="laptopRadarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById('comparePickerForm');
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const ids = [];
+                    document.querySelectorAll('.compare-slot-select').forEach(s => {
+                        if (s.value && !ids.includes(s.value)) ids.push(s.value);
+                    });
+                    if (ids.length < 2) {
+                        window.showToast?.('Vui lòng chọn ít nhất 2 mẫu Laptop khác nhau để so sánh.', 'warning');
+                        return;
+                    }
+                    window.location.href = '/Laptop/Compare?ids=' + ids.join(',');
+                });
+            }
+
+            const canvas = document.getElementById('laptopRadarChart');
+            if (canvas && typeof Chart !== 'undefined') {
+                const seriesData = @Html.Raw(JsonSerializer.Serialize(
+                    Model.SelectedLaptops.Select(x => new
+                    {
+                        label = $"{x.Laptop.Brand} {x.Laptop.Model}",
+                        data = new[] { x.Laptop.CpuScore, x.Laptop.GpuScore, x.RamStorageScore, x.Laptop.PortabilityScore, x.Laptop.DisplayScore }
+                    })
+                ));
+
+                const palette = [
+                    { border: '#2563eb', bg: 'rgba(37, 99, 235, 0.18)' },
+                    { border: '#dc2626', bg: 'rgba(220, 38, 38, 0.18)' },
+                    { border: '#16a34a', bg: 'rgba(22, 163, 74, 0.18)' }
+                ];
+
+                const getThemeChartColors = () => {
+                    const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+                    return {
+                        text: isDark ? '#cbd5e1' : '#334155',
+                        grid: isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(15, 23, 42, 0.12)',
+                        tickBackdrop: isDark ? '#111827' : '#ffffff'
+                    };
+                };
+
+                const colors = getThemeChartColors();
+                const radarChart = new Chart(canvas, {
+                    type: 'radar',
+                    data: {
+                        labels: ['CPU', 'GPU', 'RAM / SSD', 'Di động', 'Màn hình'],
+                        datasets: seriesData.map((s, idx) => ({
+                            label: s.label,
+                            data: s.data,
+                            borderColor: palette[idx % palette.length].border,
+                            backgroundColor: palette[idx % palette.length].bg,
+                            borderWidth: 2,
+                            pointRadius: 3
+                        }))
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                min: 0,
+                                max: 100,
+                                pointLabels: { color: colors.text, font: { weight: '600' } },
+                                ticks: { stepSize: 20, color: colors.text, backdropColor: colors.tickBackdrop },
+                                grid: { color: colors.grid },
+                                angleLines: { color: colors.grid }
+                            }
+                        },
+                        plugins: { legend: { position: 'bottom', labels: { color: colors.text } } }
+                    }
+                });
+
+                window.addEventListener('sta-theme-changed', () => {
+                    const c = getThemeChartColors();
+                    radarChart.options.scales.r.pointLabels.color = c.text;
+                    radarChart.options.scales.r.ticks.color = c.text;
+                    radarChart.options.scales.r.ticks.backdropColor = c.tickBackdrop;
+                    radarChart.options.scales.r.grid.color = c.grid;
+                    radarChart.options.scales.r.angleLines.color = c.grid;
+                    radarChart.options.plugins.legend.labels.color = c.text;
+                    radarChart.update();
+                });
+            }
+        })();
+    </script>
+}

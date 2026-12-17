@@ -1,0 +1,303 @@
+using Microsoft.EntityFrameworkCore;
+using TuVanPcLaptop.Data;
+using TuVanPcLaptop.Models;
+using TuVanPcLaptop.Services;
+using Xunit;
+
+namespace TuVanPcLaptop.Tests
+{
+    public class LaptopAdvisorServiceTests
+    {
+        private static ApplicationDbContext CreateInMemoryDb()
+        {
+            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+            return new ApplicationDbContext(options);
+        }
+
+        private static Major MakeItMajor() => new()
+        {
+            Id = 1, Code = "IT", Name = "Công nghệ Thông tin", IsActive = true,
+            WeightCpu = 30, WeightGpu = 10, WeightRam = 25, WeightPortability = 15, WeightDisplay = 10, WeightPrice = 10,
+            BudgetCpuPct = 28, BudgetGpuPct = 18, BudgetMainPct = 15, BudgetRamPct = 15, BudgetSsdPct = 10, BudgetPsuPct = 8, BudgetCasePct = 6
+        };
+
+        private static Laptop MakeLaptop(
+            int id, string model, decimal price, int cpuScore = 75, int gpuScore = 50, bool hasGpu = false,
+            int ram = 16, int ssd = 512, int gamut = 100, decimal weight = 1.5m, decimal battery = 9.0m,
+            int portScore = 82, int dispScore = 85, bool ramUpgradeable = true) => new()
+        {
+            Id = id, Brand = "TestBrand", Model = model, PriceVnd = price,
+            CpuName = "Test CPU", CpuScore = cpuScore,
+            GpuName = hasGpu ? "RTX 4060 8GB" : "Iris Xe", GpuScore = gpuScore, HasDedicatedGpu = hasGpu,
+            RamGb = ram, SsdGb = ssd, ScreenSizeInch = 14.0m, ColorGamutPercent = gamut,
+            WeightKg = weight, BatteryHours = battery, PortabilityScore = portScore, DisplayScore = dispScore,
+            IsRamUpgradeable = ramUpgradeable, IsActive = true, Description = "Test laptop"
+        };
+
+        [Theory]
+        [InlineData(AdvisorPriority.Balanced)]
+        [InlineData(AdvisorPriority.Performance)]
+        [InlineData(AdvisorPriority.Portability)]
+        [InlineData(AdvisorPriority.Display)]
+        [InlineData(AdvisorPriority.Budget)]
+        public async Task RecommendAsync_AllPriorities_NormalizeWeightsTo100(AdvisorPriority priority)
+        {
+            using var db = CreateInMemoryDb();
+            db.Majors.Add(MakeItMajor());
+            db.Laptops.Add(MakeLaptop(1, "Laptop A", 18_000_000m));
+            await db.SaveChangesAsync();
+
+            var svc = new LaptopAdvisorService(db);
+            var res = await svc.RecommendAsync(new LaptopAdvisorRequest
+            {
+                MajorId = 1, MinBudget = 12_000_000m, MaxBudget = 24_000_000m, Priority = priority
+            });
+
+            var w = res.NormalizedWeights;
+            var sum = w.Cpu + w.Gpu + w.Ram + w.Portability + w.Display + w.Price;
+            Assert.InRange(sum, 99.5, 100.5);
+        }
+
+        [Fact]
+        public async Task RecommendAsync_PriceScore_DecreasesLinearlyTowardMaxBudget()
+        {
+            using var db = CreateInMemoryDb();
+            db.Majors.Add(MakeItMajor());
+            db.Laptops.AddRange(
+                MakeLaptop(1, "Cheap 13M", 13_000_000m),
+                MakeLaptop(2, "Mid 18M", 18_000_000m),
+                MakeLaptop(3, "Max 23.5M", 23_500_000m)
+            );
+            await db.SaveChangesAsync();
+
+            var svc = new LaptopAdvisorService(db);
+            var res = await svc.RecommendAsync(new LaptopAdvisorRequest
+            {
+                MajorId = 1, MinBudget = 12_000_000m, MaxBudget = 24_000_000m, Priority = AdvisorPriority.Budget
+            });
+
+            var pCheap = res.Recommendations.First(r => r.Laptop.Id == 1).PriceScore;
+            var pMid = res.Recommendations.First(r => r.Laptop.Id == 2).PriceScore;
+            var pMax = res.Recommendations.First(r => r.Laptop.Id == 3).PriceScore;
+
+            Assert.True(pCheap > pMid);
+            Assert.True(pMid > pMax);
+            Assert.True(pCheap >= 90);
+            Assert.True(pMax <= 35);
+        }
+
+        [Fact]
+        public void EvaluateSoftwareCompatibility_Smooth_ReturnsGreenStatus()
+        {
+            using var db = CreateInMemoryDb();
+            var svc = new LaptopAdvisorService(db);
+            var laptop = MakeLaptop(1, "RTX 4060 Laptop", 24_000_000m, cpuScore: 82, gpuScore: 88, hasGpu: true, ram: 16);
+            var blender = new Software { Id = 1, Name = "Blender", MinRamGb = 16, RecRamGb = 16, MinCpuScore = 60, RecCpuScore = 75, MinGpuScore = 60, RecGpuScore = 70, NeedDedicatedGpu = true };
+
+            var results = svc.EvaluateSoftwareCompatibility(laptop, new List<Software> { blender });
+
+            Assert.Single(results);
+            Assert.Equal(SoftwareCompatibilityStatus.Smooth, results[0].Status);
+            Assert.Equal("Chạy mượt", results[0].StatusLabel);
+        }
+
+        [Fact]
+        public void EvaluateSoftwareCompatibility_Basic_ReturnsYellowStatus()
+        {
+            using var db = CreateInMemoryDb();
+            var svc = new LaptopAdvisorService(db);
+            var laptop = MakeLaptop(1, "Ultrabook 8GB", 13_000_000m, cpuScore: 62, gpuScore: 34, hasGpu: false, ram: 8);
+            var ps = new Software { Id = 1, Name = "Adobe Photoshop", MinRamGb = 8, RecRamGb = 16, MinCpuScore = 45, RecCpuScore = 68, MinGpuScore = 30, RecGpuScore = 50, NeedDedicatedGpu = false };
+
+            var results = svc.EvaluateSoftwareCompatibility(laptop, new List<Software> { ps });
+
+            Assert.Single(results);
+            Assert.Equal(SoftwareCompatibilityStatus.Basic, results[0].Status);
+            Assert.Equal("Chạy cơ bản", results[0].StatusLabel);
+        }
+
+        [Fact]
+        public void EvaluateSoftwareCompatibility_InsufficientRam_ReturnsNotRecommended()
+        {
+            using var db = CreateInMemoryDb();
+            var svc = new LaptopAdvisorService(db);
+            var laptop = MakeLaptop(1, "Laptop 8GB", 13_000_000m, cpuScore: 70, gpuScore: 40, hasGpu: false, ram: 8);
+            var docker = new Software { Id = 1, Name = "Docker", MinRamGb = 16, RecRamGb = 16, MinCpuScore = 55, RecCpuScore = 72, MinGpuScore = 20, RecGpuScore = 30, NeedDedicatedGpu = false };
+
+            var results = svc.EvaluateSoftwareCompatibility(laptop, new List<Software> { docker });
+
+            Assert.Equal(SoftwareCompatibilityStatus.NotRecommended, results[0].Status);
+            Assert.Equal("Không khuyến nghị", results[0].StatusLabel);
+        }
+
+        [Fact]
+        public void EvaluateSoftwareCompatibility_MissingDedicatedGpu_ReturnsNotRecommended()
+        {
+            using var db = CreateInMemoryDb();
+            var svc = new LaptopAdvisorService(db);
+            var laptop = MakeLaptop(1, "No dGPU Laptop", 20_000_000m, cpuScore: 85, gpuScore: 60, hasGpu: false, ram: 16);
+            var revit = new Software { Id = 1, Name = "Revit", MinRamGb = 16, RecRamGb = 16, MinCpuScore = 65, RecCpuScore = 75, MinGpuScore = 55, RecGpuScore = 70, NeedDedicatedGpu = true };
+
+            var results = svc.EvaluateSoftwareCompatibility(laptop, new List<Software> { revit });
+
+            Assert.Equal(SoftwareCompatibilityStatus.NotRecommended, results[0].Status);
+            Assert.Contains("GPU rời", results[0].Reason);
+        }
+
+        [Fact]
+        public async Task RecommendAsync_Ssd256GbUnderPerformance_ReceivesLowerScoreThan512Gb()
+        {
+            using var db = CreateInMemoryDb();
+            db.Majors.Add(MakeItMajor());
+            db.Laptops.AddRange(
+                MakeLaptop(1, "SSD 256GB", 20_000_000m, cpuScore: 80, gpuScore: 52, ram: 16, ssd: 256),
+                MakeLaptop(2, "SSD 512GB", 20_000_000m, cpuScore: 80, gpuScore: 52, ram: 16, ssd: 512)
+            );
+            await db.SaveChangesAsync();
+
+            var svc = new LaptopAdvisorService(db);
+            var res = await svc.RecommendAsync(new LaptopAdvisorRequest
+            {
+                MajorId = 1, MinBudget = 12_000_000m, MaxBudget = 24_000_000m, Priority = AdvisorPriority.Performance
+            });
+
+            var s256 = res.Recommendations.First(r => r.Laptop.Id == 1).MatchPercent;
+            var s512 = res.Recommendations.First(r => r.Laptop.Id == 2).MatchPercent;
+            Assert.True(s512 > s256);
+        }
+
+        [Fact]
+        public async Task RecommendAsync_Soldered8GbRam_IncludesWarningInCons()
+        {
+            using var db = CreateInMemoryDb();
+            db.Majors.Add(MakeItMajor());
+            db.Laptops.Add(MakeLaptop(1, "Soldered 8GB", 14_000_000m, ram: 8, ramUpgradeable: false));
+            await db.SaveChangesAsync();
+
+            var svc = new LaptopAdvisorService(db);
+            var res = await svc.RecommendAsync(new LaptopAdvisorRequest
+            {
+                MajorId = 1, MinBudget = 12_000_000m, MaxBudget = 20_000_000m, Priority = AdvisorPriority.Balanced
+            });
+
+            var item = res.Recommendations.Single();
+            Assert.Contains(item.Cons, c => c.Contains("RAM 8GB hàn chết"));
+        }
+
+        [Fact]
+        public void CalculateRamStorageScore_ReflectsTiersProperly()
+        {
+            using var db = CreateInMemoryDb();
+            var svc = new LaptopAdvisorService(db);
+            var low = svc.CalculateRamStorageScore(MakeLaptop(1, "Low", 12_000_000m, ram: 8, ssd: 256));
+            var mid = svc.CalculateRamStorageScore(MakeLaptop(2, "Mid", 16_000_000m, ram: 16, ssd: 512));
+            var high = svc.CalculateRamStorageScore(MakeLaptop(3, "High", 25_000_000m, ram: 32, ssd: 1024));
+
+            Assert.True(high > mid);
+            Assert.True(mid > low);
+            Assert.Equal(100, high);
+        }
+
+        [Fact]
+        public void IsHighEndDisplay_ChecksNumericScoresInsteadOfStringMatching()
+        {
+            var oled = MakeLaptop(1, "Normal Name", 20_000_000m, dispScore: 94, gamut: 100);
+            var basic = MakeLaptop(2, "OLED Fake Name", 15_000_000m, dispScore: 65, gamut: 65);
+
+            Assert.True(LaptopAdvisorService.IsHighEndDisplay(oled));
+            Assert.False(LaptopAdvisorService.IsHighEndDisplay(basic));
+        }
+
+        [Fact]
+        public async Task RecommendAsync_PerformanceVsBudget_ChangesTop1Winner()
+        {
+            using var db = CreateInMemoryDb();
+            db.Majors.Add(MakeItMajor());
+            db.Laptops.AddRange(
+                MakeLaptop(1, "Budget 13M", 13_000_000m, cpuScore: 68, gpuScore: 34, hasGpu: false, ram: 16, ssd: 512, portScore: 76, dispScore: 64),
+                MakeLaptop(2, "Power 23.5M", 23_500_000m, cpuScore: 86, gpuScore: 88, hasGpu: true, ram: 24, ssd: 1024, portScore: 48, dispScore: 86)
+            );
+            await db.SaveChangesAsync();
+
+            var svc = new LaptopAdvisorService(db);
+            var perfRes = await svc.RecommendAsync(new LaptopAdvisorRequest
+            {
+                MajorId = 1, MinBudget = 12_000_000m, MaxBudget = 24_000_000m, Priority = AdvisorPriority.Performance
+            });
+            var budgetRes = await svc.RecommendAsync(new LaptopAdvisorRequest
+            {
+                MajorId = 1, MinBudget = 12_000_000m, MaxBudget = 24_000_000m, Priority = AdvisorPriority.Budget
+            });
+
+            Assert.Equal(2, perfRes.Recommendations.First().Laptop.Id);
+            Assert.Equal(1, budgetRes.Recommendations.First().Laptop.Id);
+        }
+
+        [Fact]
+        public async Task RecommendAsync_OverBudgetWithin10Percent_IncludedWithOverBudgetFlag()
+        {
+            using var db = CreateInMemoryDb();
+            db.Majors.Add(MakeItMajor());
+            db.Laptops.AddRange(
+                MakeLaptop(1, "Within 19M", 19_000_000m),
+                MakeLaptop(2, "Slightly Over 21.5M", 21_500_000m),
+                MakeLaptop(3, "Way Over 30M", 30_000_000m),
+                MakeLaptop(4, "Within 17M", 17_000_000m),
+                MakeLaptop(5, "Within 18M", 18_000_000m),
+                MakeLaptop(6, "Within 16M", 16_000_000m)
+            );
+            await db.SaveChangesAsync();
+
+            var svc = new LaptopAdvisorService(db);
+            var res = await svc.RecommendAsync(new LaptopAdvisorRequest
+            {
+                MajorId = 1, MinBudget = 12_000_000m, MaxBudget = 20_000_000m, Priority = AdvisorPriority.Balanced
+            });
+
+            var slightlyOver = res.Recommendations.FirstOrDefault(r => r.Laptop.Id == 2);
+            Assert.NotNull(slightlyOver);
+            Assert.True(slightlyOver!.IsOverBudget);
+            Assert.DoesNotContain(res.Recommendations, r => r.Laptop.Id == 3);
+        }
+
+        [Fact]
+        public async Task RecommendAsync_SavesConsultationLogRecord()
+        {
+            using var db = CreateInMemoryDb();
+            db.Majors.Add(MakeItMajor());
+            db.Laptops.Add(MakeLaptop(1, "Laptop A", 18_000_000m));
+            await db.SaveChangesAsync();
+
+            var svc = new LaptopAdvisorService(db);
+            await svc.RecommendAsync(new LaptopAdvisorRequest
+            {
+                MajorId = 1, MinBudget = 12_000_000m, MaxBudget = 20_000_000m, Priority = AdvisorPriority.Balanced, UserId = "user-123"
+            });
+
+            var log = await db.ConsultationLogs.SingleAsync();
+            Assert.Equal("LaptopAdvisor", log.Type);
+            Assert.Equal("user-123", log.UserId);
+            Assert.Equal(20_000_000m, log.BudgetVnd);
+        }
+
+        [Fact]
+        public async Task RecommendAsync_WhenLogConsultationFalse_DoesNotWriteLog()
+        {
+            using var db = CreateInMemoryDb();
+            db.Majors.Add(MakeItMajor());
+            db.Laptops.Add(MakeLaptop(1, "Laptop A", 18_000_000m));
+            await db.SaveChangesAsync();
+
+            var svc = new LaptopAdvisorService(db);
+            var res = await svc.RecommendAsync(new LaptopAdvisorRequest
+            {
+                MajorId = 1, MinBudget = 12_000_000m, MaxBudget = 20_000_000m, LogConsultation = false
+            });
+
+            Assert.Single(res.Recommendations);
+            Assert.Equal(0, await db.ConsultationLogs.CountAsync());
+        }
+    }
+}

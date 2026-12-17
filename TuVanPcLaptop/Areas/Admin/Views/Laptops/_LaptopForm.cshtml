@@ -1,0 +1,27 @@
+@model Laptop
+<div asp-validation-summary="All" class="text-danger small mb-3"></div>
+<div class="row g-3 mb-3">
+    <div class="col-md-3"><label class="form-label small fw-semibold">Hãng</label><input asp-for="Brand" class="form-control" /></div>
+    <div class="col-md-5"><label class="form-label small fw-semibold">Model</label><input asp-for="Model" class="form-control" /></div>
+    <div class="col-md-4"><label class="form-label small fw-semibold">Giá (VNĐ)</label><input asp-for="PriceVnd" class="form-control" type="number" /></div>
+    <div class="col-md-4"><label class="form-label small fw-semibold">CPU</label><input asp-for="CpuName" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label small fw-semibold">CPU Score</label><input asp-for="CpuScore" class="form-control" type="number" /></div>
+    <div class="col-md-4"><label class="form-label small fw-semibold">GPU</label><input asp-for="GpuName" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label small fw-semibold">GPU Score</label><input asp-for="GpuScore" class="form-control" type="number" /></div>
+    <div class="col-md-2"><label class="form-label small fw-semibold">RAM (GB)</label><input asp-for="RamGb" class="form-control" type="number" /></div>
+    <div class="col-md-2"><label class="form-label small fw-semibold">SSD (GB)</label><input asp-for="SsdGb" class="form-control" type="number" /></div>
+    <div class="col-md-2"><label class="form-label small fw-semibold">Màn (inch)</label><input asp-for="ScreenSizeInch" class="form-control" type="number" step="0.1" /></div>
+    <div class="col-md-2"><label class="form-label small fw-semibold">sRGB (%)</label><input asp-for="ColorGamutPercent" class="form-control" type="number" /></div>
+    <div class="col-md-2"><label class="form-label small fw-semibold">Nặng (kg)</label><input asp-for="WeightKg" class="form-control" type="number" step="0.01" /></div>
+    <div class="col-md-2"><label class="form-label small fw-semibold">Pin (giờ)</label><input asp-for="BatteryHours" class="form-control" type="number" step="0.1" /></div>
+    <div class="col-md-3"><label class="form-label small fw-semibold">Di động Score</label><input asp-for="PortabilityScore" class="form-control" type="number" /></div>
+    <div class="col-md-3"><label class="form-label small fw-semibold">Màn hình Score</label><input asp-for="DisplayScore" class="form-control" type="number" /></div>
+    <div class="col-md-4"><label class="form-label small fw-semibold">Đường dẫn ảnh</label><input asp-for="ImageUrl" class="form-control" /></div>
+    <div class="col-md-4"><label class="form-label small fw-semibold">Tải ảnh mới (.jpg/.png/.webp ≤ 2MB)</label><input type="file" name="imageFile" class="form-control" accept=".jpg,.jpeg,.png,.webp" /></div>
+    <div class="col-md-4 d-flex align-items-end gap-3 flex-wrap">
+        <div class="form-check"><input asp-for="HasDedicatedGpu" class="form-check-input" /><label asp-for="HasDedicatedGpu" class="form-check-label small">GPU rời</label></div>
+        <div class="form-check"><input asp-for="IsRamUpgradeable" class="form-check-input" /><label asp-for="IsRamUpgradeable" class="form-check-label small">Nâng cấp RAM</label></div>
+        <div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label small">Hiện</label></div>
+    </div>
+    <div class="col-12"><label class="form-label small fw-semibold">Mô tả</label><input asp-for="Description" class="form-control" /></div>
+</div>

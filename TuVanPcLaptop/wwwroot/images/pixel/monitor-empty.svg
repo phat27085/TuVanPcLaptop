@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 112" shape-rendering="crispEdges">
+  <!-- Khung màn hình rỗng nét đứt mờ tọa độ (14..80, 22..84) -->
+  <rect x="14" y="22" width="66" height="44" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.78"/>
+  <rect x="44" y="66" width="6" height="14" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2" opacity="0.72"/>
+  <rect x="34" y="80" width="26" height="4" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2" opacity="0.72"/>
+</svg>

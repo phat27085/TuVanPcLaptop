@@ -1,0 +1,62 @@
+@model List<Laptop>
+@{
+    ViewData["Title"] = "Quản lý Laptop";
+    var brands = ViewBag.Brands as List<string> ?? new();
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="q" value="@ViewBag.Query" class="form-control form-control-sm" style="width:200px;" placeholder="Tìm mẫu máy, CPU, GPU..." />
+        <select name="brand" class="form-select form-select-sm" style="width:140px;">
+            <option value="">-- Tất cả hãng --</option>
+            @foreach (var b in brands)
+            {
+                <option value="@b" selected="@(b == (string?)ViewBag.SelectedBrand)">@b</option>
+            }
+        </select>
+        <select name="hasGpu" class="form-select form-select-sm" style="width:140px;">
+            <option value="">-- GPU rời --</option>
+            <option value="true" selected="@(ViewBag.HasGpu is bool g1 && g1)">Có GPU rời</option>
+            <option value="false" selected="@(ViewBag.HasGpu is bool g2 && !g2)">Onboard</option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-primary">Lọc</button>
+    </form>
+    <a asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Thêm Laptop</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mẫu Laptop</th>
+                    <th>CPU / GPU</th>
+                    <th>RAM / SSD</th>
+                    <th>Giá bán</th>
+                    <th>Điểm (CPU/GPU/Pin/Màn)</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model)
+                {
+                    <tr>
+                        <td><strong>@l.Brand</strong> @l.Model</td>
+                        <td class="small">@l.CpuName <br /><span class="text-muted">@l.GpuName</span></td>
+                        <td class="small">@l.RamGb GB / @l.SsdGb GB</td>
+                        <td class="fw-bold text-danger text-nowrap">@l.PriceVnd.ToVnd()</td>
+                        <td class="small">@l.CpuScore / @l.GpuScore / @l.PortabilityScore / @l.DisplayScore</td>
+                        <td><span class="badge @(l.IsActive ? "bg-success" : "bg-secondary")">@(l.IsActive ? "Hiện" : "Ẩn")</span></td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@l.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                            <form asp-action="Delete" asp-route-id="@l.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa Laptop này?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

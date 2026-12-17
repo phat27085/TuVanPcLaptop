@@ -1,0 +1,45 @@
+@model List<Software>
+@{
+    ViewData["Title"] = "Quản lý Phần mềm học tập";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0 small">Cấu hình ngưỡng tối thiểu / khuyến nghị cho từng phần mềm.</p>
+    <a asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Thêm phần mềm</a>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Phần mềm</th>
+                    <th>Nhóm</th>
+                    <th>RAM (Min/Rec)</th>
+                    <th>CPU (Min/Rec)</th>
+                    <th>GPU (Min/Rec)</th>
+                    <th>GPU rời</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@s.Name</td>
+                        <td><span class="badge bg-light text-dark border">@s.Category</span></td>
+                        <td>@s.MinRamGb / @s.RecRamGb GB</td>
+                        <td>@s.MinCpuScore / @s.RecCpuScore</td>
+                        <td>@s.MinGpuScore / @s.RecGpuScore</td>
+                        <td>@(s.NeedDedicatedGpu ? "Bắt buộc" : "Không")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                            <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa phần mềm này?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,158 @@
+@using System.Text.Json
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard Thống kê";
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl">
+        <div class="card border-0 shadow-sm p-3 h-100">
+            <div class="small text-muted">Tổng số Laptop</div>
+            <div class="fs-2 fw-bold text-primary">@Model.TotalLaptops</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="card border-0 shadow-sm p-3 h-100">
+            <div class="small text-muted">Tổng linh kiện PC</div>
+            <div class="fs-2 fw-bold text-success">@Model.TotalComponents</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="card border-0 shadow-sm p-3 h-100">
+            <div class="small text-muted">Tổng lượt tư vấn</div>
+            <div class="fs-2 fw-bold text-info">@Model.TotalConsultations</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-6 col-xl">
+        <div class="card border-0 shadow-sm p-3 h-100">
+            <div class="small text-muted">Cấu hình PC đã lưu</div>
+            <div class="fs-2 fw-bold text-warning">@Model.TotalSavedBuilds</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl">
+        <div class="card border-0 shadow-sm p-3 h-100">
+            <div class="small text-muted">Tỷ lệ hài lòng (👍)</div>
+            @if (Model.SatisfactionRatePercent.HasValue)
+            {
+                <div class="fs-2 fw-bold text-success">@Model.SatisfactionRatePercent.Value.ToString("0.#")%</div>
+                <div class="small text-muted">@Model.HelpfulFeedbacks / @Model.TotalFeedbacks lượt đánh giá</div>
+            }
+            else
+            {
+                <div class="fs-5 fw-bold text-secondary mt-1">Chưa có đánh giá</div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-bold">Ngành học được sinh viên tra cứu nhiều nhất</div>
+            <div class="card-body" style="height: 320px;">
+                <canvas id="majorChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-bold">Phân bổ phân khúc ngân sách</div>
+            <div class="card-body" style="height: 320px;">
+                <canvas id="budgetChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-bold">10 lượt tư vấn gần nhất</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Thời gian</th>
+                    <th>Phân hệ</th>
+                    <th>Ngành học</th>
+                    <th>Ngân sách</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var log in Model.RecentConsultations)
+                {
+                    <tr>
+                        <td class="small text-muted">@log.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td><span class="badge bg-info text-dark">@log.Type</span></td>
+                        <td class="fw-semibold">@log.Major.Name</td>
+                        <td class="fw-bold text-danger">@log.BudgetVnd.ToVnd()</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const getChartColors = () => {
+                const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+                return {
+                    text: isDark ? '#cbd5e1' : '#334155',
+                    grid: isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(15, 23, 42, 0.1)'
+                };
+            };
+
+            const c = getChartColors();
+
+            const majorChart = new Chart(document.getElementById('majorChart'), {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(Model.MajorLabels)),
+                    datasets: [{
+                        label: 'Lượt tra cứu',
+                        data: @Html.Raw(JsonSerializer.Serialize(Model.MajorCounts)),
+                        backgroundColor: ['#2563eb', '#6366f1', '#0ea5e9', '#22c55e', '#f59e0b'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { ticks: { color: c.text }, grid: { color: c.grid } },
+                        y: { ticks: { color: c.text }, grid: { color: c.grid } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            const budgetChart = new Chart(document.getElementById('budgetChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(Model.BudgetLabels)),
+                    datasets: [{
+                        data: @Html.Raw(JsonSerializer.Serialize(Model.BudgetCounts)),
+                        backgroundColor: ['#38bdf8', '#2563eb', '#6366f1', '#f59e0b', '#ef4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: c.text } } }
+                }
+            });
+
+            window.addEventListener('sta-theme-changed', () => {
+                const nc = getChartColors();
+                majorChart.options.scales.x.ticks.color = nc.text;
+                majorChart.options.scales.x.grid.color = nc.grid;
+                majorChart.options.scales.y.ticks.color = nc.text;
+                majorChart.options.scales.y.grid.color = nc.grid;
+                majorChart.update();
+
+                budgetChart.options.plugins.legend.labels.color = nc.text;
+                budgetChart.update();
+            });
+        })();
+    </script>
+}

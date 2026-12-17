@@ -1,0 +1,65 @@
+@model List<PcComponent>
+@{
+    ViewData["Title"] = "Quản lý Linh kiện PC";
+    var categories = ViewBag.Categories as string[] ?? Array.Empty<string>();
+    var brands = ViewBag.Brands as List<string> ?? new();
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="q" value="@ViewBag.Query" class="form-control form-control-sm" style="width:200px;" placeholder="Tìm tên linh kiện..." />
+        <select name="category" class="form-select form-select-sm" style="width:140px;">
+            <option value="">-- Tất cả loại --</option>
+            @foreach (var c in categories)
+            {
+                <option value="@c" selected="@(c == (string?)ViewBag.SelectedCategory)">@c</option>
+            }
+        </select>
+        <select name="brand" class="form-select form-select-sm" style="width:140px;">
+            <option value="">-- Tất cả hãng --</option>
+            @foreach (var b in brands)
+            {
+                <option value="@b" selected="@(b == (string?)ViewBag.SelectedBrand)">@b</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-primary">Lọc</button>
+    </form>
+    <a asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Thêm Linh kiện</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Loại</th>
+                    <th>Tên linh kiện</th>
+                    <th>Socket / RAM / Form</th>
+                    <th>TDP / PSU</th>
+                    <th>Điểm</th>
+                    <th>Giá bán</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td><span class="badge bg-info text-dark">@c.Category</span></td>
+                        <td><strong>@c.Name</strong><div class="small text-muted">@c.Brand • @c.SpecsSummary</div></td>
+                        <td class="small">@(c.Socket ?? "-") / @(c.RamType ?? "-") / @(c.FormFactor ?? "-")</td>
+                        <td class="small">@c.TdpWatt W / @(c.PsuWattage > 0 ? $"{c.PsuWattage}W" : "-")</td>
+                        <td>@c.PerformanceScore</td>
+                        <td class="fw-bold text-danger text-nowrap">@c.PriceVnd.ToVnd()</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                            <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa linh kiện này?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,6 @@
+@model Software
+@{ ViewData["Title"] = "Sửa Phần mềm"; }
+<div class="card border-0 shadow-sm"><div class="card-body">
+<form asp-action="Edit" method="post">@Html.AntiForgeryToken()<input type="hidden" asp-for="Id" /><partial name="_SoftwareForm" model="Model" />
+<button type="submit" class="btn btn-primary btn-sm">Cập nhật</button> <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Hủy</a></form>
+</div></div>

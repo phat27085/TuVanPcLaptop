@@ -1,0 +1,72 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="text-center mb-3">
+                    <img src="~/images/pixel-mascot.svg" alt="Mascot" width="48" height="48" class="pixel-art mb-2" />
+                    <h4 class="fw-bold mb-1">Đăng nhập Hệ thống</h4>
+                    <p class="small text-muted mb-0">Chọn nhanh tài khoản kiểm thử hoặc nhập thông tin của bạn</p>
+                </div>
+
+                <!-- Nút gợi ý tài khoản Demo cho Giảng viên kiểm thử -->
+                <div class="bg-light border rounded-3 p-2 mb-3">
+                    <div class="small fw-semibold text-muted mb-2"><i class="bi bi-lightning-charge text-warning me-1"></i>Điền nhanh tài khoản Demo:</div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-warning text-dark flex-fill fw-semibold"
+                                onclick="fillDemo('admin@studytech.vn', 'Admin@123')">
+                            <i class="bi bi-shield-lock me-1"></i>Admin Demo
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary flex-fill fw-semibold"
+                                onclick="fillDemo('sinhvien@studytech.vn', 'User@123')">
+                            <i class="bi bi-mortarboard me-1"></i>Sinh viên Demo
+                        </button>
+                    </div>
+                </div>
+
+                <form asp-action="Login" method="post">
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" id="loginEmail" class="form-control" placeholder="sinhvien@studytech.vn" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-semibold"></label>
+                        <input asp-for="Password" id="loginPassword" class="form-control" placeholder="••••••" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label small"></label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
+                    </button>
+                </form>
+
+                <div class="text-center mt-3 small">
+                    Chưa có tài khoản? <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold">Đăng ký Sinh viên</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function fillDemo(email, password) {
+            document.getElementById('loginEmail').value = email;
+            document.getElementById('loginPassword').value = password;
+        }
+    </script>
+}

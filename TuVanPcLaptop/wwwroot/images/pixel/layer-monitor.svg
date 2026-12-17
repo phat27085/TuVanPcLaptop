@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 112" shape-rendering="crispEdges">
+  <!-- Lớp Màn hình đặt bên trái bàn học (14..80, 22..84) -->
+  <!-- Chân đế màn hình -->
+  <rect x="44" y="66" width="6" height="14" fill="#475569"/>
+  <rect x="34" y="80" width="26" height="4" fill="#334155"/>
+  <!-- Viền & Tấm nền màn hình -->
+  <rect x="14" y="22" width="66" height="44" fill="#1e293b"/>
+  <rect x="17" y="25" width="60" height="38" fill="#0f172a"/>
+  <!-- Giao diện code 16-bit trên màn hình -->
+  <rect x="20" y="29" width="22" height="2" fill="#38bdf8"/>
+  <rect x="20" y="34" width="34" height="2" fill="#22c55e"/>
+  <rect x="24" y="39" width="26" height="2" fill="#facc15"/>
+  <rect x="24" y="44" width="40" height="2" fill="#a855f7"/>
+  <rect x="20" y="49" width="18" height="2" fill="#38bdf8"/>
+  <rect x="20" y="54" width="30" height="2" fill="#94a3b8"/>
+</svg>

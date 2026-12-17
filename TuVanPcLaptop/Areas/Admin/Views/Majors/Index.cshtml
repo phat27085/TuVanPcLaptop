@@ -1,0 +1,45 @@
+@model List<Major>
+@{
+    ViewData["Title"] = "Quản lý Ngành học & Trọng số động";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0 small">Chỉnh trực tiếp ma trận trọng số chấm điểm Laptop và tỷ lệ ngân sách Auto-Build PC mà không cần sửa code.</p>
+    <a asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Thêm ngành học</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên ngành học</th>
+                    <th>Trọng số Laptop (CPU/GPU/RAM/Di động/Màn/Giá)</th>
+                    <th>Tỷ lệ PC (CPU/VGA/Main/RAM/SSD/PSU/Case)</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model)
+                {
+                    <tr>
+                        <td><code>@m.Code</code></td>
+                        <td class="fw-bold">@m.Name</td>
+                        <td class="small">@m.WeightCpu / @m.WeightGpu / @m.WeightRam / @m.WeightPortability / @m.WeightDisplay / @m.WeightPrice</td>
+                        <td class="small">@m.BudgetCpuPct / @m.BudgetGpuPct / @m.BudgetMainPct / @m.BudgetRamPct / @m.BudgetSsdPct / @m.BudgetPsuPct / @m.BudgetCasePct</td>
+                        <td><span class="badge @(m.IsActive ? "bg-success" : "bg-secondary")">@(m.IsActive ? "Hoạt động" : "Ẩn")</span></td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                            <form asp-action="Delete" asp-route-id="@m.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa ngành học này?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

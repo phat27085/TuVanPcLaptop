@@ -1,0 +1,322 @@
+@model UserProfileViewModel
+@{
+    ViewData["Title"] = "Trang cá nhân Sinh viên";
+}
+
+<form id="noteAntiForgeryForm" class="d-none">@Html.AntiForgeryToken()</form>
+
+<div class="sta-profile-hero p-4 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <img src="~/images/pixel-mascot.svg" alt="Avatar" width="56" height="56" class="pixel-art bg-dark rounded-4 p-1 shadow-sm" />
+        <div>
+            <span class="badge badge-pastel-info rounded-pill px-2 py-1 mb-1">Tài khoản Sinh viên</span>
+            <h3 class="fw-bold mb-0">@Model.FullName</h3>
+            <div class="small text-muted">@Model.Email</div>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Laptop" asp-action="Advisor" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold bg-white">
+            <i class="bi bi-laptop me-1"></i>Tư vấn Laptop
+        </a>
+        <a asp-controller="PcBuilder" asp-action="Index" class="btn btn-sm btn-gradient-primary rounded-pill px-3 fw-semibold">
+            <i class="bi bi-pc-display me-1"></i>Build PC mới
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<ul class="nav nav-pills sta-pill-tabs mb-4" id="profileTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-favorites" type="button">
+            <i class="bi bi-bookmark-heart-fill text-danger me-1"></i>Laptop đang nhắm tới (@Model.Favorites.Count)
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-builds" type="button">
+            <i class="bi bi-pc-display text-primary me-1"></i>Cấu hình PC đã lưu (@Model.SavedBuilds.Count)
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-history" type="button">
+            <i class="bi bi-clock-history text-success me-1"></i>Lịch sử đã được tư vấn (@Model.ConsultationHistory.Count)
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- TAB 1: Laptop đang nhắm tới (Wishlist + PersonalNote + Quick Compare) -->
+    <div class="tab-pane fade show active" id="tab-favorites">
+        @if (Model.Favorites.Count == 0)
+        {
+            <div class="alert alert-light border text-center py-4">
+                Bạn chưa lưu mẫu Laptop nào vào danh sách nhắm tới.
+                <a asp-controller="Laptop" asp-action="Advisor" class="fw-semibold">Đi tới Tư vấn Laptop</a>.
+            </div>
+        }
+        else
+        {
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <span class="small text-muted">Tick chọn 2–3 máy để đặt cạnh nhau và so sánh trên Biểu đồ Radar:</span>
+                <a id="profileQuickCompareBtn" href="#" class="btn btn-sm btn-primary disabled">
+                    <i class="bi bi-bar-chart-line me-1"></i>So sánh các máy đã chọn (<span id="profileCompareCount">0</span>/3)
+                </a>
+            </div>
+            <div class="row g-3">
+                @foreach (var fav in Model.Favorites)
+                {
+                    var lap = fav.Laptop;
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card card-hover h-100">
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-primary">@lap.Brand</span>
+                                    <div class="form-check">
+                                        <input class="form-check-input profile-cmp-cb" type="checkbox" value="@lap.Id" id="pcmp_@lap.Id" />
+                                        <label class="form-check-label small fw-semibold" for="pcmp_@lap.Id">So sánh</label>
+                                    </div>
+                                </div>
+                                <div class="compare-img-box mb-3">
+                                    <img src="@lap.ImageUrl" alt="@lap.Brand @lap.Model"
+                                         onerror="this.onerror=null;this.src='/images/laptops/ultrabook.svg';" />
+                                </div>
+                                <h6 class="fw-bold mb-1">@lap.Brand @lap.Model</h6>
+                                <div class="text-danger fw-bold price-tabular mb-2">@lap.PriceVnd.ToVnd()</div>
+                                <div class="small text-muted mb-3">@lap.CpuName • @lap.RamGb GB RAM • @lap.WeightKg kg</div>
+
+                                <!-- Ghi chú cá nhân (AJAX) -->
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold text-secondary mb-1">
+                                        <i class="bi bi-pencil-square me-1"></i>Ghi chú cá nhân
+                                    </label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" class="form-control note-input" data-fav-id="@fav.Id"
+                                               value="@fav.PersonalNote" maxlength="300"
+                                               placeholder="VD: Hỏi ba mẹ cuối tuần..." />
+                                        <button type="button" class="btn btn-outline-success btn-save-note" data-fav-id="@fav.Id">
+                                            Lưu
+                                        </button>
+                                    </div>
+                                    <div class="small text-success mt-1 d-none note-saved-msg" id="note-msg-@fav.Id">✅ Đã lưu ghi chú!</div>
+                                </div>
+
+                                <div class="mt-auto d-flex justify-content-between gap-2">
+                                    <a asp-controller="Laptop" asp-action="Details" asp-route-id="@lap.Id" class="btn btn-sm btn-outline-primary">Chi tiết</a>
+                                    <form asp-action="RemoveFavorite" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="favoriteId" value="@fav.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Bỏ lưu</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- TAB 2: Cấu hình PC đã lưu -->
+    <div class="tab-pane fade" id="tab-builds">
+        @if (Model.SavedBuilds.Count == 0)
+        {
+            <div class="alert alert-light border text-center py-4">
+                Bạn chưa lưu cấu hình PC nào. <a asp-controller="PcBuilder" asp-action="Index" class="fw-semibold">Mở Build PC Pixel Art</a>.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive card border-0 shadow-sm">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tên cấu hình</th>
+                            <th>Tương thích</th>
+                            <th>Tổng tiền</th>
+                            <th>Ngày lưu</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.SavedBuilds)
+                        {
+                            var b = item.Build;
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">@b.BuildName</div>
+                                    <div class="small text-muted">
+                                        Mã: <code>@b.ShareCode</code> • @b.Items.Count linh kiện • @b.TotalWattage W • @(b.Major?.Name ?? "Tùy chỉnh")
+                                    </div>
+                                </td>
+                                <td><span class="badge @item.ValidationBadgeClass">@item.ValidationLabel</span></td>
+                                <td class="fw-bold text-danger text-nowrap">@b.TotalPrice.ToVnd()</td>
+                                <td class="small text-muted text-nowrap">@b.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-end text-nowrap">
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-controller="PcBuilder" asp-action="Index" asp-route-loadShareCode="@b.ShareCode"
+                                           class="btn btn-outline-primary">Mở lại chỉnh sửa</a>
+                                        <button type="button" class="btn btn-outline-secondary"
+                                                onclick="copyShareLink('@b.ShareCode', this)">Copy link</button>
+                                        <a asp-controller="PcBuilder" asp-action="Share" asp-route-shareCode="@b.ShareCode" asp-route-print="1"
+                                           class="btn btn-outline-dark" target="_blank">Xuất PDF</a>
+                                    </div>
+                                    <form asp-action="DeleteSavedBuild" method="post" class="d-inline ms-1"
+                                          onsubmit="return confirm('Xóa cấu hình PC này?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="buildId" value="@b.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <!-- TAB 3: Lịch sử đã được tư vấn -->
+    <div class="tab-pane fade" id="tab-history">
+        @if (Model.ConsultationHistory.Count == 0)
+        {
+            <div class="alert alert-light border text-center py-4">
+                Chưa có lịch sử tư vấn nào được ghi nhận cho tài khoản này.
+                <a asp-controller="Laptop" asp-action="Advisor" class="fw-semibold">Thử Tư vấn ngay</a>.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive card border-0 shadow-sm">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Ngành &amp; Ngân sách</th>
+                            <th>Phần mềm đã chọn</th>
+                            <th>Top máy được khuyên</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var h in Model.ConsultationHistory)
+                        {
+                            <tr>
+                                <td class="small text-muted text-nowrap">
+                                    <div>@h.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                                    <span class="badge bg-info text-dark mt-1">@h.Type</span>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@h.MajorName</div>
+                                    <div class="small text-danger fw-bold">@h.BudgetVnd.ToVnd()</div>
+                                    @if (!string.IsNullOrEmpty(h.Priority))
+                                    {
+                                        <div class="small text-muted">Ưu tiên: @h.Priority</div>
+                                    }
+                                </td>
+                                <td class="small">
+                                    @(h.SoftwareNames.Count > 0 ? string.Join(", ", h.SoftwareNames) : "—")
+                                </td>
+                                <td class="small">
+                                    @if (h.HasResults)
+                                    {
+                                        @string.Join(", ", h.RecommendedSnapshots.Take(3).Select(s => $"{s.Brand} {s.Model} ({s.MatchPercent}%)"))
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    @if (h.HasResults)
+                                    {
+                                        <a asp-action="ConsultationDetail" asp-route-id="@h.Id" class="btn btn-sm btn-primary">
+                                            Xem lại kết quả
+                                        </a>
+                                    }
+                                    <form asp-action="DeleteConsultationLog" method="post" class="d-inline ms-1"
+                                          onsubmit="return confirm('Xóa bản ghi lịch sử tư vấn này?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="logId" value="@h.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyShareLink(code, btn) {
+            const url = window.location.origin + '/PcBuilder/Share/' + code;
+            navigator.clipboard.writeText(url);
+            btn.textContent = 'Đã copy!';
+            window.showToast?.('📋 Đã sao chép link chia sẻ cấu hình', 'info');
+            setTimeout(() => btn.textContent = 'Copy link', 1500);
+        }
+
+        // So sánh nhanh 2-3 máy từ Tab 1
+        const cbs = document.querySelectorAll('.profile-cmp-cb');
+        const cmpBtn = document.getElementById('profileQuickCompareBtn');
+        const cntEl = document.getElementById('profileCompareCount');
+        if (cbs.length > 0 && cmpBtn) {
+            cbs.forEach(cb => cb.addEventListener('change', () => {
+                const checked = Array.from(cbs).filter(x => x.checked);
+                if (checked.length > 3) {
+                    cb.checked = false;
+                    window.showToast?.('Chỉ có thể chọn tối đa 3 Laptop để so sánh.', 'warning');
+                    return;
+                }
+                cntEl.textContent = checked.length;
+                cmpBtn.classList.toggle('disabled', checked.length < 2);
+                cmpBtn.href = '/Laptop/Compare?ids=' + checked.map(x => x.value).join(',');
+            }));
+        }
+
+        // AJAX Lưu ghi chú cá nhân
+        const token = (window.getCsrfToken ? window.getCsrfToken() : '') || document.querySelector('#noteAntiForgeryForm input[name="__RequestVerificationToken"]')?.value || '';
+        document.querySelectorAll('.btn-save-note').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const favId = btn.dataset.favId;
+                const input = document.querySelector(`.note-input[data-fav-id="${favId}"]`);
+                const msgEl = document.getElementById('note-msg-' + favId);
+                const body = new URLSearchParams();
+                body.append('favoriteId', favId);
+                body.append('personalNote', input ? input.value : '');
+                if (token) body.append('__RequestVerificationToken', token);
+
+                btn.disabled = true;
+                try {
+                    const resp = await fetch('/Account/UpdateFavoriteNote', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': token
+                        },
+                        body: body.toString()
+                    });
+                    const data = await resp.json();
+                    if (data.success) {
+                        window.showToast?.('✅ Đã lưu ghi chú cá nhân', 'success');
+                        if (msgEl) {
+                            msgEl.classList.remove('d-none');
+                            setTimeout(() => msgEl.classList.add('d-none'), 2000);
+                        }
+                    }
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+        });
+    </script>
+}

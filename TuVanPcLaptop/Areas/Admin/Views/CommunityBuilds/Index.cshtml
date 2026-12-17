@@ -1,0 +1,86 @@
+@using TuVanPcLaptop.Models
+@using TuVanPcLaptop.Services
+@model List<SavedBuild>
+@{
+    ViewData["Title"] = "Quản lý Cấu hình Cộng đồng";
+    var validations = ViewBag.Validations as Dictionary<int, BuildValidationResult> ?? new Dictionary<int, BuildValidationResult>();
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Danh sách Cấu hình PC đang công khai (@Model.Count)</span>
+        <a asp-area="" asp-controller="PcBuilder" asp-action="Community" target="_blank" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-box-arrow-up-right me-1"></i>Xem trang Cộng đồng
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tên cấu hình</th>
+                    <th>Tác giả</th>
+                    <th>Ngành</th>
+                    <th>Tổng tiền</th>
+                    <th>Lượt thích</th>
+                    <th>Tương thích</th>
+                    <th class="text-end">Kiểm duyệt</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Chưa có cấu hình nào đang công khai.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var b in Model)
+                    {
+                        var val = validations.TryGetValue(b.Id, out var v) ? v : new BuildValidationResult();
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@b.BuildName</div>
+                                <div class="small text-muted"><code>@b.ShareCode</code> • @b.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</div>
+                            </td>
+                            <td class="small">@(b.User?.FullName ?? b.User?.Email ?? "Admin StudyTech")</td>
+                            <td class="small">@(b.Major?.Name ?? "Đa ngành")</td>
+                            <td class="fw-bold text-danger price-tabular">@b.TotalPrice.ToVnd()</td>
+                            <td><span class="badge badge-pastel-danger"><i class="bi bi-heart-fill me-1"></i>@b.LikesCount</span></td>
+                            <td>
+                                @if (val.OverallStatus == "ok")
+                                {
+                                    <span class="badge badge-pastel-success">Tương thích 100%</span>
+                                }
+                                else if (val.OverallStatus == "warning")
+                                {
+                                    <span class="badge badge-pastel-warning">Có lưu ý</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-pastel-danger">Có lỗi</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <form asp-action="Unpublish" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@b.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-warning text-dark">
+                                        <i class="bi bi-eye-slash me-1"></i>Gỡ khỏi cộng đồng
+                                    </button>
+                                </form>
+                                <form asp-action="Delete" method="post" class="d-inline ms-1" onsubmit="return confirm('Xóa vĩnh viễn cấu hình này?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@b.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

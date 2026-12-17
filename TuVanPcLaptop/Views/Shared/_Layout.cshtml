@@ -1,0 +1,156 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <title>@ViewData["Title"] - Tư Vấn PC &amp; Laptop</title>
+    <script>
+        (function () {
+            var t = localStorage.getItem('sta-theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', t === 'dark' ? 'dark' : 'light');
+        })();
+    </script>
+
+    <link rel="stylesheet" href="~/lib/fonts/be-vietnam-pro.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header class="no-print sticky-top">
+        @{
+            var curController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+            var curAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+            var curArea = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
+        }
+        <nav class="navbar navbar-expand-lg navbar-light sta-navbar">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2 navbar-brand-pixel text-dark" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/pixel-mascot.svg" alt="TuVanPcLaptop" width="32" height="32" class="pixel-art" />
+                    <span>TuVan<span class="text-primary">PcLaptop</span></span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Mở menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link @(curArea == "" && curController == "Home" ? "active-route" : "")" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door me-1"></i>Trang chủ
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(curController == "Laptop" && curAction != "Compare" ? "active-route" : "")" asp-area="" asp-controller="Laptop" asp-action="Advisor">
+                                <i class="bi bi-laptop me-1"></i>Tư vấn Laptop
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(curController == "Laptop" && curAction == "Compare" ? "active-route" : "")" asp-area="" asp-controller="Laptop" asp-action="Compare">
+                                <i class="bi bi-bar-chart-line me-1"></i>So sánh Laptop
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(curController == "PcBuilder" && curAction != "Community" ? "active-route" : "")" asp-area="" asp-controller="PcBuilder" asp-action="Index">
+                                <i class="bi bi-pc-display me-1"></i>Build PC (Pixel)
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(curController == "PcBuilder" && curAction == "Community" ? "active-route" : "")" asp-area="" asp-controller="PcBuilder" asp-action="Community">
+                                <i class="bi bi-people me-1"></i>Cộng đồng PC
+                            </a>
+                        </li>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-warning-emphasis fw-semibold @(curArea == "Admin" ? "active-route" : "")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                                    <i class="bi bi-shield-lock me-1"></i>Quản trị
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                        <li class="nav-item d-flex align-items-center">
+                            <button type="button" id="themeToggleBtn" class="btn theme-toggle-btn"
+                                    aria-label="Chuyển đổi giao diện Sáng / Tối"
+                                    data-bs-toggle="tooltip" data-bs-placement="bottom" title="Chuyển sang giao diện Tối">
+                                <i class="bi bi-moon-stars-fill text-primary"></i>
+                            </button>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-2 rounded-pill px-3 border bg-white shadow-sm" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle text-primary"></i>
+                                @if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    <span>@User.Identity.Name</span>
+                                }
+                                else
+                                {
+                                    <span>Tài khoản</span>
+                                }
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                                @if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Profile">
+                                            <i class="bi bi-person-badge me-1"></i>Trang cá nhân Sinh viên
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="px-2">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                                <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
+                                            </button>
+                                        </form>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Login">
+                                            <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Register">
+                                            <i class="bi bi-person-plus me-1"></i>Đăng ký Sinh viên
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-4 flex-grow-1">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-white border-top py-3 mt-auto no-print">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center small text-muted gap-2">
+            <div><strong>TuVanPcLaptop</strong> &mdash; Hệ thống Tư vấn Laptop &amp; Build PC cho Sinh viên (.NET 10 + SQL Server)</div>
+            <div>Hybrid Modern &amp; Pixel Art Edition</div>
+        </div>
+    </footer>
+
+    <div id="staToastContainer" class="toast-container position-fixed top-0 end-0 p-3 no-print" style="z-index: 1090;"></div>
+
+    <partial name="_AiChatWidget" />
+
+    <script src="~/lib/bootstrap/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/ai-chat.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

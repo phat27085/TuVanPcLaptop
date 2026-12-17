@@ -1,0 +1,449 @@
+@using System.Text.Json
+@model PcBuilderIndexViewModel
+@{
+    ViewData["Title"] = "Build PC Pixel Art & Kiểm tra tương thích";
+    var slots = new[]
+    {
+        ("CPU", "Bộ vi xử lý (CPU)", "bi-cpu"),
+        ("Mainboard", "Bo mạch chủ (Mainboard)", "bi-motherboard"),
+        ("RAM", "Bộ nhớ trong (RAM)", "bi-memory"),
+        ("VGA", "Card đồ họa (VGA)", "bi-gpu-card"),
+        ("SSD", "Ổ cứng NVMe (SSD)", "bi-nvme"),
+        ("PSU", "Nguồn máy tính (PSU)", "bi-plug"),
+        ("Case", "Vỏ máy tính (Case)", "bi-pc"),
+        ("Monitor", "Màn hình (Tùy chọn)", "bi-display")
+    };
+}
+
+<script id="initialBuildState" type="application/json">
+    @Html.Raw(JsonSerializer.Serialize(Model.InitialBuild, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }))
+</script>
+
+<!-- Header & Thanh công cụ -->
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-3 gap-2 no-print">
+    <div>
+        <h2 class="fw-bold mb-1">
+            <i class="bi bi-pc-display text-primary me-2"></i>Xây dựng Cấu hình PC
+            <span class="badge bg-info text-dark pixel-badge ms-1" style="font-size:0.75rem;">PIXEL ART</span>
+        </h2>
+        <p class="text-muted small mb-0">
+            Kiểm tra
+            <span class="fw-semibold text-dark">Socket</span><i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="Chân cắm nối CPU vào Mainboard (như LGA1700, AM4, AM5). CPU và Mainboard bắt buộc phải trùng Socket mới lắp vừa nhau."></i>,
+            chuẩn RAM,
+            <span class="fw-semibold text-dark">Form Factor</span><i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="Kích thước chuẩn của Mainboard và vỏ Case (ATX lớn, mATX vừa, ITX nhỏ gọn). Case lớn lắp vừa mạch nhỏ, nhưng Case nhỏ không nhét vừa mạch lớn."></i>,
+            công suất <span class="fw-semibold text-dark">TDP/PSU</span><i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="TDP là mức điện năng tiêu thụ và tỏa nhiệt của linh kiện (tính bằng Watt). Tổng TDP càng cao thì cần nguồn PSU công suất càng lớn để máy chạy bền."></i>
+            và <span class="fw-semibold text-dark">Bottleneck</span><i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="Tình trạng CPU và Card đồ họa (VGA) chênh lệch sức mạnh quá lớn khiến linh kiện mạnh bị 'kìm chân', gây lãng phí tiền đầu tư."></i> theo thời gian thực.
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap flex-md-nowrap gap-2 flex-shrink-0">
+        <button id="btnOpenSaveBuild" type="button" class="btn btn-primary btn-sm fw-semibold text-nowrap">
+            <i class="bi bi-bookmark-check me-1"></i>Lưu &amp; Tạo link chia sẻ
+        </button>
+        <button id="btnPrintPdf" type="button" class="btn btn-outline-dark btn-sm text-nowrap">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Xuất phiếu PDF
+        </button>
+        <button id="btnResetBuild" type="button" class="btn btn-outline-danger btn-sm text-nowrap">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>Làm mới
+        </button>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.LoadedShareCode))
+{
+    <div class="alert alert-success shadow-sm no-print">
+        Đang mở lại cấu hình: <strong>@Model.LoadedBuildName</strong> (Mã: <code>@Model.LoadedShareCode</code>)
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.DatabaseWarning))
+{
+    <div class="alert alert-warning shadow-sm">@Model.DatabaseWarning</div>
+}
+else
+{
+    <!-- Banner Auto-Build 1 Click nổi bật ngay đầu trang cho sinh viên mới -->
+    <div id="autoBuildHeroBanner" class="auto-build-banner p-4 mb-4 shadow no-print">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-5 d-flex align-items-center gap-3">
+                <img src="~/images/pixel/mascot-pc.svg" alt="Auto-Build Mascot" width="52" height="52" class="pixel-art bg-dark bg-opacity-50 rounded-3 p-1 flex-shrink-0" />
+                <div>
+                    <span class="badge bg-info text-dark pixel-badge mb-1">DÀNH CHO NGƯỜI MỚI</span>
+                    <h4 class="fw-bold mb-1">Auto-Build 1 Click theo Ngành &amp; Ngân sách</h4>
+                    <div class="small text-light opacity-75">Chọn ngành và số tiền — hệ thống tự ráp bộ PC tương thích 100%, không cần rành linh kiện!</div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label small text-info fw-semibold mb-1">Ngành học</label>
+                        <select id="bannerAutoBuildMajorId" class="form-select form-select-sm">
+                            @foreach (var m in Model.Majors)
+                            {
+                                <option value="@m.Id">@m.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small text-info fw-semibold mb-1">Ngân sách tối đa (VNĐ)</label>
+                        <input type="number" id="bannerAutoBuildBudget" class="form-control form-control-sm" value="20000000" min="10000000" max="80000000" step="500000" />
+                        <div class="small text-warning fw-semibold mt-1" id="bannerBudgetPreview">Đang chọn: 20.000.000 đ</div>
+                    </div>
+                    <div class="col-md-3 d-grid">
+                        <button type="button" id="btnBannerAutoBuild" class="btn btn-info text-dark fw-bold btn-sm py-2">
+                            <span class="btn-text"><i class="bi bi-magic me-1"></i>Auto-Build ngay</span>
+                            <span class="btn-spinner d-none"><span class="spinner-border spinner-border-sm me-1"></span>Đang ráp...</span>
+                        </button>
+                    </div>
+                    <div class="col-12 d-flex flex-wrap gap-1 mt-2 align-items-center">
+                        <span class="small text-light opacity-75 me-1">Chọn nhanh:</span>
+                        <button type="button" class="btn btn-outline-light btn-sm py-0 px-2 btn-budget-chip" data-budget="15000000">15 triệu</button>
+                        <button type="button" class="btn btn-outline-light btn-sm py-0 px-2 btn-budget-chip" data-budget="20000000">20 triệu</button>
+                        <button type="button" class="btn btn-outline-light btn-sm py-0 px-2 btn-budget-chip" data-budget="25000000">25 triệu</button>
+                        <button type="button" class="btn btn-outline-light btn-sm py-0 px-2 btn-budget-chip" data-budget="30000000">30 triệu</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-2 no-print">
+        <span class="small fw-semibold text-muted"><i class="bi bi-tools me-1"></i>Hoặc tự chọn &amp; tinh chỉnh thủ công từng linh kiện bên dưới:</span>
+    </div>
+
+    <!-- Khu vực 2 cột (Giao diện Web) -->
+    <div class="row g-4 no-print">
+        <!-- CỘT TRÁI: Khung Pixel PC Visualizer + Wattage Bar + Trạng thái -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 5rem;">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2">
+                    <span class="pixel-badge small text-info">PIXEL PC VISUALIZER</span>
+                    <span id="buildTotalPrice" class="fw-bold text-warning fs-5 price-tabular">0 đ</span>
+                </div>
+                <div class="card-body">
+                    <!-- 10 lớp SVG xếp chồng khớp tọa độ -->
+                    <div class="pixel-visualizer-stage mb-3">
+                        <img src="~/images/pixel/desk-base.svg" alt="Desk" class="pixel-layer" />
+                        <img src="~/images/pixel/monitor-empty.svg" id="layer-monitor-empty" alt="Empty Monitor" class="pixel-layer" />
+                        <img src="~/images/pixel/case-empty.svg" id="layer-case-empty" alt="Empty Case" class="pixel-layer" />
+                        <img src="~/images/pixel/layer-case.svg" id="layer-case" alt="Case" class="pixel-layer pixel-part-layer" />
+                        <img src="~/images/pixel/layer-psu.svg" id="layer-psu" alt="PSU" class="pixel-layer pixel-part-layer" />
+                        <img src="~/images/pixel/layer-mainboard.svg" id="layer-mainboard" alt="Mainboard" class="pixel-layer pixel-part-layer" />
+                        <img src="~/images/pixel/layer-cpu.svg" id="layer-cpu" alt="CPU" class="pixel-layer pixel-part-layer" />
+                        <img src="~/images/pixel/layer-ram.svg" id="layer-ram" alt="RAM" class="pixel-layer pixel-part-layer" />
+                        <img src="~/images/pixel/layer-ssd.svg" id="layer-ssd" alt="SSD" class="pixel-layer pixel-part-layer" />
+                        <img src="~/images/pixel/layer-vga.svg" id="layer-vga" alt="VGA" class="pixel-layer pixel-part-layer" />
+                        <img src="~/images/pixel/layer-monitor.svg" id="layer-monitor" alt="Monitor" class="pixel-layer pixel-part-layer" />
+                        <div id="visualizerEmptyHint" class="visualizer-empty-hint">
+                            Chọn linh kiện bên phải hoặc bấm <strong>Auto-Build ngay</strong> — chọn món nào sáng món đó!
+                        </div>
+                    </div>
+
+                    <!-- Thanh tiến độ Ngân sách (Budget Progress Bar) -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                            <span><i class="bi bi-wallet2 text-primary me-1"></i>Ngân sách mục tiêu</span>
+                            <span id="budgetBarPercent" class="text-muted">0%</span>
+                        </div>
+                        <div class="small text-muted mb-1" id="budgetBarText">0 đ / 20.000.000 đ</div>
+                        <div class="progress rounded-pill" style="height: 10px;">
+                            <div id="budgetProgressBar" class="progress-bar rounded-pill bg-primary" role="progressbar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Thanh đo công suất điện (Wattage Bar) -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                            <span>
+                                <i class="bi bi-lightning-charge-fill text-warning me-1"></i>Công suất điện (TDP)
+                                <i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="TDP là mức điện năng tiêu thụ và tỏa nhiệt (Watt). Hệ thống lấy tổng TDP × 1.45 (tối thiểu 550W khi có GPU rời, tối thiểu 650W khi CPU TDP ≥ 105W + GPU rời) để chọn nguồn PSU an toàn."></i>
+                            </span>
+                        </div>
+                        <div class="small text-muted mb-1" id="wattageText">0W ước tính</div>
+                        <div class="progress" style="height: 10px;">
+                            <div id="wattageProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Trạng thái tương thích thời gian thực -->
+                    <div id="statusBubbleBox" class="pixel-bubble p-3">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <img src="~/images/pixel/mascot-pc.svg" alt="PC Mascot" width="26" height="26" class="pixel-art" />
+                            <img src="~/images/pixel/icon-ok.svg" id="statusPixelIcon" alt="Status" width="18" height="18" class="pixel-art d-none" />
+                            <span id="statusTitle" class="fw-bold text-secondary small">Chưa có linh kiện</span>
+                        </div>
+                        <ul id="statusMessages" class="list-unstyled small mb-0 d-flex flex-column gap-1">
+                            <li class="text-muted">Hãy bấm Auto-Build ngay hoặc chọn từng món bên phải để kiểm tra tương thích.</li>
+                        </ul>
+                    </div>
+
+                    <div id="pcBuilderFeedbackBar" class="mt-3 pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="small text-muted">Cấu hình gợi ý có hữu ích?</span>
+                        <div class="d-flex gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-success py-0 px-2 rounded-pill"
+                                    onclick="window.submitFeedback('PcBuilder', true, document.getElementById('bannerAutoBuildMajorId')?.value, document.getElementById('pcBuilderFeedbackBar'))">
+                                <i class="bi bi-hand-thumbs-up me-1"></i>Hữu ích
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded-pill"
+                                    onclick="window.submitFeedback('PcBuilder', false, document.getElementById('bannerAutoBuildMajorId')?.value, document.getElementById('pcBuilderFeedbackBar'))">
+                                <i class="bi bi-hand-thumbs-down me-1"></i>Chưa sát
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: Bảng chọn linh kiện chuẩn PCPartPicker -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 fw-bold">
+                    <i class="bi bi-list-check text-primary me-2"></i>Danh sách Linh kiện Cấu hình
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 pc-slots-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 170px;">Linh kiện</th>
+                                <th>Sản phẩm đã chọn</th>
+                                <th class="text-end" style="width: 130px;">Đơn giá</th>
+                                <th class="text-end" style="width: 120px;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var (cat, label, icon) in slots)
+                            {
+                                var comp = Model.InitialComponents.TryGetValue(cat, out var found) ? found : null;
+                                <tr id="slot-row-@cat" data-brand="@(comp?.Brand ?? "")" data-name="@(comp?.Name ?? "")">
+                                    <td class="fw-semibold small">
+                                        <i class="bi @icon text-primary me-1"></i>@label
+                                        @if (cat == "CPU" || cat == "Mainboard")
+                                        {
+                                            <i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="CPU và Mainboard phải cùng chân cắm Socket (VD: LGA1700 hoặc AM5) mới lắp vừa nhau."></i>
+                                        }
+                                        @if (cat == "Case")
+                                        {
+                                            <i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="Form Factor là kích thước chuẩn (ATX, mATX, ITX): Case lớn lắp được mạch nhỏ, Case nhỏ không lắp vừa mạch lớn."></i>
+                                        }
+                                        @if (cat == "PSU")
+                                        {
+                                            <i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="Nguồn PSU cần công suất tối thiểu Tổng TDP × 1.45 (từ 550W nếu có VGA rời, từ 650W nếu CPU TDP >= 105W) và tải dưới 75% để bền máy."></i>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div id="slot-thumb-@cat" class="comp-thumb-box @(comp == null ? "d-none" : "")">
+                                                <img src="@(comp?.ImageUrl ?? "/images/pixel-mascot.svg")" alt="@cat"
+                                                     onerror="this.onerror=null;this.src='/images/pixel-mascot.svg';" />
+                                            </div>
+                                            <div class="flex-grow-1 min-w-0">
+                                                <div id="slot-name-@cat">
+                                                    @if (comp != null)
+                                                    {
+                                                        <strong>@comp.Name</strong>
+                                                        <span class="badge bg-light text-dark border ms-1">@comp.Brand</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted fst-italic">Chưa chọn linh kiện</span>
+                                                    }
+                                                </div>
+                                                <div id="slot-badges-@cat" class="d-flex flex-wrap gap-1 mt-1">
+                                                    @if (comp != null)
+                                                    {
+                                                        if (!string.IsNullOrEmpty(comp.Socket)) { <span class="badge badge-pastel-info">@comp.Socket</span> }
+                                                        if (!string.IsNullOrEmpty(comp.RamType)) { <span class="badge badge-pastel-info">@comp.RamType</span> }
+                                                        if (!string.IsNullOrEmpty(comp.FormFactor)) { <span class="badge badge-pastel-info">@comp.FormFactor</span> }
+                                                        if (comp.PsuWattage > 0) { <span class="badge badge-pastel-warning">@comp.PsuWattage W</span> }
+                                                        else if (comp.TdpWatt > 0) { <span class="badge bg-light text-dark border">@comp.TdpWatt W</span> }
+                                                    }
+                                                </div>
+                                                <div id="slot-specs-@cat" class="small text-muted">@comp?.SpecsSummary</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td id="slot-price-@cat" class="text-end fw-bold text-danger text-nowrap">
+                                        @(comp != null ? comp.PriceVnd.ToVnd() : "0 đ")
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <button type="button" class="btn btn-sm btn-outline-primary btn-pick-slot" data-category="@cat">
+                                            Chọn
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger btn-clear-slot @(comp == null ? "d-none" : "")"
+                                                data-category="@cat" title="Bỏ chọn">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Khu vực chỉ hiện khi In / Xuất PDF (CSS media print) -->
+    <div class="print-only">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold mb-1">PHIẾU CẤU HÌNH PC — TƯ VẤN PC &amp; LAPTOP</h2>
+            <p class="small text-muted">Ngày xuất: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+        </div>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Loại</th>
+                    <th>Tên linh kiện</th>
+                    <th>Thông số</th>
+                    <th class="text-end">Đơn giá</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var (cat, label, _) in slots)
+                {
+                    var comp = Model.InitialComponents.TryGetValue(cat, out var found) ? found : null;
+                    <tr id="print-row-@cat">
+                        <td class="fw-bold">@label</td>
+                        <td>@(comp?.Name ?? "(Chưa chọn)")</td>
+                        <td>@(comp?.SpecsSummary ?? "")</td>
+                        <td class="text-end">@(comp != null ? comp.PriceVnd.ToVnd() : "0 đ")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end">TỔNG CỘNG:</th>
+                    <th id="printTotalPrice" class="text-end text-danger">0 đ</th>
+                </tr>
+            </tfoot>
+        </table>
+        <div class="mt-3">
+            <strong>Đánh giá tương thích:</strong>
+            <ul id="printStatusSummary" class="mt-1"></ul>
+        </div>
+    </div>
+
+    <!-- Modal Popup chọn linh kiện (AJAX) -->
+    <div class="modal fade" id="componentPickerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Chọn linh kiện: <span id="pickerModalCategory" class="text-primary"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-2 mb-3 align-items-center">
+                        <div class="col-md-5">
+                            <input type="text" id="componentSearchInput" class="form-control form-control-sm" placeholder="Tìm theo tên, hãng, thông số..." />
+                        </div>
+                        <div class="col-md-3">
+                            <select id="componentSortSelect" class="form-select form-select-sm">
+                                <option value="priceAsc">Giá tăng dần</option>
+                                <option value="priceDesc">Giá giảm dần</option>
+                                <option value="scoreDesc">Hiệu năng cao nhất</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="onlyCompatibleToggle" checked />
+                                <label class="form-check-label small fw-semibold" for="onlyCompatibleToggle">Chỉ hiện linh kiện tương thích</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Linh kiện &amp; Tương thích</th>
+                                    <th class="text-center">Điểm</th>
+                                    <th class="text-end">Giá</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="componentPickerList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Auto-Build PC -->
+    <div class="modal fade" id="autoBuildModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-magic text-info me-2"></i>Auto-Build PC theo Ngành &amp; Ngân sách</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Ngành học</label>
+                        <select id="autoBuildMajorId" class="form-select">
+                            @foreach (var m in Model.Majors)
+                            {
+                                <option value="@m.Id">@m.Name (CPU @m.BudgetCpuPct% • VGA @m.BudgetGpuPct%)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold">Ngân sách tối đa (VNĐ)</label>
+                        <input type="number" id="autoBuildBudget" class="form-control" value="20000000" min="10000000" max="80000000" step="500000" />
+                        <div class="form-text">Hệ thống sẽ tự động ráp bộ PC tương thích 100% và tổng tiền không vượt ngân sách.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" id="btnRunAutoBuild" class="btn btn-info text-dark fw-semibold btn-sm">Ráp cấu hình ngay</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Lưu & Chia sẻ cấu hình -->
+    <div class="modal fade" id="saveBuildModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-bookmark-check text-primary me-2"></i>Lưu &amp; Tạo Link Chia sẻ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tên cấu hình PC</label>
+                        <input type="text" id="saveBuildName" class="form-control" placeholder="VD: PC Đồ án CNTT 20 triệu" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Gắn với ngành học (tùy chọn)</label>
+                        <select id="saveBuildMajorId" class="form-select">
+                            <option value="">-- Không chọn --</option>
+                            @foreach (var m in Model.Majors)
+                            {
+                                <option value="@m.Id">@m.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold">Ghi chú</label>
+                        <textarea id="saveBuildNotes" class="form-control" rows="2" placeholder="Ghi chú thêm..."></textarea>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="saveBuildIsPublic" />
+                        <label class="form-check-label small fw-semibold" for="saveBuildIsPublic">
+                            Chia sẻ lên Thư viện Cộng đồng (mọi người có thể xem &amp; nhân bản)
+                        </label>
+                    </div>
+                    <div id="saveBuildResult" class="d-none"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" id="btnConfirmSaveBuild" class="btn btn-primary btn-sm fw-semibold">Lưu &amp; Tạo Link</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/pc-builder.js" asp-append-version="true"></script>
+}
