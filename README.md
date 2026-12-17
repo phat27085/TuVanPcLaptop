@@ -12,7 +12,7 @@
 
 ## 2. Hướng dẫn Cài đặt Cơ sở dữ liệu (SSMS)
 Mở **SQL Server Management Studio (SSMS)** và chạy script trong thư mục `Database/`:
-1. **Cài mới từ đầu (đĩa CD):** Chỉ cần chạy duy nhất file `Database/TuVanPcLaptop.sql` — Tạo DB `TuVanPcLaptopDB`, toàn bộ bảng chuẩn hóa (`Majors`, `Softwares`, `Laptops`, `PcComponents`, `SavedBuilds`, `SavedBuildLikes`, `RecommendationFeedbacks`, `ConsultationLogs`, ASP.NET Identity), dữ liệu 5 ngành học, 12 phần mềm, 28 Laptop thật và 64 linh kiện PC kèm ảnh sạch.
+1. **Cài mới từ đầu (đĩa CD):** Chỉ cần chạy duy nhất file `Database/TuVanPcLaptop.sql` — Tạo DB `TuVanPcLaptopDB`, toàn bộ bảng chuẩn hóa (`Majors`, `Softwares`, `Laptops`, `PcComponents`, `SavedBuilds`, `SavedBuildLikes`, `RecommendationFeedbacks`, `ConsultationLogs`, ASP.NET Identity), dữ liệu 5 ngành học, 12 phần mềm, 28 Laptop thật và 66 linh kiện PC (gồm cả CPU có iGPU giá sinh viên) kèm ảnh sạch.
 2. **Nâng cấp từ DB cũ:** Chạy bổ sung theo thứ tự:
    - `Database/Update_UserHistory.sql`
    - `Database/Update_RealImages.sql`
@@ -20,6 +20,7 @@ Mở **SQL Server Management Studio (SSMS)** và chạy script trong thư mục 
    - `Database/Update_CommunityBuilds.sql`
    - `Database/Update_FinalSprint.sql`
    - `Database/Fix_BrokenImages.sql`
+   - `Database/Fix_FinalEdgeCases.sql`
 
 > **Đổi chuỗi kết nối:** Mở `TuVanPcLaptop/appsettings.json` và chỉnh `ConnectionStrings:DefaultConnection` (mặc định `Server=localhost;Database=TuVanPcLaptopDB;Trusted_Connection=True;TrustServerCertificate=True;...`). Nếu máy bạn dùng SQL Express theo tên instance, đổi `Server=localhost` thành `Server=.\SQLEXPRESS`.
 
@@ -52,7 +53,7 @@ Trong môi trường `Development` (`SeedDemoAccounts = true` tại `appsettings
 # Build toàn bộ Solution
 dotnet build TuVanPcLaptop.sln
 
-# Chạy toàn bộ 37/37 Unit Tests (PcBuilderService, LaptopAdvisorService & Feedback/Likes)
+# Chạy toàn bộ 47/47 Unit Tests (PcBuilderService, LaptopAdvisorService, Admin Users & Feedback/Likes)
 dotnet test TuVanPcLaptop.sln
 
 # Chạy ứng dụng web

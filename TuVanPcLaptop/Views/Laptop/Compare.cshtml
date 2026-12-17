@@ -7,7 +7,7 @@
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
     <div>
         <h2 class="fw-bold mb-1"><i class="bi bi-bar-chart-line text-primary me-2"></i>So sánh 2–3 Mẫu Laptop</h2>
-        <p class="text-muted mb-0">Ô được tô xanh là thông số vượt trội hơn (hoặc nhẹ hơn / giá tốt hơn).</p>
+        <p class="text-muted mb-0">Đặt 2–3 chiếc máy cạnh nhau cho dễ chốt! Ô màu xanh là điểm vượt trội hơn so với các máy còn lại.</p>
     </div>
     <a asp-action="Advisor" class="btn btn-outline-primary btn-sm">
         <i class="bi bi-arrow-left me-1"></i>Quay lại Tư vấn
@@ -61,23 +61,23 @@ else
                 </div>
                 <div class="row g-2">
                     <div class="col-md-4">
-                        <div class="p-2 px-3 rounded-3 bg-light border h-100">
+                        <div class="p-2 px-3 rounded-3 bg-body-tertiary border h-100">
                             <div class="small text-muted">Tiết kiệm nhất</div>
-                            <div class="fw-bold text-dark small">@cheapest.Brand @cheapest.Model</div>
+                            <div class="fw-bold text-body small">@cheapest.Brand @cheapest.Model</div>
                             <div class="text-success fw-bold small price-tabular">@cheapest.PriceVnd.ToVnd()</div>
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="p-2 px-3 rounded-3 bg-light border h-100">
+                        <div class="p-2 px-3 rounded-3 bg-body-tertiary border h-100">
                             <div class="small text-muted">Hiệu năng CPU/GPU mạnh nhất</div>
-                            <div class="fw-bold text-dark small">@strongest.Brand @strongest.Model</div>
+                            <div class="fw-bold text-body small">@strongest.Brand @strongest.Model</div>
                             <div class="text-primary fw-bold small">CPU @strongest.CpuScore/100 • GPU @strongest.GpuScore/100</div>
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="p-2 px-3 rounded-3 bg-light border h-100">
+                        <div class="p-2 px-3 rounded-3 bg-body-tertiary border h-100">
                             <div class="small text-muted">Cơ động &amp; Pin tốt nhất</div>
-                            <div class="fw-bold text-dark small">@mostPortable.Brand @mostPortable.Model</div>
+                            <div class="fw-bold text-body small">@mostPortable.Brand @mostPortable.Model</div>
                             <div class="text-info-emphasis fw-bold small">@mostPortable.WeightKg kg • ~@mostPortable.BatteryHours giờ</div>
                         </div>
                     </div>
@@ -85,24 +85,31 @@ else
             </div>
         </div>
 
-        <div class="row g-4 mb-4">
-            <div class="col-lg-7">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-white fw-bold py-3">Bảng đối chiếu thông số kỹ thuật</div>
-                    <div class="table-responsive">
-                        <table class="table table-bordered align-middle mb-0 text-center">
-                            <thead class="table-light">
+        <div class="row g-4 mb-4 align-items-start">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-body fw-bold py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span>Đặt lên bàn cân từng tiêu chí</span>
+                    </div>
+                    <div class="compare-scroll-hint px-3 py-2 d-flex align-items-center gap-1">
+                        <i class="bi bi-arrows-expand-vertical d-none"></i>
+                        <i class="bi bi-arrow-left-right text-primary"></i>
+                        <span>Vuốt hoặc kéo ngang để xem đầy đủ thông số các cột</span>
+                    </div>
+                    <div class="table-responsive compare-table-wrap">
+                        <table class="table table-bordered align-middle mb-0 text-center compare-table">
+                            <thead class="sta-table-head">
                                 <tr>
                                     <th class="text-start align-middle">Tiêu chí</th>
                                     @foreach (var item in Model.SelectedLaptops)
                                     {
-                                        <th class="compare-col-header" style="min-width: 170px;">
+                                        <th class="compare-col-header">
                                             <div class="compare-img-box mb-2">
-                                                <img src="@item.Laptop.ImageUrl" alt="@item.Laptop.Brand @item.Laptop.Model"
+                                                <img src="@(string.IsNullOrWhiteSpace(item.Laptop.ImageUrl) ? "/images/laptops/ultrabook.svg" : item.Laptop.ImageUrl)" alt="@item.Laptop.Brand @item.Laptop.Model"
                                                      onerror="this.onerror=null;this.src='/images/laptops/ultrabook.svg';" />
                                             </div>
                                             <div class="fw-bold small mb-2 compare-title-slot">@item.Laptop.Brand @item.Laptop.Model</div>
-                                            <a asp-action="Details" asp-route-id="@item.Laptop.Id" class="btn btn-xs btn-outline-primary btn-sm py-0 px-2">
+                                            <a asp-action="Details" asp-route-id="@item.Laptop.Id" class="btn btn-outline-primary btn-sm py-0 px-2 text-nowrap">
                                                 Xem chi tiết
                                             </a>
                                         </th>
@@ -122,7 +129,7 @@ else
                                     bool diffRamUpgrade = Model.SelectedLaptops.Select(x => x.Laptop.IsRamUpgradeable).Distinct().Count() > 1;
                                 }
                                 <tr>
-                                    <th class="text-start bg-light">Giá bán</th>
+                                    <th class="text-start">Giá bán</th>
                                     @foreach (var item in Model.SelectedLaptops)
                                     {
                                         var win = diffPrice && item.Laptop.PriceVnd == Model.LowestPrice;
@@ -133,7 +140,7 @@ else
                                     }
                                 </tr>
                                 <tr>
-                                    <th class="text-start bg-light">CPU (Điểm)</th>
+                                    <th class="text-start">CPU (Điểm)</th>
                                     @foreach (var item in Model.SelectedLaptops)
                                     {
                                         var win = diffCpu && item.Laptop.CpuScore == Model.BestCpuScore;
@@ -144,7 +151,7 @@ else
                                     }
                                 </tr>
                                 <tr>
-                                    <th class="text-start bg-light">GPU (Điểm)</th>
+                                    <th class="text-start">GPU (Điểm)</th>
                                     @foreach (var item in Model.SelectedLaptops)
                                     {
                                         var win = diffGpu && item.Laptop.GpuScore == Model.BestGpuScore;
@@ -155,14 +162,14 @@ else
                                     }
                                 </tr>
                                 <tr>
-                                    <th class="text-start bg-light">RAM</th>
+                                    <th class="text-start">RAM</th>
                                     @foreach (var item in Model.SelectedLaptops)
                                     {
                                         <td class="@(diffRam && item.Laptop.RamGb == Model.BestRamGb ? "compare-winner" : "")">@item.Laptop.RamGb GB</td>
                                     }
                                 </tr>
                                 <tr>
-                                    <th class="text-start bg-light">Khả năng nâng cấp RAM</th>
+                                    <th class="text-start">Khả năng nâng cấp RAM</th>
                                     @foreach (var item in Model.SelectedLaptops)
                                     {
                                         var win = diffRamUpgrade && item.Laptop.IsRamUpgradeable;
@@ -172,14 +179,14 @@ else
                                     }
                                 </tr>
                                 <tr>
-                                    <th class="text-start bg-light">SSD NVMe</th>
+                                    <th class="text-start">SSD NVMe</th>
                                     @foreach (var item in Model.SelectedLaptops)
                                     {
                                         <td class="@(diffSsd && item.Laptop.SsdGb == Model.BestSsdGb ? "compare-winner" : "")">@item.Laptop.SsdGb.ToStorageText()</td>
                                     }
                                 </tr>
                                 <tr>
-                                    <th class="text-start bg-light">
+                                    <th class="text-start">
                                         Độ phủ màu
                                         <i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="Độ chuẩn màu sắc của màn hình: 100% sRGB hiển thị màu tươi và chính xác (cần cho thiết kế/chỉnh ảnh), còn 45–65% chỉ phù hợp học tập và lập trình cơ bản."></i>
                                     </th>
@@ -189,14 +196,14 @@ else
                                     }
                                 </tr>
                                 <tr>
-                                    <th class="text-start bg-light">Trọng lượng (nhẹ hơn)</th>
+                                    <th class="text-start">Trọng lượng (nhẹ hơn)</th>
                                     @foreach (var item in Model.SelectedLaptops)
                                     {
                                         <td class="@(diffWeight && item.Laptop.WeightKg == Model.LightestWeightKg ? "compare-winner" : "")">@item.Laptop.WeightKg kg</td>
                                     }
                                 </tr>
                                 <tr>
-                                    <th class="text-start bg-light">Thời lượng pin</th>
+                                    <th class="text-start">Thời lượng pin</th>
                                     @foreach (var item in Model.SelectedLaptops)
                                     {
                                         <td class="@(diffBattery && item.Laptop.BatteryHours == Model.BestBatteryHours ? "compare-winner" : "")">~@item.Laptop.BatteryHours giờ</td>
@@ -208,13 +215,13 @@ else
                 </div>
             </div>
 
-            <div class="col-lg-5">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-white fw-bold py-3">
+            <div class="col-lg-4 align-self-start">
+                <div class="card border-0 shadow-sm sta-sticky-panel">
+                    <div class="card-header bg-body fw-bold py-3">
                         <i class="bi bi-diagram-3 text-primary me-1"></i>Biểu đồ Radar 5 trục (Thang 0–100)
                     </div>
-                    <div class="card-body d-flex align-items-center justify-content-center">
-                        <div style="width:100%; max-width:420px; height:380px;">
+                    <div class="card-body d-flex align-items-center justify-content-center p-3">
+                        <div class="radar-chart-box">
                             <canvas id="laptopRadarChart"></canvas>
                         </div>
                     </div>
@@ -225,6 +232,7 @@ else
 }
 
 @section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
     <script>
         (function () {
             const form = document.getElementById('comparePickerForm');
@@ -262,9 +270,9 @@ else
                 const getThemeChartColors = () => {
                     const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
                     return {
-                        text: isDark ? '#cbd5e1' : '#334155',
-                        grid: isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(15, 23, 42, 0.12)',
-                        tickBackdrop: isDark ? '#111827' : '#ffffff'
+                        text: isDark ? '#e5e5e5' : '#334155',
+                        grid: isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(15, 23, 42, 0.12)',
+                        tickBackdrop: isDark ? '#181818' : '#ffffff'
                     };
                 };
 

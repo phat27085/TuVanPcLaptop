@@ -15,6 +15,9 @@ namespace TuVanPcLaptop.Services
         [GeneratedRegex(@"\b\d{4,5}K?F\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
         private static partial Regex NoIgpuCpuRegex();
 
+        [GeneratedRegex(@"\bRyzen\s+[3579]\s+5\d{3}(?!G)[A-Za-z0-9]*\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+        private static partial Regex Ryzen5000NoIgpuRegex();
+
         private readonly ApplicationDbContext _context;
 
         public PcBuilderService(ApplicationDbContext context)
@@ -141,8 +144,8 @@ namespace TuVanPcLaptop.Services
                 }
             }
 
-            // 5. Cảnh báo CPU không có iGPU nếu chưa chọn VGA (Regex khớp dòng F/KF như i5-12400F, 7500F, 13700KF)
-            if (cpu != null && vga == null && IsCpuWithoutIntegratedGraphics(cpu.Name))
+            // 5. Cảnh báo CPU không có iGPU nếu chưa chọn VGA (Intel/AMD F/KF, Ryzen 5000 không G, hoặc SpecsSummary ghi không iGPU)
+            if (cpu != null && vga == null && IsNonIgpuCpu(cpu))
             {
                 res.Warnings.Add($"Lưu ý: CPU {cpu.Name} không tích hợp đồ họa (iGPU), bạn cần chọn thêm Card màn hình (VGA) để xuất hình.");
             }
@@ -224,15 +227,17 @@ namespace TuVanPcLaptop.Services
             decimal psuTarget = budgetVnd * major.BudgetPsuPct / 100m;
             decimal caseTarget = budgetVnd * major.BudgetCasePct / 100m;
 
-            bool skipDedicatedGpu = major.BudgetGpuPct <= 5 && budgetVnd <= 15_000_000m;
+            bool skipDiscreteVga = major.BudgetGpuPct <= 10
+                && budgetVnd <= 14_000_000m
+                && cpus.Any(c => !IsNonIgpuCpu(c) && c.PriceVnd <= budgetVnd * 0.35m && mbs.Any(m => m.Socket == c.Socket));
 
             // Chọn CPU khởi đầu gần ngân sách phân bổ; nếu không dùng VGA rời thì ưu tiên CPU có iGPU
-            var cpuPool = skipDedicatedGpu
-                ? cpus.Where(c => !IsCpuWithoutIntegratedGraphics(c.Name) && mbs.Any(m => m.Socket == c.Socket)).ToList()
+            var cpuPool = skipDiscreteVga
+                ? cpus.Where(c => !IsNonIgpuCpu(c) && mbs.Any(m => m.Socket == c.Socket)).ToList()
                 : cpus;
             if (cpuPool.Count == 0) cpuPool = cpus;
 
-            var cpu = cpuPool.Where(c => c.PriceVnd <= (skipDedicatedGpu ? cpuTarget * 1.35m : cpuTarget * 1.15m))
+            var cpu = cpuPool.Where(c => c.PriceVnd <= (skipDiscreteVga ? cpuTarget * 1.35m : cpuTarget * 1.15m))
                              .OrderByDescending(c => c.PerformanceScore).FirstOrDefault()
                       ?? cpuPool.First();
 
@@ -248,7 +253,7 @@ namespace TuVanPcLaptop.Services
 
             var ssd = PickClosestUnder(ssds, ssdTarget) ?? ssds.First();
 
-            PcComponent? vga = skipDedicatedGpu
+            PcComponent? vga = skipDiscreteVga
                 ? null
                 : (PickClosestUnder(vgas.Where(v => Math.Abs(v.PerformanceScore - cpu.PerformanceScore) < 28), vgaTarget)
                    ?? PickClosestUnder(vgas, vgaTarget)
@@ -312,7 +317,7 @@ namespace TuVanPcLaptop.Services
 
             // Nếu còn dư ngân sách nhiều (và ngành dùng VGA rời), ưu tiên nâng cấp VGA hoặc PSU dư dả công suất
             decimal spare = budgetVnd - Total();
-            if (!skipDedicatedGpu && vga != null && spare > 1_000_000m)
+            if (!skipDiscreteVga && vga != null && spare > 1_000_000m)
             {
                 var betterVga = vgas.Where(v => v.PriceVnd > vga.PriceVnd && v.PriceVnd - vga.PriceVnd <= spare
                     && Math.Abs(v.PerformanceScore - cpu.PerformanceScore) < 28)
@@ -557,7 +562,21 @@ namespace TuVanPcLaptop.Services
 
         internal static bool IsCpuWithoutIntegratedGraphics(string? cpuName)
         {
-            return !string.IsNullOrWhiteSpace(cpuName) && NoIgpuCpuRegex().IsMatch(cpuName);
+            if (string.IsNullOrWhiteSpace(cpuName)) return false;
+            return NoIgpuCpuRegex().IsMatch(cpuName) || Ryzen5000NoIgpuRegex().IsMatch(cpuName);
+        }
+
+        internal static bool IsNonIgpuCpu(PcComponent cpu)
+        {
+            if (cpu == null) return false;
+            if (!string.IsNullOrWhiteSpace(cpu.SpecsSummary))
+            {
+                if (cpu.SpecsSummary.Contains("có iGPU", StringComparison.OrdinalIgnoreCase))
+                    return false;
+                if (cpu.SpecsSummary.Contains("không iGPU", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return IsCpuWithoutIntegratedGraphics(cpu.Name);
         }
 
         internal static int CalculateRecommendedPsu(int estimatedWattage, PcComponent? cpu, PcComponent? vga)

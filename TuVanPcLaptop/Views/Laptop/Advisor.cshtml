@@ -2,6 +2,22 @@
 @model LaptopAdvisorViewModel
 @{
     ViewData["Title"] = "Tư vấn Laptop theo nhu cầu học tập";
+
+    string GetMajorFriendlySubtitle(TuVanPcLaptop.Models.Major m)
+    {
+        var n = m.Name ?? "";
+        if (n.Contains("Công nghệ", StringComparison.OrdinalIgnoreCase) || n.Contains("CNTT", StringComparison.OrdinalIgnoreCase))
+            return "Lập trình đa nhiệm, chạy máy ảo";
+        if (n.Contains("Đồ họa", StringComparison.OrdinalIgnoreCase))
+            return "Card đồ họa mạnh, màn chuẩn màu";
+        if (n.Contains("Kiến trúc", StringComparison.OrdinalIgnoreCase) || n.Contains("Kỹ thuật", StringComparison.OrdinalIgnoreCase))
+            return "Render 3D, CAD/BIM ổn định";
+        if (n.Contains("Kinh tế", StringComparison.OrdinalIgnoreCase) || n.Contains("Quản trị", StringComparison.OrdinalIgnoreCase))
+            return "Mỏng nhẹ, pin bền, dữ liệu";
+        if (n.Contains("Văn phòng", StringComparison.OrdinalIgnoreCase) || n.Contains("Hành chính", StringComparison.OrdinalIgnoreCase))
+            return "Gọn nhẹ, tiết kiệm, học tập cơ bản";
+        return !string.IsNullOrWhiteSpace(m.Description) ? m.Description : "Cấu hình cân bằng theo ngành";
+    }
 }
 
 <form id="antiForgeryForm" class="d-none">@Html.AntiForgeryToken()</form>
@@ -9,11 +25,11 @@
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
     <div>
         <h2 class="fw-bold mb-1"><i class="bi bi-laptop text-primary me-2"></i>Tư vấn Laptop theo Ngành học</h2>
-        <p class="text-muted mb-0">Thuật toán Chấm điểm trọng số (Weighted Scoring) kết hợp kiểm tra phần mềm chuyên ngành.</p>
+        <p class="text-muted mb-0">Chưa rành thông số cũng chẳng sao! Chọn ngành học và túi tiền, mình sẽ gợi ý 5 mẫu máy hợp nhất cho bạn.</p>
     </div>
-    <div class="d-flex align-items-center gap-2 bg-white border rounded-pill px-3 py-2 shadow-sm">
+    <div class="d-flex align-items-center gap-2 bg-body border rounded-pill px-3 py-2 shadow-sm">
         <img src="~/images/pixel-mascot.svg" alt="Mascot" width="28" height="28" class="pixel-art" />
-        <span class="small fw-semibold">Trợ lý Pixel sẵn sàng phân tích!</span>
+        <span class="small fw-semibold">Chào bạn! Để mình giúp chọn máy nhé</span>
     </div>
 </div>
 
@@ -30,81 +46,61 @@ else
     </script>
 
     <form id="advisorSurveyForm" asp-action="Advisor" method="post" class="card mb-4">
-        <div class="card-body p-4">
+        <div class="card-body p-3 p-md-4">
             @Html.AntiForgeryToken()
 
-            <div class="mb-4">
-                <label class="form-label fw-bold fs-6 mb-2"><span class="step-badge-num">1</span>Chọn Ngành học của bạn</label>
-                <div class="row g-3">
+            <fieldset class="mb-3 border-0 p-0">
+                <legend class="form-label fw-bold fs-6 mb-2 float-none w-auto"><span class="step-badge-num">1</span>Chọn Ngành học của bạn</legend>
+                <div class="row g-2 g-md-3">
                     @foreach (var major in Model.Majors)
                     {
                         var radioId = $"major_{major.Id}";
                         <div class="col-6 col-md-4 col-lg">
                             <input type="radio" class="btn-check" name="SelectedMajorId" id="@radioId" value="@major.Id"
                                    @(Model.SelectedMajorId == major.Id ? "checked" : null) />
-                            <label class="major-card p-3 h-100 d-flex flex-column align-items-center text-center" for="@radioId">
-                                <img src="~/images/icons/@major.IconName" alt="@major.Name" width="44" height="44" class="pixel-art mb-2" />
-                                <div class="fw-bold small mb-1">@major.Name</div>
-                                <div class="text-muted" style="font-size:0.75rem;">
-                                    CPU @major.WeightCpu% • GPU @major.WeightGpu% • RAM @major.WeightRam%...
-                                </div>
+                            <label class="major-card p-3 h-100 d-flex flex-column align-items-center justify-content-center text-center"
+                                   for="@radioId"
+                                   data-bs-toggle="tooltip"
+                                   title="Ưu tiên ngành: CPU @major.WeightCpu% • GPU @major.WeightGpu% • RAM @major.WeightRam% • Di động @major.WeightPortability% • Màn @major.WeightDisplay% • Giá @major.WeightPrice%">
+                                <img src="~/images/icons/@major.IconName" alt="@major.Name" width="40" height="40" class="pixel-art mb-2" />
+                                <div class="fw-bold small major-card-title">@major.Name</div>
+                                <div class="text-muted meta-caption mt-1">@GetMajorFriendlySubtitle(major)</div>
                             </label>
                         </div>
                     }
                 </div>
-            </div>
+            </fieldset>
 
-            <div class="mb-4">
-                <label class="form-label fw-bold fs-6 mb-2"><span class="step-badge-num">2</span>Khoảng Ngân sách dự kiến (VNĐ)</label>
-                <div class="row g-3 align-items-center bg-light rounded-3 p-3 border">
+            <fieldset class="mb-3 border-0 p-0">
+                <legend class="form-label fw-bold fs-6 mb-2 float-none w-auto"><span class="step-badge-num">2</span>Bạn dự định chi khoảng bao nhiêu?</legend>
+                <div class="row g-3 align-items-center bg-body-tertiary rounded-3 p-3 border">
                     <div class="col-md-6">
                         <div class="d-flex justify-content-between small fw-semibold mb-1">
-                            <span>Ngân sách tối thiểu:</span>
-                            <span id="minBudgetDisplay" class="text-primary">@Model.MinBudget.ToVnd()</span>
+                            <label for="minBudgetRange" class="mb-0">Ngân sách tối thiểu:</label>
+                            <span id="minBudgetDisplay" class="text-primary price-tabular">@Model.MinBudget.ToVnd()</span>
                         </div>
                         <input type="range" class="form-range" id="minBudgetRange" name="MinBudget"
-                               min="10000000" max="38000000" step="500000" value="@((long)Model.MinBudget)" />
+                               aria-label="Ngân sách tối thiểu (VNĐ)"
+                               min="10000000" max="40000000" step="500000" value="@((long)Model.MinBudget)" />
                     </div>
                     <div class="col-md-6">
                         <div class="d-flex justify-content-between small fw-semibold mb-1">
-                            <span>Ngân sách tối đa:</span>
-                            <span id="maxBudgetDisplay" class="text-success">@Model.MaxBudget.ToVnd()</span>
+                            <label for="maxBudgetRange" class="mb-0">Ngân sách tối đa:</label>
+                            <span id="maxBudgetDisplay" class="text-success price-tabular">@Model.MaxBudget.ToVnd()</span>
                         </div>
                         <input type="range" class="form-range" id="maxBudgetRange" name="MaxBudget"
-                               min="11000000" max="40000000" step="500000" value="@((long)Model.MaxBudget)" />
+                               aria-label="Ngân sách tối đa (VNĐ)"
+                               min="10000000" max="40000000" step="500000" value="@((long)Model.MaxBudget)" />
                     </div>
                     <div class="col-12 small text-muted">
-                        <i class="bi bi-info-circle me-1"></i>Hệ thống tự động mở rộng linh động ±10% nếu có máy cấu hình vượt trội đáng cân nhắc.
+                        <i class="bi bi-info-circle me-1"></i>Mình có thể gợi ý thêm vài mẫu nhỉnh hơn tối đa 10% nếu cấu hình vượt trội hẳn để bạn dễ cân nhắc.
                     </div>
                 </div>
-            </div>
+            </fieldset>
 
-            <div class="mb-4">
-                <label class="form-label fw-bold fs-6 mb-2"><span class="step-badge-num">3</span>Các Phần mềm học tập bạn dự định sử dụng</label>
-                <div class="row g-2">
-                    @foreach (var sw in Model.Softwares)
-                    {
-                        var swId = $"sw_{sw.Id}";
-                        bool isChecked = Model.SelectedSoftwareIds.Contains(sw.Id);
-                        <div class="col-6 col-md-4 col-lg-3">
-                            <div class="form-check software-check-tile p-2 ps-4 h-100">
-                                <input class="form-check-input software-checkbox" type="checkbox" name="SelectedSoftwareIds"
-                                       value="@sw.Id" id="@swId" @(isChecked ? "checked" : null) />
-                                <label class="form-check-label d-block" for="@swId" style="cursor:pointer;">
-                                    <span class="fw-semibold small d-block">@sw.Name</span>
-                                    <span class="text-muted" style="font-size:0.72rem;">
-                                        @sw.Category • Min @sw.MinRamGb GB RAM @(sw.NeedDedicatedGpu ? "• Cần GPU rời" : "")
-                                    </span>
-                                </label>
-                            </div>
-                        </div>
-                    }
-                </div>
-            </div>
-
-            <div class="mb-4">
-                <label class="form-label fw-bold fs-6 mb-2"><span class="step-badge-num">4</span>Tiêu chí ưu tiên hàng đầu</label>
-                <div class="row g-2">
+            <fieldset class="mb-3 border-0 p-0">
+                <legend class="form-label fw-bold fs-6 mb-2 float-none w-auto"><span class="step-badge-num">3</span>Tiêu chí ưu tiên hàng đầu</legend>
+                <div class="d-flex flex-wrap gap-2">
                     @{
                         var priorities = new[]
                         {
@@ -118,22 +114,54 @@ else
                     @foreach (var (val, title, icon) in priorities)
                     {
                         var pid = $"prio_{(int)val}";
-                        <div class="col-6 col-md">
+                        <div class="flex-fill">
                             <input type="radio" class="btn-check" name="Priority" id="@pid" value="@val"
                                    @(Model.Priority == val ? "checked" : null) />
-                            <label class="btn btn-outline-primary w-100 py-2 small fw-semibold" for="@pid">
+                            <label class="btn btn-outline-primary w-100 py-2 px-3 small fw-semibold text-nowrap" for="@pid">
                                 <i class="bi @icon me-1"></i>@title
                             </label>
                         </div>
                     }
                 </div>
+            </fieldset>
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3 pt-1">
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2 fw-semibold text-start text-md-center"
+                        type="button" data-bs-toggle="collapse" data-bs-target="#advancedSoftwareCollapse"
+                        aria-expanded="false" aria-controls="advancedSoftwareCollapse">
+                    <i class="bi bi-sliders2 me-1"></i>Tùy chỉnh phần mềm nâng cao
+                    (đã tự chọn sẵn <span id="selectedSoftwareCount" class="fw-bold text-primary">@Model.SelectedSoftwareIds.Count</span> phần mềm theo ngành)
+                    <i class="bi bi-chevron-down ms-1"></i>
+                </button>
+                <button id="btnSubmitAdvisor" type="submit" class="btn btn-gradient-primary btn-lg px-3 px-md-5 rounded-pill fw-semibold w-100 w-md-auto">
+                    <span class="btn-text"><i class="bi bi-search me-2"></i>Tìm 5 chiếc Laptop hợp nhất cho mình</span>
+                    <span class="btn-spinner d-none"><span class="spinner-border spinner-border-sm me-2"></span>Đang tìm máy hợp nhất cho bạn...</span>
+                </button>
             </div>
 
-            <div class="d-grid d-md-flex justify-content-md-end">
-                <button id="btnSubmitAdvisor" type="submit" class="btn btn-gradient-primary btn-lg px-5 rounded-pill fw-semibold">
-                    <span class="btn-text"><i class="bi bi-search me-2"></i>Phân tích &amp; Gợi ý Top 5 Laptop</span>
-                    <span class="btn-spinner d-none"><span class="spinner-border spinner-border-sm me-2"></span>Đang chấm điểm...</span>
-                </button>
+            <div class="collapse mt-3" id="advancedSoftwareCollapse">
+                <fieldset class="border rounded-3 p-3 bg-body-tertiary mb-0">
+                    <legend class="form-label fw-bold small mb-2 float-none w-auto px-1">Các Phần mềm học tập dự định sử dụng</legend>
+                    <div class="row g-2">
+                        @foreach (var sw in Model.Softwares)
+                        {
+                            var swId = $"sw_{sw.Id}";
+                            bool isChecked = Model.SelectedSoftwareIds.Contains(sw.Id);
+                            <div class="col-6 col-md-4 col-lg-3">
+                                <div class="form-check software-check-tile p-2 ps-4 h-100">
+                                    <input class="form-check-input software-checkbox" type="checkbox" name="SelectedSoftwareIds"
+                                           value="@sw.Id" id="@swId" @(isChecked ? "checked" : null) />
+                                    <label class="form-check-label d-block" for="@swId" style="cursor:pointer;">
+                                        <span class="fw-semibold small d-block">@sw.Name</span>
+                                        <span class="text-muted meta-caption">
+                                            @sw.Category • Min @sw.MinRamGb GB RAM @(sw.NeedDedicatedGpu ? "• Cần GPU rời" : "")
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </fieldset>
             </div>
         </div>
     </form>
@@ -147,17 +175,22 @@ else
                         Top @Model.Result.Recommendations.Count Laptop phù hợp nhất cho ngành <span class="text-primary">@Model.Result.Major.Name</span>
                     </h4>
                     <div class="small text-muted">
-                        Đã đánh giá @Model.Result.TotalEvaluated mẫu máy | Trọng số áp dụng:
-                        CPU @Model.Result.NormalizedWeights.Cpu% • GPU @Model.Result.NormalizedWeights.Gpu% •
-                        RAM @Model.Result.NormalizedWeights.Ram% • Di động @Model.Result.NormalizedWeights.Portability% •
-                        Màn @Model.Result.NormalizedWeights.Display% • Giá @Model.Result.NormalizedWeights.Price%
+                        Mình đã xem qua @Model.Result.TotalEvaluated mẫu máy trong tầm giá và chọn ra @Model.Result.Recommendations.Count cái tên sáng giá nhất cho bạn:
                     </div>
                 </div>
                 <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-nowrap fw-semibold"
                         data-bs-toggle="modal" data-bs-target="#scoringFormulaModal">
-                    <i class="bi bi-calculator me-1"></i>Xem công thức chấm điểm
+                    <i class="bi bi-calculator me-1"></i>Xem cách tính điểm
                 </button>
             </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Result.TradeOffNote))
+            {
+                <div class="alert alert-warning border-start border-4 border-warning shadow-sm d-flex align-items-start gap-2 mb-3" role="status">
+                    <i class="bi bi-lightbulb-fill fs-5 flex-shrink-0"></i>
+                    <div>@Model.Result.TradeOffNote</div>
+                </div>
+            }
 
             <div class="row g-4 mb-5">
                 @for (int idx = 0; idx < Model.Result.Recommendations.Count; idx++)
@@ -174,18 +207,8 @@ else
                                 <div class="row g-4 align-items-center">
                                     <!-- Ảnh thật 4:3 nền trắng & Giá -->
                                     <div class="col-md-3 text-center">
-                                        <div class="position-relative laptop-card-frame mb-2">
-                                            @if (idx == 0)
-                                            {
-                                                <span class="rank-ribbon-top1 position-absolute top-0 start-0 m-2">
-                                                    <i class="bi bi-trophy-fill me-1"></i>#1 Đề xuất tốt nhất
-                                                </span>
-                                            }
-                                            else
-                                            {
-                                                <span class="badge bg-dark position-absolute top-0 start-0 m-2">#@(idx + 1)</span>
-                                            }
-                                            <img src="@l.ImageUrl" alt="@l.Brand @l.Model"
+                                        <div class="laptop-card-frame mb-2">
+                                            <img src="@(string.IsNullOrWhiteSpace(l.ImageUrl) ? "/images/laptops/ultrabook.svg" : l.ImageUrl)" alt="@l.Brand @l.Model"
                                                  onerror="this.onerror=null;this.src='/images/laptops/ultrabook.svg';" />
                                         </div>
                                         <div class="fs-5 fw-bold text-danger price-tabular">@l.PriceVnd.ToVnd()</div>
@@ -197,11 +220,23 @@ else
 
                                     <!-- Thông số dạng pill/chip + Thanh tiến độ độ phù hợp -->
                                     <div class="col-md-5">
+                                        <div class="mb-2">
+                                            @if (idx == 0)
+                                            {
+                                                <span class="rank-ribbon-top1">
+                                                    <i class="bi bi-trophy-fill me-1"></i>#1 Đề xuất tốt nhất
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">#@(idx + 1) Đề xuất</span>
+                                            }
+                                        </div>
                                         <div class="d-flex align-items-center justify-content-between gap-2 mb-1 flex-wrap">
                                             <h5 class="fw-bold mb-0">@l.Brand @l.Model</h5>
-                                            <span class="badge @badgeClass fs-6">@tierLabel • @item.MatchPercent%</span>
+                                            <span class="badge @badgeClass fs-6 text-nowrap">@tierLabel • @item.MatchPercent%</span>
                                         </div>
-                                        <div class="progress rounded-pill mb-2" style="height: 10px;" title="Độ phù hợp: @item.MatchPercent%">
+                                        <div class="progress rounded-pill mb-2 progress-sm-bar" title="Độ phù hợp: @item.MatchPercent%">
                                             <div class="progress-bar rounded-pill @barClass" role="progressbar" style="width: @item.MatchPercent%;"></div>
                                         </div>
                                         <p class="small text-muted mb-3">@l.Description</p>
@@ -211,18 +246,18 @@ else
                                             <span class="spec-chip"><i class="bi bi-gpu-card text-primary"></i>@l.GpuName</span>
                                             <span class="spec-chip"><i class="bi bi-memory text-primary"></i>@l.RamGb GB RAM • @l.SsdGb.ToStorageText() SSD</span>
                                             <span class="spec-chip">
-                                                <i class="bi bi-display text-primary"></i>@l.ScreenSizeInch" (@l.ColorGamutPercent% sRGB)
+                                                <i class="bi bi-display text-primary"></i>@l.ScreenSizeInch" • @(l.ColorGamutPercent >= 95 ? $"Màn chuẩn màu ({l.ColorGamutPercent}% sRGB)" : $"Màn cơ bản ({l.ColorGamutPercent}% sRGB)")
                                                 <i class="bi bi-question-circle-fill text-primary tech-tip" data-bs-toggle="tooltip" title="Độ chuẩn màu sắc màn hình: 100% sRGB hiển thị màu chính xác cho thiết kế/chỉnh ảnh; 45–65% phù hợp học tập cơ bản."></i>
                                             </span>
                                             <span class="spec-chip"><i class="bi bi-feather text-primary"></i>@l.WeightKg kg</span>
                                             <span class="spec-chip"><i class="bi bi-battery-charging text-primary"></i>~@l.BatteryHours giờ</span>
                                             @if (!l.IsRamUpgradeable)
                                             {
-                                                <span class="badge badge-pastel-warning" data-bs-toggle="tooltip" title="RAM được hàn cố định trên bo mạch, không thể nâng cấp sau này.">RAM hàn chết</span>
+                                                <span class="badge badge-pastel-warning" data-bs-toggle="tooltip" title="RAM được hàn cố định trên bo mạch, không thể nâng cấp sau này.">RAM không nâng cấp được</span>
                                             }
                                             else
                                             {
-                                                <span class="badge badge-pastel-success" data-bs-toggle="tooltip" title="Máy có khe cắm mở rộng để nâng cấp RAM về sau.">Nâng được RAM</span>
+                                                <span class="badge badge-pastel-success" data-bs-toggle="tooltip" title="Máy có khe cắm mở rộng để nâng cấp RAM về sau.">Có khe nâng cấp RAM</span>
                                             }
                                         </div>
 
@@ -243,7 +278,7 @@ else
                                                 <i class="bi bi-bar-chart-steps me-1"></i>Vì sao ra điểm này?
                                             </button>
                                             <div class="collapse mt-2" id="scoreBreak_@l.Id">
-                                                <div class="p-2 px-3 rounded-3 bg-light border small">
+                                                <div class="p-2 px-3 rounded-3 bg-body-tertiary border small">
                                                     @{
                                                         var nw = Model.Result.NormalizedWeights;
                                                         var breakRows = new[]
@@ -260,11 +295,11 @@ else
                                                         @foreach (var (lbl, sc, wt, clr) in breakRows)
                                                         {
                                                             <div class="col-6">
-                                                                <div class="d-flex justify-content-between" style="font-size:0.72rem;">
+                                                                <div class="d-flex justify-content-between score-row-label">
                                                                     <span>@lbl (@wt%)</span>
                                                                     <span class="fw-bold">@sc.ToString("0")đ</span>
                                                                 </div>
-                                                                <div class="progress" style="height: 5px;">
+                                                                <div class="progress progress-xs">
                                                                     <div class="progress-bar @clr" style="width: @Math.Clamp((int)Math.Round(sc), 0, 100)%;"></div>
                                                                 </div>
                                                             </div>
@@ -272,7 +307,7 @@ else
                                                     </div>
                                                     @if (item.SoftwareAdjustment != 0)
                                                     {
-                                                        <div class="mt-1 text-muted" style="font-size:0.72rem;">
+                                                        <div class="mt-1 text-muted score-row-label">
                                                             Điều chỉnh phần mềm: <strong>@(item.SoftwareAdjustment > 0 ? $"+{item.SoftwareAdjustment}" : item.SoftwareAdjustment.ToString())đ</strong>
                                                         </div>
                                                     }
@@ -285,45 +320,68 @@ else
                                     <div class="col-md-4">
                                         @if (idx > 0)
                                         {
-                                            <button class="btn btn-sm btn-outline-secondary w-100 mb-2 text-start d-flex justify-content-between align-items-center"
+                                            <button class="btn btn-sm btn-outline-secondary w-100 mb-2 text-start d-flex justify-content-between align-items-center gap-2"
                                                     type="button" data-bs-toggle="collapse" data-bs-target="#assistantNote_@l.Id" aria-expanded="false">
-                                                <span><i class="bi bi-chat-dots me-1"></i>Xem nhận xét chi tiết (@item.Pros.Count ưu / @item.Cons.Count lưu ý)</span>
-                                                <i class="bi bi-chevron-down"></i>
+                                                <span class="flex-grow-1 text-truncate"><i class="bi bi-chat-dots me-1"></i>Xem nhận xét (@item.Pros.Count ưu • @item.Cons.Count lưu ý)</span>
+                                                <i class="bi bi-chevron-down flex-shrink-0"></i>
                                             </button>
                                         }
                                         <div class="@(idx == 0 ? "" : "collapse")" id="assistantNote_@l.Id">
-                                            <div class="pixel-bubble p-3 mb-3">
-                                                <div class="d-flex align-items-center gap-2 mb-2">
-                                                    <img src="~/images/pixel-mascot.svg" alt="Pixel Bot" width="24" height="24" class="pixel-art" />
-                                                    <span class="fw-bold small text-primary">NHẬN XÉT TRỢ LÝ</span>
+                                            <div class="bg-success-subtle border border-success-subtle rounded-3 p-3 mb-2">
+                                                <div class="fw-bold small text-success-emphasis mb-1">
+                                                    <i class="bi bi-check-circle-fill me-1"></i>Vì sao hợp với bạn
                                                 </div>
                                                 <ul class="list-unstyled small mb-0 d-flex flex-column gap-1">
-                                                    @foreach (var pro in item.Pros)
+                                                    @if (item.Pros.Count > 0)
                                                     {
-                                                        <li class="text-success-emphasis">@pro</li>
+                                                        @foreach (var pro in item.Pros)
+                                                        {
+                                                            <li class="text-success-emphasis">@pro</li>
+                                                        }
                                                     }
-                                                    @foreach (var con in item.Cons)
+                                                    else
                                                     {
-                                                        <li class="text-secondary">@con</li>
+                                                        <li class="text-success-emphasis">Cấu hình cân đối trong tầm giá bạn đã chọn.</li>
                                                     }
                                                 </ul>
                                             </div>
+
+                                            @if (item.Cons.Count > 0)
+                                            {
+                                                <div class="bg-warning-subtle border border-warning-subtle border-start border-4 border-warning rounded-3 p-3 mb-3">
+                                                    <div class="fw-bold small text-warning-emphasis mb-1">
+                                                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Cần lưu ý để tránh mua nhầm
+                                                    </div>
+                                                    <ul class="list-unstyled small mb-0 d-flex flex-column gap-1">
+                                                        @foreach (var con in item.Cons)
+                                                        {
+                                                            <li class="text-warning-emphasis">@con</li>
+                                                        }
+                                                    </ul>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="bg-body-tertiary border rounded-3 p-2 px-3 mb-3 small text-muted">
+                                                    <i class="bi bi-shield-check text-success me-1"></i>Không phát hiện rủi ro đáng kể trong tầm giá này.
+                                                </div>
+                                            }
                                         </div>
 
                                         <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
-                                            <div class="form-check">
-                                                <input class="form-check-input compare-select-cb" type="checkbox"
+                                            <label class="compare-pick-pill" for="cmp_@l.Id">
+                                                <input class="form-check-input compare-select-cb m-0" type="checkbox"
                                                        value="@l.Id" id="cmp_@l.Id"
                                                        data-name="@l.Brand @l.Model" data-img="@l.ImageUrl" />
-                                                <label class="form-check-label small fw-semibold" for="cmp_@l.Id">Chọn so sánh</label>
-                                            </div>
+                                                <span class="small fw-semibold">Chọn so sánh</span>
+                                            </label>
                                             <div class="d-flex gap-2">
-                                                <button type="button" class="btn btn-sm @(item.IsFavorite ? "btn-danger" : "btn-outline-danger") btn-toggle-favorite"
+                                                <button type="button" class="btn btn-sm @(item.IsFavorite ? "btn-danger" : "btn-outline-danger") btn-toggle-favorite text-nowrap"
                                                         data-laptop-id="@l.Id">
                                                     <i class="bi @(item.IsFavorite ? "bi-bookmark-heart-fill" : "bi-bookmark-heart")"></i>
-                                                    <span class="fav-label">@(item.IsFavorite ? "Đã lưu" : "Nhắm tới")</span>
+                                                    <span class="fav-label">@(item.IsFavorite ? "Đã lưu" : "Lưu máy")</span>
                                                 </button>
-                                                <a asp-action="Details" asp-route-id="@l.Id" class="btn btn-sm btn-outline-primary">
+                                                <a asp-action="Details" asp-route-id="@l.Id" class="btn btn-sm btn-outline-primary text-nowrap">
                                                     Chi tiết <i class="bi bi-arrow-right"></i>
                                                 </a>
                                             </div>
@@ -336,19 +394,19 @@ else
                 }
             </div>
 
-            <div class="card border-0 shadow-sm bg-white mb-4">
+            <div class="card border-0 shadow-sm bg-body mb-4">
                 <div class="card-body py-3 px-4 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2" id="advisorFeedbackBar">
                     <span class="small fw-semibold text-secondary">
-                        <i class="bi bi-chat-square-heart text-primary me-1"></i>Kết quả tư vấn này có hữu ích với bạn không?
+                        <i class="bi bi-chat-square-heart text-primary me-1"></i>Gợi ý này có giúp bạn dễ chọn máy hơn không?
                     </span>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3"
                                 onclick="window.submitFeedback('LaptopAdvisor', true, @Model.SelectedMajorId, document.getElementById('advisorFeedbackBar'))">
-                            <i class="bi bi-hand-thumbs-up me-1"></i>Hữu ích
+                            <i class="bi bi-hand-thumbs-up me-1"></i>Rất hữu ích
                         </button>
                         <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3"
                                 onclick="window.submitFeedback('LaptopAdvisor', false, @Model.SelectedMajorId, document.getElementById('advisorFeedbackBar'))">
-                            <i class="bi bi-hand-thumbs-down me-1"></i>Chưa sát
+                            <i class="bi bi-hand-thumbs-down me-1"></i>Chưa sát nhu cầu
                         </button>
                     </div>
                 </div>
@@ -374,6 +432,15 @@ else
             </div>
             <div class="modal-body small">
                 <p class="mb-2">Mỗi mẫu Laptop được chấm trên thang <strong>0–100%</strong> theo 3 bước minh bạch:</p>
+                @if (Model.Result != null)
+                {
+                    <div class="alert alert-info py-2 px-3 small mb-2">
+                        <strong>Trọng số áp dụng cho ngành @Model.Result.Major.Name:</strong>
+                        CPU @Model.Result.NormalizedWeights.Cpu% • GPU @Model.Result.NormalizedWeights.Gpu% •
+                        RAM @Model.Result.NormalizedWeights.Ram% • Di động @Model.Result.NormalizedWeights.Portability% •
+                        Màn @Model.Result.NormalizedWeights.Display% • Giá @Model.Result.NormalizedWeights.Price%
+                    </div>
+                }
                 <ol class="ps-3 d-flex flex-column gap-2 mb-0">
                     <li><strong>Điểm nền theo Ngành &amp; Ưu tiên:</strong> Lấy điểm 6 tiêu chí (<code>CPU</code>, <code>GPU</code>, <code>RAM/SSD</code>, <code>Di động</code>, <code>Màn hình</code>, <code>Giá</code>) nhân với bộ trọng số của ngành đã chọn (tổng chuẩn hóa = 100%).</li>
                     <li><strong>Điểm Giá tuyến tính:</strong> Máy càng gần ngân sách tối thiểu đạt điểm giá càng cao (95–100đ), máy sát trần ngân sách đạt ~25–35đ; vượt nhẹ +10% bị trừ tối đa 8đ.</li>

@@ -219,8 +219,16 @@ namespace TuVanPcLaptop.Tests
             Assert.True(PcBuilderService.IsCpuWithoutIntegratedGraphics("Intel Core i5-12400F"));
             Assert.True(PcBuilderService.IsCpuWithoutIntegratedGraphics("AMD Ryzen 5 7500F"));
             Assert.True(PcBuilderService.IsCpuWithoutIntegratedGraphics("Intel Core i7-13700KF"));
-            Assert.False(PcBuilderService.IsCpuWithoutIntegratedGraphics("AMD Ryzen 5 5600"));
+            Assert.True(PcBuilderService.IsCpuWithoutIntegratedGraphics("AMD Ryzen 5 5600"));
+            Assert.True(PcBuilderService.IsCpuWithoutIntegratedGraphics("AMD Ryzen 7 5700X"));
+
+            Assert.False(PcBuilderService.IsCpuWithoutIntegratedGraphics("AMD Ryzen 5 5600G"));
+            Assert.False(PcBuilderService.IsCpuWithoutIntegratedGraphics("Intel Core i3-12100"));
             Assert.False(PcBuilderService.IsCpuWithoutIntegratedGraphics("Intel Core i7-13700K"));
+            Assert.False(PcBuilderService.IsCpuWithoutIntegratedGraphics("AMD Ryzen 7 7700"));
+
+            Assert.False(PcBuilderService.IsNonIgpuCpu(new PcComponent { Name = "Custom CPU", SpecsSummary = "4 nhân, có iGPU" }));
+            Assert.True(PcBuilderService.IsNonIgpuCpu(new PcComponent { Name = "Custom CPU", SpecsSummary = "6 nhân, không iGPU" }));
         }
 
         [Fact]
@@ -321,11 +329,12 @@ namespace TuVanPcLaptop.Tests
             {
                 Id = 5, Code = "OFFICE", Name = "Hành chính / Văn phòng", IsActive = true,
                 WeightCpu = 15, WeightGpu = 5, WeightRam = 15, WeightPortability = 25, WeightDisplay = 15, WeightPrice = 25,
-                BudgetCpuPct = 30, BudgetGpuPct = 5, BudgetMainPct = 20, BudgetRamPct = 15, BudgetSsdPct = 12, BudgetPsuPct = 10, BudgetCasePct = 8
+                BudgetCpuPct = 30, BudgetGpuPct = 10, BudgetMainPct = 20, BudgetRamPct = 15, BudgetSsdPct = 10, BudgetPsuPct = 5, BudgetCasePct = 5
             });
             db.PcComponents.AddRange(
                 new PcComponent { Id = 1, Name = "Intel Core i3-12100F", Brand = "Intel", Category = "CPU", Socket = "LGA1700", RamType = "DDR4", TdpWatt = 58, PerformanceScore = 56, PriceVnd = 2_190_000m, IsActive = true },
-                new PcComponent { Id = 2, Name = "AMD Ryzen 5 5600G", Brand = "AMD", Category = "CPU", Socket = "AM4", RamType = "DDR4", TdpWatt = 65, PerformanceScore = 66, PriceVnd = 2_990_000m, IsActive = true },
+                new PcComponent { Id = 2, Name = "AMD Ryzen 5 5600G (có iGPU Radeon Vega 7)", Brand = "AMD", Category = "CPU", Socket = "AM4", RamType = "DDR4", TdpWatt = 65, PerformanceScore = 64, PriceVnd = 3_290_000m, SpecsSummary = "6 nhân 12 luồng, có iGPU Radeon Vega 7", IsActive = true },
+                new PcComponent { Id = 10, Name = "AMD Ryzen 5 5600", Brand = "AMD", Category = "CPU", Socket = "AM4", RamType = "DDR4", TdpWatt = 65, PerformanceScore = 67, PriceVnd = 2_890_000m, IsActive = true },
                 new PcComponent { Id = 3, Name = "GIGABYTE B550M DS3H", Brand = "GIGABYTE", Category = "Mainboard", Socket = "AM4", RamType = "DDR4", FormFactor = "mATX", TdpWatt = 40, PerformanceScore = 66, PriceVnd = 2_290_000m, IsActive = true },
                 new PcComponent { Id = 4, Name = "ASUS PRIME H610M-K D4", Brand = "ASUS", Category = "Mainboard", Socket = "LGA1700", RamType = "DDR4", FormFactor = "mATX", TdpWatt = 35, PerformanceScore = 52, PriceVnd = 1_890_000m, IsActive = true },
                 new PcComponent { Id = 5, Name = "Kingston 16GB DDR4", Brand = "Kingston", Category = "RAM", RamType = "DDR4", TdpWatt = 5, PerformanceScore = 62, PriceVnd = 990_000m, IsActive = true },
@@ -343,6 +352,7 @@ namespace TuVanPcLaptop.Tests
             Assert.Null(res.Build.VgaId);
             Assert.Null(res.Components["VGA"]);
             Assert.False(PcBuilderService.IsCpuWithoutIntegratedGraphics(res.Components["CPU"]!.Name));
+            Assert.Contains("5600G", res.Components["CPU"]!.Name);
             Assert.Equal("ok", res.Validation.OverallStatus);
             Assert.Equal(0, await db.ConsultationLogs.CountAsync());
         }

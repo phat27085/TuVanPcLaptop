@@ -1,6 +1,6 @@
 # Bảng Tổng hợp Kiểm thử Đơn vị (xUnit Unit Tests — `TuVanPcLaptop.Tests`)
 
-Tài liệu này tổng hợp **37 ca kiểm thử (Test Cases)** sử dụng **xUnit** và **EntityFrameworkCore.InMemory** trên 2 dịch vụ nghiệp vụ cốt lõi và các bảng tương tác mới của hệ thống **TuVanPcLaptop**, phục vụ trình bày trong **Chương 4 – Kiểm thử & Đánh giá** của Báo cáo Đồ án 2.
+Tài liệu này tổng hợp **47 ca kiểm thử (Test Cases)** sử dụng **xUnit** và **EntityFrameworkCore.InMemory** trên 2 dịch vụ nghiệp vụ cốt lõi, quản trị tài khoản và các bảng tương tác của hệ thống **TuVanPcLaptop**, phục vụ trình bày trong **Chương 4 – Kiểm thử & Đánh giá** của Báo cáo Đồ án 2.
 
 ---
 
@@ -28,7 +28,7 @@ Tài liệu này tổng hợp **37 ca kiểm thử (Test Cases)** sử dụng **
 
 ---
 
-## 2. Phân hệ Tư vấn Laptop (`LaptopAdvisorServiceTests` — 18 Test Runs)
+## 2. Phân hệ Tư vấn Laptop (`LaptopAdvisorServiceTests` — 27 Test Runs)
 
 | Mã TC | Tên Test Method | Kịch bản kiểm thử | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|
@@ -46,16 +46,20 @@ Tài liệu này tổng hợp **37 ca kiểm thử (Test Cases)** sử dụng **
 | TC-LT-16 | `RecommendAsync_OverBudgetWithin10Percent_IncludedWithOverBudgetFlag` | Máy vượt trần `+7.5%` vs máy vượt `+50%` | Máy `+7.5%` được giữ (`IsOverBudget = true`), loại máy `+50%` | Passed |
 | TC-LT-17 | `RecommendAsync_SavesConsultationLogRecord` | Gọi `RecommendAsync` có `UserId` | Ghi bản ghi `ConsultationLog` tương ứng vào DB | Passed |
 | TC-LT-18 | `RecommendAsync_WhenLogConsultationFalse_DoesNotWriteLog` | Gọi `RecommendAsync` từ AI Chat (`LogConsultation = false`) | Trả về gợi ý nhưng không ghi trùng `ConsultationLog` | Passed |
+| TC-LT-19 | `RecommendAsync_PortabilityWithDedicatedGpuSoftware_ReturnsTradeOffNote` | Chọn `Portability` + phần mềm cần GPU rời (Blender) | Sinh `TradeOffNote` giải thích đánh đổi thực tế (`Balanced` trả `null`) | Passed |
+| TC-LT-20..24 | `FormatHelper_ToPriorityLabel_MapsAllPrioritiesToVietnamese` (5 Priorities) | Chuyển đổi 5 mã `Priority` sang tiếng Việt | Trả về đúng nhãn tiếng Việt chuẩn cho cả 5 tiêu chí | Passed |
+| TC-LT-25..27 | `FormatHelper_ToConsultationTypeLabel_MapsAllTypesToVietnamese` (3 Types) | Chuyển đổi 3 mã `Type` sang tiếng Việt | Trả về `Tư vấn Laptop`, `Auto-Build PC`, `Build PC thủ công` | Passed |
 
 ---
 
-## 3. Phân hệ Tương tác & Đánh giá (`FeedbackAndLikesTests` — 2 Tests)
+## 3. Phân hệ Tương tác & Quản trị (`FeedbackAndLikesTests` + `AdminUsersControllerTests` — 3 Tests)
 
 | Mã TC | Tên Test Method | Kịch bản kiểm thử | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|
 | TC-FB-01 | `SavedBuildLike_EnforcesSingleLikePerUserPerBuild` | Lưu lượt thích vào `SavedBuildLikes` theo khóa ghép `(UserId, SavedBuildId)` | Ghi nhận đúng 1 lượt thích duy nhất cho mỗi tài khoản | Passed |
 | TC-FB-02 | `RecommendationFeedback_SavesHelpfulAndComment` | Lưu đánh giá 👍/👎 vào `RecommendationFeedbacks` | Lưu đầy đủ `FeatureType`, `IsHelpful`, `Comment` | Passed |
+| TC-AD-01 | `Edit_WeakPassword_DoesNotSavePartialChanges` | Admin đổi Họ tên + nhập mật khẩu yếu `"123"` ở `Users/Edit` | Trả `ModelState` lỗi, Họ tên trong DB không bị lưu dở dang | Passed |
 
 ---
 
-**Kết quả thực thi lệnh `dotnet test TuVanPcLaptop.sln`:** **37/37 Passed (0 Failed, 0 Skipped, 0 Warnings)**.
+**Kết quả thực thi lệnh `dotnet test TuVanPcLaptop.sln`:** **47/47 Passed (0 Failed, 0 Skipped, 0 Warnings)**.

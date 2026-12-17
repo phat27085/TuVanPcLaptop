@@ -24,15 +24,15 @@
     <div>
         <h2 class="fw-bold mb-1">
             <i class="bi bi-pc-display text-primary me-2"></i>Xây dựng Cấu hình PC
-            <span class="badge bg-info text-dark pixel-badge ms-1" style="font-size:0.75rem;">PIXEL ART</span>
+            <span class="badge bg-info text-dark pixel-badge pixel-badge-sm ms-1">PIXEL ART</span>
         </h2>
         <p class="text-muted small mb-0">
-            Kiểm tra
-            <span class="fw-semibold text-dark">Socket</span><i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="Chân cắm nối CPU vào Mainboard (như LGA1700, AM4, AM5). CPU và Mainboard bắt buộc phải trùng Socket mới lắp vừa nhau."></i>,
+            Cứ tự do lắp thử từng món — tụi mình sẽ lo kiểm tra
+            <span class="fw-semibold text-body">Socket</span><i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="Chân cắm nối CPU vào Mainboard (như LGA1700, AM4, AM5). CPU và Mainboard bắt buộc phải trùng Socket mới lắp vừa nhau."></i>,
             chuẩn RAM,
-            <span class="fw-semibold text-dark">Form Factor</span><i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="Kích thước chuẩn của Mainboard và vỏ Case (ATX lớn, mATX vừa, ITX nhỏ gọn). Case lớn lắp vừa mạch nhỏ, nhưng Case nhỏ không nhét vừa mạch lớn."></i>,
-            công suất <span class="fw-semibold text-dark">TDP/PSU</span><i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="TDP là mức điện năng tiêu thụ và tỏa nhiệt của linh kiện (tính bằng Watt). Tổng TDP càng cao thì cần nguồn PSU công suất càng lớn để máy chạy bền."></i>
-            và <span class="fw-semibold text-dark">Bottleneck</span><i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="Tình trạng CPU và Card đồ họa (VGA) chênh lệch sức mạnh quá lớn khiến linh kiện mạnh bị 'kìm chân', gây lãng phí tiền đầu tư."></i> theo thời gian thực.
+            <span class="fw-semibold text-body">Form Factor</span><i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="Kích thước chuẩn của Mainboard và vỏ Case (ATX lớn, mATX vừa, ITX nhỏ gọn). Case lớn lắp vừa mạch nhỏ, nhưng Case nhỏ không nhét vừa mạch lớn."></i>,
+            nguồn điện <span class="fw-semibold text-body">TDP/PSU</span><i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="TDP là mức điện năng tiêu thụ và tỏa nhiệt của linh kiện (tính bằng Watt). Tổng TDP càng cao thì cần nguồn PSU công suất càng lớn để máy chạy bền."></i>
+            và <span class="fw-semibold text-body">Bottleneck</span><i class="bi bi-question-circle-fill text-primary tech-tip ms-1" data-bs-toggle="tooltip" title="Tình trạng CPU và Card đồ họa (VGA) chênh lệch sức mạnh quá lớn khiến linh kiện mạnh bị 'kìm chân', gây lãng phí tiền đầu tư."></i> ngay tức thì cho bạn!
         </p>
     </div>
 
@@ -69,13 +69,13 @@ else
                 <img src="~/images/pixel/mascot-pc.svg" alt="Auto-Build Mascot" width="52" height="52" class="pixel-art bg-dark bg-opacity-50 rounded-3 p-1 flex-shrink-0" />
                 <div>
                     <span class="badge bg-info text-dark pixel-badge mb-1">DÀNH CHO NGƯỜI MỚI</span>
-                    <h4 class="fw-bold mb-1">Auto-Build 1 Click theo Ngành &amp; Ngân sách</h4>
-                    <div class="small text-light opacity-75">Chọn ngành và số tiền — hệ thống tự ráp bộ PC tương thích 100%, không cần rành linh kiện!</div>
+                    <h4 class="fw-bold mb-1">Chưa biết chọn món nào? Để mình tự ráp sẵn bộ PC chuẩn khớp cho bạn!</h4>
+                    <div class="small text-light opacity-75">Chỉ cần chọn ngành học và túi tiền — chẳng cần rành linh kiện vẫn có ngay bộ máy lắp vừa khít 100%!</div>
                 </div>
             </div>
             <div class="col-lg-7">
                 <div class="row g-2 align-items-end">
-                    <div class="col-md-5">
+                    <div class="col-sm-6 col-md-5">
                         <label class="form-label small text-info fw-semibold mb-1">Ngành học</label>
                         <select id="bannerAutoBuildMajorId" class="form-select form-select-sm">
                             @foreach (var m in Model.Majors)
@@ -84,23 +84,25 @@ else
                             }
                         </select>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-sm-6 col-md-3">
                         <label class="form-label small text-info fw-semibold mb-1">Ngân sách tối đa (VNĐ)</label>
                         <input type="number" id="bannerAutoBuildBudget" class="form-control form-control-sm" value="20000000" min="10000000" max="80000000" step="500000" />
-                        <div class="small text-warning fw-semibold mt-1" id="bannerBudgetPreview">Đang chọn: 20.000.000 đ</div>
                     </div>
-                    <div class="col-md-3 d-grid">
-                        <button type="button" id="btnBannerAutoBuild" class="btn btn-info text-dark fw-bold btn-sm py-2">
-                            <span class="btn-text"><i class="bi bi-magic me-1"></i>Auto-Build ngay</span>
-                            <span class="btn-spinner d-none"><span class="spinner-border spinner-border-sm me-1"></span>Đang ráp...</span>
+                    <div class="col-12 col-md-4 d-grid">
+                        <button type="button" id="btnBannerAutoBuild" class="btn btn-info text-dark fw-bold btn-sm py-2 text-nowrap">
+                            <span class="btn-text"><i class="bi bi-magic me-1"></i>Tự ráp cho mình ngay</span>
+                            <span class="btn-spinner d-none"><span class="spinner-border spinner-border-sm me-1"></span>Đang ráp cho bạn...</span>
                         </button>
                     </div>
-                    <div class="col-12 d-flex flex-wrap gap-1 mt-2 align-items-center">
-                        <span class="small text-light opacity-75 me-1">Chọn nhanh:</span>
-                        <button type="button" class="btn btn-outline-light btn-sm py-0 px-2 btn-budget-chip" data-budget="15000000">15 triệu</button>
-                        <button type="button" class="btn btn-outline-light btn-sm py-0 px-2 btn-budget-chip" data-budget="20000000">20 triệu</button>
-                        <button type="button" class="btn btn-outline-light btn-sm py-0 px-2 btn-budget-chip" data-budget="25000000">25 triệu</button>
-                        <button type="button" class="btn btn-outline-light btn-sm py-0 px-2 btn-budget-chip" data-budget="30000000">30 triệu</button>
+                    <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                            <span class="small text-light opacity-75 me-1">Chọn nhanh:</span>
+                            <button type="button" class="btn btn-outline-light btn-sm py-0 px-2 btn-budget-chip" data-budget="15000000">15 triệu</button>
+                            <button type="button" class="btn btn-outline-light btn-sm py-0 px-2 btn-budget-chip" data-budget="20000000">20 triệu</button>
+                            <button type="button" class="btn btn-outline-light btn-sm py-0 px-2 btn-budget-chip" data-budget="25000000">25 triệu</button>
+                            <button type="button" class="btn btn-outline-light btn-sm py-0 px-2 btn-budget-chip" data-budget="30000000">30 triệu</button>
+                        </div>
+                        <div class="small text-warning fw-semibold" id="bannerBudgetPreview">Đang chọn: 20.000.000 đ</div>
                     </div>
                 </div>
             </div>
@@ -114,8 +116,8 @@ else
     <!-- Khu vực 2 cột (Giao diện Web) -->
     <div class="row g-4 no-print">
         <!-- CỘT TRÁI: Khung Pixel PC Visualizer + Wattage Bar + Trạng thái -->
-        <div class="col-lg-5">
-            <div class="card border-0 shadow-sm sticky-top" style="top: 5rem;">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm sta-sticky-panel">
                 <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2">
                     <span class="pixel-badge small text-info">PIXEL PC VISUALIZER</span>
                     <span id="buildTotalPrice" class="fw-bold text-warning fs-5 price-tabular">0 đ</span>
@@ -135,7 +137,7 @@ else
                         <img src="~/images/pixel/layer-vga.svg" id="layer-vga" alt="VGA" class="pixel-layer pixel-part-layer" />
                         <img src="~/images/pixel/layer-monitor.svg" id="layer-monitor" alt="Monitor" class="pixel-layer pixel-part-layer" />
                         <div id="visualizerEmptyHint" class="visualizer-empty-hint">
-                            Chọn linh kiện bên phải hoặc bấm <strong>Auto-Build ngay</strong> — chọn món nào sáng món đó!
+                            Chọn linh kiện bên phải hoặc bấm <strong>Tự ráp cho mình ngay</strong> — chọn món nào sáng món đó!
                         </div>
                     </div>
 
@@ -173,20 +175,20 @@ else
                             <span id="statusTitle" class="fw-bold text-secondary small">Chưa có linh kiện</span>
                         </div>
                         <ul id="statusMessages" class="list-unstyled small mb-0 d-flex flex-column gap-1">
-                            <li class="text-muted">Hãy bấm Auto-Build ngay hoặc chọn từng món bên phải để kiểm tra tương thích.</li>
+                            <li class="text-muted">Bàn máy tính đang trống — hãy thử bấm 'Tự ráp cho mình ngay' hoặc chọn linh kiện đầu tiên bên phải nhé!</li>
                         </ul>
                     </div>
 
                     <div id="pcBuilderFeedbackBar" class="mt-3 pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <span class="small text-muted">Cấu hình gợi ý có hữu ích?</span>
+                        <span class="small text-muted">Bộ PC gợi ý này có giúp bạn dễ chọn hơn không?</span>
                         <div class="d-flex gap-1">
                             <button type="button" class="btn btn-sm btn-outline-success py-0 px-2 rounded-pill"
                                     onclick="window.submitFeedback('PcBuilder', true, document.getElementById('bannerAutoBuildMajorId')?.value, document.getElementById('pcBuilderFeedbackBar'))">
-                                <i class="bi bi-hand-thumbs-up me-1"></i>Hữu ích
+                                <i class="bi bi-hand-thumbs-up me-1"></i>Rất hữu ích
                             </button>
                             <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded-pill"
                                     onclick="window.submitFeedback('PcBuilder', false, document.getElementById('bannerAutoBuildMajorId')?.value, document.getElementById('pcBuilderFeedbackBar'))">
-                                <i class="bi bi-hand-thumbs-down me-1"></i>Chưa sát
+                                <i class="bi bi-hand-thumbs-down me-1"></i>Chưa sát nhu cầu
                             </button>
                         </div>
                     </div>
@@ -195,19 +197,19 @@ else
         </div>
 
         <!-- CỘT PHẢI: Bảng chọn linh kiện chuẩn PCPartPicker -->
-        <div class="col-lg-7">
+        <div class="col-lg-8">
             <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white py-3 fw-bold">
+                <div class="card-header bg-body py-3 fw-bold">
                     <i class="bi bi-list-check text-primary me-2"></i>Danh sách Linh kiện Cấu hình
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0 pc-slots-table">
-                        <thead class="table-light">
+                        <thead class="sta-table-head">
                             <tr>
-                                <th style="width: 170px;">Linh kiện</th>
-                                <th>Sản phẩm đã chọn</th>
-                                <th class="text-end" style="width: 130px;">Đơn giá</th>
-                                <th class="text-end" style="width: 120px;">Thao tác</th>
+                                <th class="pc-col-slot">Linh kiện</th>
+                                <th class="pc-col-product">Sản phẩm đã chọn</th>
+                                <th class="text-end pc-col-price">Đơn giá</th>
+                                <th class="text-end pc-col-action">Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -233,7 +235,7 @@ else
                                     <td>
                                         <div class="d-flex align-items-center gap-2">
                                             <div id="slot-thumb-@cat" class="comp-thumb-box @(comp == null ? "d-none" : "")">
-                                                <img src="@(comp?.ImageUrl ?? "/images/pixel-mascot.svg")" alt="@cat"
+                                                <img src="@(!string.IsNullOrWhiteSpace(comp?.ImageUrl) ? comp.ImageUrl : "/images/pixel-mascot.svg")" alt="@cat"
                                                      onerror="this.onerror=null;this.src='/images/pixel-mascot.svg';" />
                                             </div>
                                             <div class="flex-grow-1 min-w-0">
@@ -241,7 +243,7 @@ else
                                                     @if (comp != null)
                                                     {
                                                         <strong>@comp.Name</strong>
-                                                        <span class="badge bg-light text-dark border ms-1">@comp.Brand</span>
+                                                        <span class="badge bg-body-tertiary text-body border ms-1">@comp.Brand</span>
                                                     }
                                                     else
                                                     {
@@ -255,19 +257,19 @@ else
                                                         if (!string.IsNullOrEmpty(comp.RamType)) { <span class="badge badge-pastel-info">@comp.RamType</span> }
                                                         if (!string.IsNullOrEmpty(comp.FormFactor)) { <span class="badge badge-pastel-info">@comp.FormFactor</span> }
                                                         if (comp.PsuWattage > 0) { <span class="badge badge-pastel-warning">@comp.PsuWattage W</span> }
-                                                        else if (comp.TdpWatt > 0) { <span class="badge bg-light text-dark border">@comp.TdpWatt W</span> }
+                                                        else if (comp.TdpWatt > 0) { <span class="badge bg-body-tertiary text-body border">@comp.TdpWatt W</span> }
                                                     }
                                                 </div>
                                                 <div id="slot-specs-@cat" class="small text-muted">@comp?.SpecsSummary</div>
                                             </div>
                                         </div>
                                     </td>
-                                    <td id="slot-price-@cat" class="text-end fw-bold text-danger text-nowrap">
+                                    <td id="slot-price-@cat" class="text-end fw-bold text-danger text-nowrap price-tabular">
                                         @(comp != null ? comp.PriceVnd.ToVnd() : "0 đ")
                                     </td>
                                     <td class="text-end text-nowrap">
                                         <button type="button" class="btn btn-sm btn-outline-primary btn-pick-slot" data-category="@cat">
-                                            Chọn
+                                            @(comp != null ? "Đổi" : "Chọn")
                                         </button>
                                         <button type="button" class="btn btn-sm btn-outline-danger btn-clear-slot @(comp == null ? "d-none" : "")"
                                                 data-category="@cat" title="Bỏ chọn">
@@ -352,7 +354,7 @@ else
                     </div>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
+                            <thead class="sta-table-head">
                                 <tr>
                                     <th>Linh kiện &amp; Tương thích</th>
                                     <th class="text-center">Điểm</th>

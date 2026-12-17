@@ -7,7 +7,7 @@
 }
 
 <div class="card border-0 shadow-sm">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+    <div class="card-header bg-body py-3 d-flex justify-content-between align-items-center">
         <span class="fw-bold">Danh sách Cấu hình PC đang công khai (@Model.Count)</span>
         <a asp-area="" asp-controller="PcBuilder" asp-action="Community" target="_blank" class="btn btn-sm btn-outline-primary">
             <i class="bi bi-box-arrow-up-right me-1"></i>Xem trang Cộng đồng
@@ -15,7 +15,7 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+            <thead class="sta-table-head">
                 <tr>
                     <th>Tên cấu hình</th>
                     <th>Tác giả</th>
@@ -65,7 +65,7 @@
                                 <form asp-action="Unpublish" method="post" class="d-inline">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@b.Id" />
-                                    <button type="submit" class="btn btn-sm btn-outline-warning text-dark">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">
                                         <i class="bi bi-eye-slash me-1"></i>Gỡ khỏi cộng đồng
                                     </button>
                                 </form>

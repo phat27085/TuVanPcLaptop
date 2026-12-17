@@ -16,6 +16,13 @@
         const majorMapEl = document.getElementById('major-software-map');
         const majorRadios = document.querySelectorAll('input[name="SelectedMajorId"]');
         const swCheckboxes = document.querySelectorAll('.software-checkbox');
+        const swCountEl = document.getElementById('selectedSoftwareCount');
+
+        const updateSelectedSoftwareCount = () => {
+            if (!swCountEl) return;
+            const checkedCount = Array.from(swCheckboxes).filter(cb => cb.checked).length;
+            swCountEl.textContent = checkedCount;
+        };
 
         if (majorMapEl && majorRadios.length > 0 && swCheckboxes.length > 0) {
             const majorMap = JSON.parse(majorMapEl.textContent || '{}');
@@ -25,9 +32,13 @@
                     swCheckboxes.forEach(cb => {
                         cb.checked = selectedIds.includes(parseInt(cb.value, 10));
                     });
+                    updateSelectedSoftwareCount();
                 });
             });
         }
+
+        swCheckboxes.forEach(cb => cb.addEventListener('change', updateSelectedSoftwareCount));
+        updateSelectedSoftwareCount();
 
         const minRange = document.getElementById('minBudgetRange');
         const maxRange = document.getElementById('maxBudgetRange');
@@ -35,18 +46,36 @@
         const maxDisplay = document.getElementById('maxBudgetDisplay');
 
         if (minRange && maxRange && minDisplay && maxDisplay) {
+            const updateRangeFill = (rangeEl) => {
+                const min = parseFloat(rangeEl.min || '0');
+                const max = parseFloat(rangeEl.max || '100');
+                const val = parseFloat(rangeEl.value || String(min));
+                const pct = max > min ? Math.min(100, Math.max(0, ((val - min) / (max - min)) * 100)) : 0;
+                rangeEl.style.setProperty('--range-pct', pct + '%');
+            };
             const syncBudget = (changed) => {
                 let minVal = parseInt(minRange.value, 10);
                 let maxVal = parseInt(maxRange.value, 10);
+                const minAllowedForMax = parseInt(maxRange.min || '10000000', 10);
+                const maxAllowedForMin = parseInt(minRange.max || '40000000', 10);
                 if (minVal > maxVal) {
-                    if (changed === 'min') { maxVal = minVal; maxRange.value = maxVal; }
-                    else { minVal = maxVal; minRange.value = minVal; }
+                    if (changed === 'min') {
+                        maxVal = Math.max(minVal, minAllowedForMax);
+                        maxRange.value = maxVal;
+                    } else {
+                        minVal = Math.min(maxVal, maxAllowedForMin);
+                        minRange.value = minVal;
+                    }
                 }
                 minDisplay.textContent = formatVnd(minVal);
                 maxDisplay.textContent = formatVnd(maxVal);
+                updateRangeFill(minRange);
+                updateRangeFill(maxRange);
             };
             minRange.addEventListener('input', () => syncBudget('min'));
+            minRange.addEventListener('change', () => syncBudget('min'));
             maxRange.addEventListener('input', () => syncBudget('max'));
+            maxRange.addEventListener('change', () => syncBudget('max'));
             syncBudget();
         }
 
@@ -70,13 +99,15 @@
                     compareGoBtn.classList.toggle('disabled', checked.length < 2);
 
                     if (thumbsList) {
-                        thumbsList.innerHTML = checked.map(cb => `
-                            <img src="${cb.dataset.img || '/images/laptops/ultrabook.svg'}"
+                        thumbsList.innerHTML = checked.map(cb => {
+                            const imgSrc = (cb.dataset.img && cb.dataset.img.trim()) ? cb.dataset.img.trim() : '/images/laptops/ultrabook.svg';
+                            return `
+                            <img src="${imgSrc}"
                                  alt="${cb.dataset.name || ''}"
                                  title="${cb.dataset.name || ''}"
                                  class="compare-mini-thumb"
-                                 onerror="this.onerror=null;this.src='/images/laptops/ultrabook.svg';" />
-                        `).join('');
+                                 onerror="this.onerror=null;this.src='/images/laptops/ultrabook.svg';" />`;
+                        }).join('');
                     }
                 } else {
                     floatingBar.classList.remove('show');
@@ -144,8 +175,8 @@
                             btn.classList.remove('btn-danger');
                             btn.classList.add('btn-outline-danger');
                             if (icon) icon.className = 'bi bi-bookmark-heart';
-                            if (label) label.textContent = 'Nhắm tới';
-                            window.showToast?.('Đã bỏ khỏi danh sách nhắm tới', 'info');
+                            if (label) label.textContent = 'Lưu máy';
+                            window.showToast?.('Đã bỏ khỏi danh sách máy đã lưu', 'info');
                         }
                     }
                 } catch (err) {

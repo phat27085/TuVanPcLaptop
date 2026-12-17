@@ -4,29 +4,29 @@
     var brands = ViewBag.Brands as List<string> ?? new();
 }
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <form method="get" class="d-flex flex-wrap gap-2">
-        <input type="text" name="q" value="@ViewBag.Query" class="form-control form-control-sm" style="width:200px;" placeholder="Tìm mẫu máy, CPU, GPU..." />
-        <select name="brand" class="form-select form-select-sm" style="width:140px;">
+    <form method="get" class="d-flex flex-wrap align-items-center gap-2">
+        <input type="text" name="q" value="@ViewBag.Query" class="form-control form-control-sm" style="width:185px;" placeholder="Tìm mẫu máy, CPU, GPU..." />
+        <select name="brand" class="form-select form-select-sm" style="width:160px;">
             <option value="">-- Tất cả hãng --</option>
             @foreach (var b in brands)
             {
                 <option value="@b" selected="@(b == (string?)ViewBag.SelectedBrand)">@b</option>
             }
         </select>
-        <select name="hasGpu" class="form-select form-select-sm" style="width:140px;">
+        <select name="hasGpu" class="form-select form-select-sm" style="width:135px;">
             <option value="">-- GPU rời --</option>
             <option value="true" selected="@(ViewBag.HasGpu is bool g1 && g1)">Có GPU rời</option>
             <option value="false" selected="@(ViewBag.HasGpu is bool g2 && !g2)">Onboard</option>
         </select>
         <button type="submit" class="btn btn-sm btn-outline-primary">Lọc</button>
     </form>
-    <a asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Thêm Laptop</a>
+    <a asp-action="Create" class="btn btn-primary btn-sm text-nowrap"><i class="bi bi-plus-lg me-1"></i>Thêm Laptop</a>
 </div>
 
 <div class="card border-0 shadow-sm">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+            <thead class="sta-table-head">
                 <tr>
                     <th>Mẫu Laptop</th>
                     <th>CPU / GPU</th>
@@ -43,7 +43,7 @@
                     <tr>
                         <td><strong>@l.Brand</strong> @l.Model</td>
                         <td class="small">@l.CpuName <br /><span class="text-muted">@l.GpuName</span></td>
-                        <td class="small">@l.RamGb GB / @l.SsdGb GB</td>
+                        <td class="small">@l.RamGb GB / @l.SsdGb.ToStorageText()</td>
                         <td class="fw-bold text-danger text-nowrap">@l.PriceVnd.ToVnd()</td>
                         <td class="small">@l.CpuScore / @l.GpuScore / @l.PortabilityScore / @l.DisplayScore</td>
                         <td><span class="badge @(l.IsActive ? "bg-success" : "bg-secondary")">@(l.IsActive ? "Hiện" : "Ẩn")</span></td>
