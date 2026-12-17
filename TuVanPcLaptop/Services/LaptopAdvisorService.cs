@@ -137,6 +137,20 @@ namespace TuVanPcLaptop.Services
                 .Take(5)
                 .ToList();
 
+            string? tradeOffNote = null;
+            if (request.Priority == AdvisorPriority.Portability && top5.Count > 0)
+            {
+                bool needsGpuSoftware = selectedSoftwares.Any(s => s.NeedDedicatedGpu);
+                bool isGpuMajor = major.WeightGpu >= 25
+                    || major.Name.Contains("Đồ họa", StringComparison.OrdinalIgnoreCase)
+                    || major.Name.Contains("Kiến trúc", StringComparison.OrdinalIgnoreCase);
+                var top1 = top5[0].Laptop;
+                if ((needsGpuSoftware || isGpuMajor) && (top1.WeightKg >= 1.8m || top1.BatteryHours <= 5.5m))
+                {
+                    tradeOffNote = "Lưu ý thực tế: Các phần mềm chuyên ngành bạn chọn yêu cầu GPU rời nên trong ngân sách này chưa có máy vừa siêu nhẹ (<1.5kg) vừa pin trên 10 tiếng. Hệ thống đã ưu tiên những mẫu máy có GPU rời cân bằng nhất cho bạn.";
+                }
+            }
+
             var snapshots = top5.Select(x => new ConsultationResultSnapshot
             {
                 LaptopId = x.Laptop.Id,
@@ -168,7 +182,8 @@ namespace TuVanPcLaptop.Services
                 Major = major,
                 NormalizedWeights = weights,
                 Recommendations = top5,
-                TotalEvaluated = candidates.Count
+                TotalEvaluated = candidates.Count,
+                TradeOffNote = tradeOffNote
             };
         }
 

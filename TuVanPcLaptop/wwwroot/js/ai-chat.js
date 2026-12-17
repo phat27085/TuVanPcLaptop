@@ -12,6 +12,17 @@
     const input = document.getElementById('aiChatInput');
     const sendBtn = document.getElementById('aiChatSendBtn');
     const modeLabel = document.getElementById('aiChatModeLabel');
+    const titleLabel = document.getElementById('aiChatTitleLabel');
+
+    function updateModeHeader(mode) {
+        if (mode === 'gemini') {
+            if (titleLabel) titleLabel.textContent = 'Trợ lý Gemini AI';
+            if (modeLabel) modeLabel.textContent = 'Đang kết nối Gemini AI trực tuyến';
+        } else {
+            if (titleLabel) titleLabel.textContent = 'Trợ lý Tư vấn (Chế độ Cục bộ)';
+            if (modeLabel) modeLabel.textContent = 'Phân tích từ dữ liệu Laptop & PC';
+        }
+    }
 
     if (!toggleBtn || !panel || !messagesEl) return;
 
@@ -118,6 +129,8 @@
         history.push({ role: 'user', text: clean });
         saveHistory();
         renderMessages();
+    const lastBot = [...history].reverse().find(h => h.role !== 'user');
+    if (lastBot) updateModeHeader(lastBot.mode);
         input.value = '';
         input.disabled = true;
         sendBtn.disabled = true;
@@ -150,11 +163,7 @@
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
 
-            if (modeLabel) {
-                modeLabel.textContent = data.mode === 'gemini'
-                    ? 'Đang kết nối Gemini AI'
-                    : 'Chế độ tư vấn cục bộ (SQL Server)';
-            }
+            updateModeHeader(data.mode);
 
             history.push({
                 role: 'assistant',
@@ -176,6 +185,8 @@
             input.disabled = false;
             sendBtn.disabled = false;
             renderMessages();
+    const lastBot = [...history].reverse().find(h => h.role !== 'user');
+    if (lastBot) updateModeHeader(lastBot.mode);
             input.focus();
         }
     }
@@ -198,11 +209,15 @@
 
     if (closeBtn) closeBtn.addEventListener('click', closePanel);
 
+    document.addEventListener('show.bs.modal', closePanel);
+
     if (clearBtn) {
         clearBtn.addEventListener('click', () => {
             history = [];
             saveHistory();
             renderMessages();
+    const lastBot = [...history].reverse().find(h => h.role !== 'user');
+    if (lastBot) updateModeHeader(lastBot.mode);
         });
     }
 
@@ -221,6 +236,8 @@
     }
 
     renderMessages();
+    const lastBot = [...history].reverse().find(h => h.role !== 'user');
+    if (lastBot) updateModeHeader(lastBot.mode);
     try {
         if (sessionStorage.getItem(OPEN_KEY) === '1') {
             panel.classList.remove('d-none');

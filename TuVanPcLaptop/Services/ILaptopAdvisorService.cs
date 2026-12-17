@@ -70,6 +70,7 @@ namespace TuVanPcLaptop.Services
         public NormalizedWeightProfile NormalizedWeights { get; set; } = new();
         public List<LaptopRecommendationItem> Recommendations { get; set; } = new();
         public int TotalEvaluated { get; set; }
+        public string? TradeOffNote { get; set; }
     }
 
     public interface ILaptopAdvisorService

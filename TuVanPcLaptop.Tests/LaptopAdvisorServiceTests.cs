@@ -299,5 +299,72 @@ namespace TuVanPcLaptop.Tests
             Assert.Single(res.Recommendations);
             Assert.Equal(0, await db.ConsultationLogs.CountAsync());
         }
+
+        [Fact]
+        public async Task RecommendAsync_PortabilityWithDedicatedGpuSoftware_ReturnsTradeOffNote()
+        {
+            using var db = CreateInMemoryDb();
+            db.Majors.Add(MakeItMajor());
+            db.Softwares.Add(new Software
+            {
+                Id = 1,
+                Name = "Blender",
+                Category = "3D",
+                MinRamGb = 16,
+                RecRamGb = 16,
+                MinCpuScore = 60,
+                RecCpuScore = 75,
+                MinGpuScore = 50,
+                RecGpuScore = 70,
+                NeedDedicatedGpu = true
+            });
+            db.Laptops.Add(new Laptop
+            {
+                Id = 1,
+                Brand = "Lenovo",
+                Model = "LOQ 15",
+                PriceVnd = 21_990_000m,
+                CpuName = "Core i5-13450HX",
+                CpuScore = 84,
+                GpuName = "RTX 4050",
+                GpuScore = 78,
+                HasDedicatedGpu = true,
+                RamGb = 16,
+                SsdGb = 512,
+                ScreenSizeInch = 15.6m,
+                ColorGamutPercent = 100,
+                WeightKg = 2.4m,
+                BatteryHours = 4.5m,
+                PortabilityScore = 50,
+                DisplayScore = 82,
+                IsActive = true
+            });
+            await db.SaveChangesAsync();
+
+            var svc = new LaptopAdvisorService(db);
+
+            var portabilityRes = await svc.RecommendAsync(new LaptopAdvisorRequest
+            {
+                MajorId = 1,
+                MinBudget = 15_000_000m,
+                MaxBudget = 25_000_000m,
+                SoftwareIds = new List<int> { 1 },
+                Priority = AdvisorPriority.Portability,
+                LogConsultation = false
+            });
+            Assert.NotNull(portabilityRes.TradeOffNote);
+            Assert.Contains("Lưu ý thực tế", portabilityRes.TradeOffNote);
+
+            var balancedRes = await svc.RecommendAsync(new LaptopAdvisorRequest
+            {
+                MajorId = 1,
+                MinBudget = 15_000_000m,
+                MaxBudget = 25_000_000m,
+                SoftwareIds = new List<int> { 1 },
+                Priority = AdvisorPriority.Balanced,
+                LogConsultation = false
+            });
+            Assert.Null(balancedRes.TradeOffNote);
+        }
     }
 }

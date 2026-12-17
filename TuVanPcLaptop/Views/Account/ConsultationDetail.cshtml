@@ -24,7 +24,7 @@
                 Phần mềm đã chọn:
                 @foreach (var sw in Model.SoftwareNames)
                 {
-                    <span class="badge bg-light text-dark border me-1">@sw</span>
+                    <span class="badge bg-body-tertiary text-body border me-1">@sw</span>
                 }
             </div>
         }
@@ -55,15 +55,16 @@
                 <div class="card-body p-3">
                     <div class="row align-items-center g-3">
                         <div class="col-md-2 text-center">
-                            <span class="badge bg-dark me-1">#@(i + 1)</span>
-                            <img src="@snap.ImageUrl" alt="@snap.Model" height="64" class="img-fluid" />
+                            <span class="badge bg-secondary me-1">#@(i + 1)</span>
+                            <img src="@(string.IsNullOrWhiteSpace(snap.ImageUrl) ? "/images/laptops/ultrabook.svg" : snap.ImageUrl)" alt="@snap.Model" height="64" class="img-fluid"
+                                 onerror="this.onerror=null;this.src='/images/laptops/ultrabook.svg';" />
                         </div>
                         <div class="col-md-6">
                             <div class="d-flex align-items-center gap-2 flex-wrap">
                                 <h5 class="fw-bold mb-0">@snap.Brand @snap.Model</h5>
                                 <span class="badge bg-success">@snap.MatchPercent% Phù hợp</span>
                             </div>
-                            <div class="text-danger fw-bold mt-1">@((lap?.PriceVnd ?? snap.PriceVnd).ToVnd())</div>
+                            <div class="text-danger fw-bold mt-1 price-tabular">@((lap?.PriceVnd ?? snap.PriceVnd).ToVnd())</div>
                             @if (lap != null)
                             {
                                 <div class="small text-muted mt-1">
@@ -75,7 +76,7 @@
                             <button type="button" class="btn btn-sm @(item.IsFavorite ? "btn-danger" : "btn-outline-danger") btn-toggle-favorite"
                                     data-laptop-id="@snap.LaptopId">
                                 <i class="bi @(item.IsFavorite ? "bi-bookmark-heart-fill" : "bi-bookmark-heart")"></i>
-                                <span class="fav-label">@(item.IsFavorite ? "Đã lưu" : "Nhắm tới")</span>
+                                <span class="fav-label">@(item.IsFavorite ? "Đã lưu" : "Lưu máy")</span>
                             </button>
                             <a asp-controller="Laptop" asp-action="Details" asp-route-id="@snap.LaptopId" class="btn btn-sm btn-outline-primary">
                                 Xem chi tiết

@@ -15,10 +15,10 @@
         </div>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a asp-controller="Laptop" asp-action="Advisor" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold bg-white">
+        <a asp-controller="Laptop" asp-action="Advisor" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold bg-body text-nowrap">
             <i class="bi bi-laptop me-1"></i>Tư vấn Laptop
         </a>
-        <a asp-controller="PcBuilder" asp-action="Index" class="btn btn-sm btn-gradient-primary rounded-pill px-3 fw-semibold">
+        <a asp-controller="PcBuilder" asp-action="Index" class="btn btn-sm btn-gradient-primary rounded-pill px-3 fw-semibold text-nowrap">
             <i class="bi bi-pc-display me-1"></i>Build PC mới
         </a>
     </div>
@@ -55,7 +55,7 @@
     <div class="tab-pane fade show active" id="tab-favorites">
         @if (Model.Favorites.Count == 0)
         {
-            <div class="alert alert-light border text-center py-4">
+            <div class="bg-body-tertiary text-body border rounded-4 text-center py-4">
                 Bạn chưa lưu mẫu Laptop nào vào danh sách nhắm tới.
                 <a asp-controller="Laptop" asp-action="Advisor" class="fw-semibold">Đi tới Tư vấn Laptop</a>.
             </div>
@@ -83,7 +83,7 @@
                                     </div>
                                 </div>
                                 <div class="compare-img-box mb-3">
-                                    <img src="@lap.ImageUrl" alt="@lap.Brand @lap.Model"
+                                    <img src="@(string.IsNullOrWhiteSpace(lap.ImageUrl) ? "/images/laptops/ultrabook.svg" : lap.ImageUrl)" alt="@lap.Brand @lap.Model"
                                          onerror="this.onerror=null;this.src='/images/laptops/ultrabook.svg';" />
                                 </div>
                                 <h6 class="fw-bold mb-1">@lap.Brand @lap.Model</h6>
@@ -107,11 +107,11 @@
                                 </div>
 
                                 <div class="mt-auto d-flex justify-content-between gap-2">
-                                    <a asp-controller="Laptop" asp-action="Details" asp-route-id="@lap.Id" class="btn btn-sm btn-outline-primary">Chi tiết</a>
+                                    <a asp-controller="Laptop" asp-action="Details" asp-route-id="@lap.Id" class="btn btn-sm btn-outline-primary text-nowrap">Chi tiết</a>
                                     <form asp-action="RemoveFavorite" method="post">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="favoriteId" value="@fav.Id" />
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Bỏ lưu</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">Bỏ lưu</button>
                                     </form>
                                 </div>
                             </div>
@@ -126,15 +126,15 @@
     <div class="tab-pane fade" id="tab-builds">
         @if (Model.SavedBuilds.Count == 0)
         {
-            <div class="alert alert-light border text-center py-4">
-                Bạn chưa lưu cấu hình PC nào. <a asp-controller="PcBuilder" asp-action="Index" class="fw-semibold">Mở Build PC Pixel Art</a>.
+            <div class="bg-body-tertiary text-body border rounded-4 text-center py-4">
+                Bạn chưa lưu cấu hình PC nào. <a asp-controller="PcBuilder" asp-action="Index" class="fw-semibold">Mở Build PC</a>.
             </div>
         }
         else
         {
             <div class="table-responsive card border-0 shadow-sm">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+                    <thead class="sta-table-head">
                         <tr>
                             <th>Tên cấu hình</th>
                             <th>Tương thích</th>
@@ -155,7 +155,7 @@
                                     </div>
                                 </td>
                                 <td><span class="badge @item.ValidationBadgeClass">@item.ValidationLabel</span></td>
-                                <td class="fw-bold text-danger text-nowrap">@b.TotalPrice.ToVnd()</td>
+                                <td class="fw-bold text-danger text-nowrap price-tabular">@b.TotalPrice.ToVnd()</td>
                                 <td class="small text-muted text-nowrap">@b.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
                                 <td class="text-end text-nowrap">
                                     <div class="btn-group btn-group-sm">
@@ -185,7 +185,7 @@
     <div class="tab-pane fade" id="tab-history">
         @if (Model.ConsultationHistory.Count == 0)
         {
-            <div class="alert alert-light border text-center py-4">
+            <div class="bg-body-tertiary text-body border rounded-4 text-center py-4">
                 Chưa có lịch sử tư vấn nào được ghi nhận cho tài khoản này.
                 <a asp-controller="Laptop" asp-action="Advisor" class="fw-semibold">Thử Tư vấn ngay</a>.
             </div>
@@ -194,7 +194,7 @@
         {
             <div class="table-responsive card border-0 shadow-sm">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+                    <thead class="sta-table-head">
                         <tr>
                             <th>Thời gian</th>
                             <th>Ngành &amp; Ngân sách</th>
@@ -213,7 +213,7 @@
                                 </td>
                                 <td>
                                     <div class="fw-semibold">@h.MajorName</div>
-                                    <div class="small text-danger fw-bold">@h.BudgetVnd.ToVnd()</div>
+                                    <div class="small text-danger fw-bold price-tabular">@h.BudgetVnd.ToVnd()</div>
                                     @if (!string.IsNullOrEmpty(h.Priority))
                                     {
                                         <div class="small text-muted">Ưu tiên: @h.Priority</div>

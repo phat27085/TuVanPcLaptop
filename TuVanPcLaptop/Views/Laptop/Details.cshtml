@@ -28,7 +28,7 @@
             <!-- CỘT TRÁI: Ảnh thật cỡ lớn + Giá + Nút -->
             <div class="col-lg-5 text-center">
                 <div class="laptop-detail-frame mb-3">
-                    <img src="@l.ImageUrl" alt="@l.Brand @l.Model"
+                    <img src="@(string.IsNullOrWhiteSpace(l.ImageUrl) ? "/images/laptops/ultrabook.svg" : l.ImageUrl)" alt="@l.Brand @l.Model"
                          onerror="this.onerror=null;this.src='/images/laptops/ultrabook.svg';" />
                 </div>
                 <div class="fs-2 fw-bold text-danger price-tabular mb-3">@l.PriceVnd.ToVnd()</div>
@@ -36,7 +36,7 @@
                     <button type="button" class="btn @(Model.IsFavorite ? "btn-danger" : "btn-outline-danger") btn-toggle-favorite px-4"
                             data-laptop-id="@l.Id">
                         <i class="bi @(Model.IsFavorite ? "bi-bookmark-heart-fill" : "bi-bookmark-heart")"></i>
-                        <span class="fav-label">@(Model.IsFavorite ? "Đã lưu" : "Nhắm tới")</span>
+                        <span class="fav-label">@(Model.IsFavorite ? "Đã lưu" : "Lưu máy")</span>
                     </button>
                     <a asp-action="Compare" asp-route-ids="@l.Id" class="btn btn-primary px-4">
                         <i class="bi bi-bar-chart-line me-1"></i>So sánh máy này
@@ -89,7 +89,7 @@
 
 <!-- Lưới thẻ trực quan Khả năng chạy 12 Phần mềm học tập -->
 <div class="card mb-4">
-    <div class="card-header bg-white py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+    <div class="card-header bg-body py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
         <h5 class="fw-bold mb-0"><i class="bi bi-check2-square text-success me-2"></i>Kiểm tra khả năng chạy 12 Phần mềm học tập</h5>
         <div class="small">
             <span class="badge badge-pastel-success me-1">Chạy mượt</span>
@@ -110,7 +110,7 @@
                         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                             <div>
                                 <div class="fw-bold">@item.Software.Name</div>
-                                <div class="text-muted" style="font-size:0.75rem;">@item.Software.Category</div>
+                                <div class="text-muted meta-caption">@item.Software.Category</div>
                             </div>
                             <span class="badge @item.BadgeClass">@item.StatusLabel</span>
                         </div>
@@ -136,15 +136,15 @@
                 <div class="card card-hover h-100">
                     <div class="card-body d-flex flex-column">
                         <div class="compare-img-box mb-3">
-                            <img src="@sim.ImageUrl" alt="@sim.Brand @sim.Model"
+                            <img src="@(string.IsNullOrWhiteSpace(sim.ImageUrl) ? "/images/laptops/ultrabook.svg" : sim.ImageUrl)" alt="@sim.Brand @sim.Model"
                                  onerror="this.onerror=null;this.src='/images/laptops/ultrabook.svg';" />
                         </div>
                         <div class="fw-bold">@sim.Brand @sim.Model</div>
-                        <div class="text-danger fw-bold mb-2">@sim.PriceVnd.ToVnd()</div>
+                        <div class="text-danger fw-bold mb-2 price-tabular">@sim.PriceVnd.ToVnd()</div>
                         <div class="small text-muted mb-3">@sim.CpuName • @sim.RamGb GB RAM • @sim.WeightKg kg</div>
                         <div class="mt-auto d-flex gap-2">
-                            <a asp-action="Details" asp-route-id="@sim.Id" class="btn btn-sm btn-outline-primary">Xem chi tiết</a>
-                            <a asp-action="Compare" asp-route-ids="@($"{l.Id},{sim.Id}")" class="btn btn-sm btn-primary">So sánh ngay</a>
+                            <a asp-action="Details" asp-route-id="@sim.Id" class="btn btn-sm btn-outline-primary text-nowrap">Xem chi tiết</a>
+                            <a asp-action="Compare" asp-route-ids="@($"{l.Id},{sim.Id}")" class="btn btn-sm btn-primary text-nowrap">So sánh ngay</a>
                         </div>
                     </div>
                 </div>

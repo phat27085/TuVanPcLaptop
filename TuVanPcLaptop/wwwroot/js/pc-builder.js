@@ -25,7 +25,7 @@
         if (comp.ramType) tags.push(`<span class="badge badge-pastel-info">${comp.ramType}</span>`);
         if (comp.formFactor) tags.push(`<span class="badge badge-pastel-info">${comp.formFactor}</span>`);
         if (comp.psuWattage > 0) tags.push(`<span class="badge badge-pastel-warning">${comp.psuWattage}W</span>`);
-        else if (comp.tdpWatt > 0) tags.push(`<span class="badge bg-light text-dark border">${comp.tdpWatt}W</span>`);
+        else if (comp.tdpWatt > 0) tags.push(`<span class="badge bg-body-tertiary text-body border">${comp.tdpWatt}W</span>`);
         return tags.join(' ');
     }
 
@@ -242,15 +242,17 @@
             const specsEl = document.getElementById('slot-specs-' + category);
             const priceEl = document.getElementById('slot-price-' + category);
             const clearBtn = document.querySelector(`.btn-clear-slot[data-category="${category}"]`);
+            const pickBtn = document.querySelector(`.btn-pick-slot[data-category="${category}"]`);
+            if (pickBtn) pickBtn.textContent = comp ? 'Đổi' : 'Chọn';
             const printRow = document.getElementById('print-row-' + category);
 
             if (comp) {
                 if (thumbBox) {
                     thumbBox.classList.remove('d-none');
                     const img = thumbBox.querySelector('img');
-                    if (img) img.src = comp.imageUrl || '/images/pixel-mascot.svg';
+                    if (img) img.src = (comp.imageUrl && comp.imageUrl.trim()) ? comp.imageUrl : '/images/pixel-mascot.svg';
                 }
-                if (nameEl) nameEl.innerHTML = `<strong>${escapeHtml(comp.name)}</strong> <span class="badge bg-light text-dark border ms-1">${escapeHtml(comp.brand)}</span>`;
+                if (nameEl) nameEl.innerHTML = `<strong>${escapeHtml(comp.name)}</strong> <span class="badge bg-body-tertiary text-body border ms-1">${escapeHtml(comp.brand)}</span>`;
                 if (badgesEl) badgesEl.innerHTML = buildSpecBadgesHtml(comp);
                 if (specsEl) specsEl.textContent = comp.specsSummary || '';
                 if (priceEl) priceEl.textContent = formatVnd(comp.priceVnd);
@@ -336,7 +338,7 @@
                         <td>
                             <div class="d-flex align-items-center gap-3">
                                 <div class="comp-thumb-box">
-                                    <img src="${item.imageUrl || '/images/pixel-mascot.svg'}" alt="${item.name}"
+                                    <img src="${(item.imageUrl && item.imageUrl.trim()) ? item.imageUrl : '/images/pixel-mascot.svg'}" alt="${escapeHtml(item.name)}"
                                          onerror="this.onerror=null;this.src='/images/pixel-mascot.svg';" />
                                 </div>
                                 <div>

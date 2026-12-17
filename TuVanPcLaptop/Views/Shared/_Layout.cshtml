@@ -25,9 +25,9 @@
             var curAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
             var curArea = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
         }
-        <nav class="navbar navbar-expand-lg navbar-light sta-navbar">
+        <nav class="navbar navbar-expand-lg sta-navbar">
             <div class="container">
-                <a class="navbar-brand d-flex align-items-center gap-2 navbar-brand-pixel text-dark" asp-area="" asp-controller="Home" asp-action="Index">
+                <a class="navbar-brand d-flex align-items-center gap-2 navbar-brand-pixel text-body" asp-area="" asp-controller="Home" asp-action="Index">
                     <img src="~/images/pixel-mascot.svg" alt="TuVanPcLaptop" width="32" height="32" class="pixel-art" />
                     <span>TuVan<span class="text-primary">PcLaptop</span></span>
                 </a>
@@ -37,31 +37,51 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="mainNavbar">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1 align-items-lg-center">
                         <li class="nav-item">
                             <a class="nav-link @(curArea == "" && curController == "Home" ? "active-route" : "")" asp-area="" asp-controller="Home" asp-action="Index">
                                 <i class="bi bi-house-door me-1"></i>Trang chủ
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(curController == "Laptop" && curAction != "Compare" ? "active-route" : "")" asp-area="" asp-controller="Laptop" asp-action="Advisor">
-                                <i class="bi bi-laptop me-1"></i>Tư vấn Laptop
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle @(curController == "Laptop" ? "active-route" : "")"
+                               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-laptop me-1"></i>Laptop
                             </a>
+                            <ul class="dropdown-menu shadow">
+                                <li>
+                                    <a class="dropdown-item @(curController == "Laptop" && curAction != "Compare" ? "active" : "")"
+                                       asp-area="" asp-controller="Laptop" asp-action="Advisor">
+                                        <i class="bi bi-search me-1"></i>Tư vấn Laptop
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item @(curController == "Laptop" && curAction == "Compare" ? "active" : "")"
+                                       asp-area="" asp-controller="Laptop" asp-action="Compare">
+                                        <i class="bi bi-bar-chart-line me-1"></i>So sánh Laptop
+                                    </a>
+                                </li>
+                            </ul>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(curController == "Laptop" && curAction == "Compare" ? "active-route" : "")" asp-area="" asp-controller="Laptop" asp-action="Compare">
-                                <i class="bi bi-bar-chart-line me-1"></i>So sánh Laptop
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle @(curController == "PcBuilder" ? "active-route" : "")"
+                               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-pc-display me-1"></i>PC
                             </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(curController == "PcBuilder" && curAction != "Community" ? "active-route" : "")" asp-area="" asp-controller="PcBuilder" asp-action="Index">
-                                <i class="bi bi-pc-display me-1"></i>Build PC (Pixel)
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(curController == "PcBuilder" && curAction == "Community" ? "active-route" : "")" asp-area="" asp-controller="PcBuilder" asp-action="Community">
-                                <i class="bi bi-people me-1"></i>Cộng đồng PC
-                            </a>
+                            <ul class="dropdown-menu shadow">
+                                <li>
+                                    <a class="dropdown-item @(curController == "PcBuilder" && curAction != "Community" ? "active" : "")"
+                                       asp-area="" asp-controller="PcBuilder" asp-action="Index">
+                                        <i class="bi bi-tools me-1"></i>Build PC
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item @(curController == "PcBuilder" && curAction == "Community" ? "active" : "")"
+                                       asp-area="" asp-controller="PcBuilder" asp-action="Community">
+                                        <i class="bi bi-people me-1"></i>Cộng đồng PC
+                                    </a>
+                                </li>
+                            </ul>
                         </li>
                         @if (User.IsInRole("Admin"))
                         {
@@ -82,11 +102,11 @@
                             </button>
                         </li>
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-2 rounded-pill px-3 border bg-white shadow-sm" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-2 rounded-pill px-3 border bg-body shadow-sm text-nowrap" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="bi bi-person-circle text-primary"></i>
                                 @if (User.Identity?.IsAuthenticated == true)
                                 {
-                                    <span>@User.Identity.Name</span>
+                                    <span class="sta-nav-account-name">@User.Identity.Name</span>
                                 }
                                 else
                                 {
@@ -136,19 +156,18 @@
         @RenderBody()
     </main>
 
-    <footer class="bg-white border-top py-3 mt-auto no-print">
+    <footer class="bg-body border-top py-3 mt-auto no-print">
         <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center small text-muted gap-2">
-            <div><strong>TuVanPcLaptop</strong> &mdash; Hệ thống Tư vấn Laptop &amp; Build PC cho Sinh viên (.NET 10 + SQL Server)</div>
-            <div>Hybrid Modern &amp; Pixel Art Edition</div>
+            <div><strong>TuVanPcLaptop</strong> &mdash; Hệ thống Tư vấn Laptop &amp; Build PC cho Sinh viên</div>
+            <div>Chọn đúng máy học tập &amp; kiểm tra tương thích nhanh</div>
         </div>
     </footer>
 
-    <div id="staToastContainer" class="toast-container position-fixed top-0 end-0 p-3 no-print" style="z-index: 1090;"></div>
+    <div id="staToastContainer" class="toast-container position-fixed sta-toast-container no-print"></div>
 
     <partial name="_AiChatWidget" />
 
     <script src="~/lib/bootstrap/bootstrap.bundle.min.js" asp-append-version="true"></script>
-    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/ai-chat.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

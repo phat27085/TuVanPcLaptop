@@ -48,7 +48,7 @@
 <div class="row g-4 mb-4">
     <div class="col-lg-7">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white fw-bold">Ngành học được sinh viên tra cứu nhiều nhất</div>
+            <div class="card-header bg-body fw-bold">Ngành học được sinh viên tra cứu nhiều nhất</div>
             <div class="card-body" style="height: 320px;">
                 <canvas id="majorChart"></canvas>
             </div>
@@ -56,7 +56,7 @@
     </div>
     <div class="col-lg-5">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white fw-bold">Phân bổ phân khúc ngân sách</div>
+            <div class="card-header bg-body fw-bold">Phân bổ phân khúc ngân sách</div>
             <div class="card-body" style="height: 320px;">
                 <canvas id="budgetChart"></canvas>
             </div>
@@ -65,10 +65,10 @@
 </div>
 
 <div class="card border-0 shadow-sm">
-    <div class="card-header bg-white fw-bold">10 lượt tư vấn gần nhất</div>
+    <div class="card-header bg-body fw-bold">10 lượt tư vấn gần nhất</div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+            <thead class="sta-table-head">
                 <tr>
                     <th>Thời gian</th>
                     <th>Phân hệ</th>
@@ -92,6 +92,7 @@
 </div>
 
 @section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
     <script>
         (function () {
             const getChartColors = () => {

@@ -1,6 +1,9 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-    tooltipTriggerList.forEach(el => new bootstrap.Tooltip(el));
+    const hasHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+    if (hasHover) {
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.forEach(el => new bootstrap.Tooltip(el));
+    }
 
     const navbar = document.querySelector('.sta-navbar');
     if (navbar) {
@@ -21,8 +24,11 @@ document.addEventListener('DOMContentLoaded', () => {
         themeBtn.setAttribute('title', tipText);
         themeBtn.setAttribute('data-bs-original-title', tipText);
         const tipInst = typeof bootstrap !== 'undefined' ? bootstrap.Tooltip.getInstance(themeBtn) : null;
-        if (tipInst && typeof tipInst.setContent === 'function') {
-            tipInst.setContent({ '.tooltip-inner': tipText });
+        if (tipInst) {
+            if (typeof tipInst.setContent === 'function') {
+                tipInst.setContent({ '.tooltip-inner': tipText });
+            }
+            if (animate) tipInst.hide();
         }
         if (animate) {
             const icon = themeBtn.querySelector('i');
@@ -42,6 +48,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.documentElement.setAttribute('data-bs-theme', next);
         try { localStorage.setItem('sta-theme', next); } catch { }
         applyThemeIcon(next, true);
+        if (typeof bootstrap !== 'undefined') {
+            bootstrap.Tooltip.getInstance(themeBtn)?.hide();
+        }
+        themeBtn.blur();
         window.dispatchEvent(new CustomEvent('sta-theme-changed', { detail: { theme: next } }));
     });
 });
