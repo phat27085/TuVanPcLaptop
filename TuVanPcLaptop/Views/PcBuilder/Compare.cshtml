@@ -1,0 +1,403 @@
+@using System.Text.Json
+@model PcBuilderCompareViewModel
+@{
+    ViewData["Title"] = "So sánh 2 Cấu hình PC";
+    var slots = new[]
+    {
+        ("CPU", "Bộ vi xử lý (CPU)"),
+        ("Mainboard", "Bo mạch chủ (Mainboard)"),
+        ("RAM", "Bộ nhớ trong (RAM)"),
+        ("VGA", "Card đồ họa (VGA)"),
+        ("SSD", "Ổ cứng NVMe (SSD)"),
+        ("PSU", "Nguồn máy tính (PSU)"),
+        ("Case", "Vỏ máy tính (Case)"),
+        ("Monitor", "Màn hình")
+    };
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-columns-gap text-primary me-2"></i>So sánh 2 Cấu hình PC</h2>
+        <p class="text-muted mb-0">Đặt 2 bộ PC cạnh nhau để xem bộ nào khỏe hơn, chạy mượt nhiều phần mềm hơn và tối ưu túi tiền hơn. Ô màu xanh là điểm vượt trội.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Community" class="btn btn-outline-secondary btn-sm text-nowrap">
+            <i class="bi bi-people me-1"></i>Cộng đồng PC
+        </a>
+        <a asp-action="Index" class="btn btn-outline-primary btn-sm text-nowrap">
+            <i class="bi bi-tools me-1"></i>Build PC mới
+        </a>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.DatabaseWarning))
+{
+    <div class="alert alert-warning shadow-sm">@Model.DatabaseWarning</div>
+}
+else if (Model.AvailableBuilds.Count < 2)
+{
+    <div class="bg-body-tertiary text-body border rounded-4 text-center py-5">
+        <i class="bi bi-pc-display fs-1 text-muted d-block mb-2"></i>
+        <div class="fw-semibold mb-1">Cần ít nhất 2 cấu hình PC công khai (hoặc cấu hình đã lưu của bạn) để so sánh.</div>
+        <a asp-action="Index" class="btn btn-primary btn-sm rounded-pill px-4 mt-2">Mở Build PC ngay</a>
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm mb-4 no-print">
+        <div class="card-body">
+            <form id="pcComparePickerForm" class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label for="compareBuildA" class="form-label small fw-semibold">Cấu hình PC 1</label>
+                    <select id="compareBuildA" class="form-select form-select-sm">
+                        @foreach (var b in Model.AvailableBuilds)
+                        {
+                            var tag = b.IsPublic ? "Cộng đồng" : "Của bạn";
+                            <option value="@b.ShareCode" selected="@(b.ShareCode == Model.CodeA)">
+                                [@tag] @b.BuildName — @b.TotalPrice.ToVnd()
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label for="compareBuildB" class="form-label small fw-semibold">Cấu hình PC 2</label>
+                    <select id="compareBuildB" class="form-select form-select-sm">
+                        @foreach (var b in Model.AvailableBuilds)
+                        {
+                            var tag = b.IsPublic ? "Cộng đồng" : "Của bạn";
+                            <option value="@b.ShareCode" selected="@(b.ShareCode == Model.CodeB)">
+                                [@tag] @b.BuildName — @b.TotalPrice.ToVnd()
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary btn-sm fw-semibold text-nowrap">
+                        <i class="bi bi-arrow-repeat me-1"></i>Cập nhật
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.IsSameBuildSelected)
+    {
+        <div class="alert alert-info shadow-sm small mb-4">
+            <i class="bi bi-info-circle me-1"></i>Bạn đang chọn cùng một cấu hình ở cả 2 ô. Hãy chọn 2 cấu hình khác nhau ở trên để so sánh rõ sự khác biệt nhé!
+        </div>
+    }
+
+    @if (Model.BuildA != null && Model.BuildB != null)
+    {
+        var a = Model.BuildA;
+        var b = Model.BuildB;
+        var priceDiff = Math.Abs(a.Validation.TotalPrice - b.Validation.TotalPrice);
+        var cheaper = a.Validation.TotalPrice <= b.Validation.TotalPrice ? a : b;
+        var strongerPerf = (a.CpuScore + a.GpuScore) >= (b.CpuScore + b.GpuScore) ? a : b;
+        var moreSoftware = a.SmoothSoftwareCount >= b.SmoothSoftwareCount ? a : b;
+
+        <!-- Tóm tắt nhanh -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body py-3 px-4">
+                <div class="fw-bold small text-uppercase text-primary mb-2">
+                    <i class="bi bi-lightning-charge-fill me-1"></i>Tóm tắt nhanh
+                </div>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <div class="p-2 px-3 rounded-3 bg-body-tertiary border h-100">
+                            <div class="small text-muted">Chênh lệch chi phí</div>
+                            @if (priceDiff == 0)
+                            {
+                                <div class="fw-bold text-body small">Hai bộ ngang giá nhau</div>
+                                <div class="text-success fw-bold small price-tabular">@a.Validation.TotalPrice.ToVnd()</div>
+                            }
+                            else
+                            {
+                                <div class="fw-bold text-body small">@cheaper.Build.BuildName tiết kiệm hơn</div>
+                                <div class="text-success fw-bold small price-tabular">Rẻ hơn @priceDiff.ToVnd()</div>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 px-3 rounded-3 bg-body-tertiary border h-100">
+                            <div class="small text-muted">Hiệu năng CPU / VGA mạnh hơn</div>
+                            @if ((a.CpuScore + a.GpuScore) == (b.CpuScore + b.GpuScore))
+                            {
+                                <div class="fw-bold text-body small">Tương đương nhau</div>
+                                <div class="text-primary fw-bold small">CPU @a.CpuScore/100 • VGA @a.GpuScore/100</div>
+                            }
+                            else
+                            {
+                                <div class="fw-bold text-body small">@strongerPerf.Build.BuildName</div>
+                                <div class="text-primary fw-bold small">CPU @strongerPerf.CpuScore/100 • VGA @strongerPerf.GpuScore/100</div>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 px-3 rounded-3 bg-body-tertiary border h-100">
+                            <div class="small text-muted">Chạy mượt nhiều phần mềm hơn</div>
+                            @if (a.SmoothSoftwareCount == b.SmoothSoftwareCount)
+                            {
+                                <div class="fw-bold text-body small">Ngang nhau</div>
+                                <div class="text-info-emphasis fw-bold small">@a.SmoothSoftwareCount / @a.TotalSoftwareCount phần mềm mượt</div>
+                            }
+                            else
+                            {
+                                <div class="fw-bold text-body small">@moreSoftware.Build.BuildName</div>
+                                <div class="text-info-emphasis fw-bold small">@moreSoftware.SmoothSoftwareCount / @moreSoftware.TotalSoftwareCount phần mềm mượt</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4 align-items-start">
+            <!-- Bảng đối chiếu 8 linh kiện & chỉ số -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-body fw-bold py-3">
+                        Đặt lên bàn cân từng linh kiện &amp; chỉ số
+                    </div>
+                    <div class="compare-scroll-hint px-3 py-2 d-flex align-items-center gap-1">
+                        <i class="bi bi-arrow-left-right text-primary"></i>
+                        <span>Vuốt hoặc kéo ngang để xem đầy đủ 2 cấu hình</span>
+                    </div>
+                    <div class="table-responsive compare-table-wrap">
+                        <table class="table table-bordered align-middle mb-0 text-center compare-table">
+                            <thead class="sta-table-head">
+                                <tr>
+                                    <th class="text-start align-middle">Tiêu chí</th>
+                                    <th class="compare-col-header">
+                                        <div class="fw-bold small mb-1">@a.Build.BuildName</div>
+                                        <div class="meta-caption text-muted mb-2">@(a.Build.Major?.Name ?? "Tùy chỉnh") • <code>@a.Build.ShareCode</code></div>
+                                        <a asp-action="Share" asp-route-shareCode="@a.Build.ShareCode" class="btn btn-outline-secondary btn-sm py-0 px-2 text-nowrap">
+                                            Xem phiếu
+                                        </a>
+                                    </th>
+                                    <th class="compare-col-header">
+                                        <div class="fw-bold small mb-1">@b.Build.BuildName</div>
+                                        <div class="meta-caption text-muted mb-2">@(b.Build.Major?.Name ?? "Tùy chỉnh") • <code>@b.Build.ShareCode</code></div>
+                                        <a asp-action="Share" asp-route-shareCode="@b.Build.ShareCode" class="btn btn-outline-secondary btn-sm py-0 px-2 text-nowrap">
+                                            Xem phiếu
+                                        </a>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    bool priceDiffers = a.Validation.TotalPrice != b.Validation.TotalPrice;
+                                    bool cpuDiffers = a.CpuScore != b.CpuScore;
+                                    bool gpuDiffers = a.GpuScore != b.GpuScore;
+                                    bool swDiffers = a.SmoothSoftwareCount != b.SmoothSoftwareCount;
+                                    bool wattDiffers = a.Validation.EstimatedWattage != b.Validation.EstimatedWattage;
+                                }
+                                <tr>
+                                    <td class="text-start fw-semibold">Tổng tiền</td>
+                                    <td class="fw-bold text-danger price-tabular @(priceDiffers && a.Validation.TotalPrice < b.Validation.TotalPrice ? "compare-winner" : "")">
+                                        @a.Validation.TotalPrice.ToVnd()
+                                    </td>
+                                    <td class="fw-bold text-danger price-tabular @(priceDiffers && b.Validation.TotalPrice < a.Validation.TotalPrice ? "compare-winner" : "")">
+                                        @b.Validation.TotalPrice.ToVnd()
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start fw-semibold">Điểm CPU</td>
+                                    <td class="fw-bold @(cpuDiffers && a.CpuScore > b.CpuScore ? "compare-winner" : "")">@a.CpuScore / 100</td>
+                                    <td class="fw-bold @(cpuDiffers && b.CpuScore > a.CpuScore ? "compare-winner" : "")">@b.CpuScore / 100</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start fw-semibold">Điểm VGA</td>
+                                    <td class="fw-bold @(gpuDiffers && a.GpuScore > b.GpuScore ? "compare-winner" : "")">@a.GpuScore / 100</td>
+                                    <td class="fw-bold @(gpuDiffers && b.GpuScore > a.GpuScore ? "compare-winner" : "")">@b.GpuScore / 100</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start fw-semibold">Phần mềm chạy mượt</td>
+                                    <td class="fw-bold @(swDiffers && a.SmoothSoftwareCount > b.SmoothSoftwareCount ? "compare-winner" : "")">
+                                        @a.SmoothSoftwareCount / @a.TotalSoftwareCount (@a.SoftwareScorePercent%)
+                                    </td>
+                                    <td class="fw-bold @(swDiffers && b.SmoothSoftwareCount > a.SmoothSoftwareCount ? "compare-winner" : "")">
+                                        @b.SmoothSoftwareCount / @b.TotalSoftwareCount (@b.SoftwareScorePercent%)
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start fw-semibold">Công suất ước tính (TDP)</td>
+                                    <td class="small @(wattDiffers && a.Validation.EstimatedWattage < b.Validation.EstimatedWattage ? "compare-winner" : "")">
+                                        @a.Validation.EstimatedWattage W (PSU @a.Validation.SelectedPsuWattage W)
+                                    </td>
+                                    <td class="small @(wattDiffers && b.Validation.EstimatedWattage < a.Validation.EstimatedWattage ? "compare-winner" : "")">
+                                        @b.Validation.EstimatedWattage W (PSU @b.Validation.SelectedPsuWattage W)
+                                    </td>
+                                </tr>
+                                @foreach (var (slotKey, slotLabel) in slots)
+                                {
+                                    a.ComponentMap.TryGetValue(slotKey, out var compA);
+                                    b.ComponentMap.TryGetValue(slotKey, out var compB);
+                                    <tr>
+                                        <td class="text-start fw-semibold small">@slotLabel</td>
+                                        <td class="text-start small">
+                                            @if (compA != null)
+                                            {
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <div class="comp-thumb-box flex-shrink-0">
+                                                        <img src="@(!string.IsNullOrWhiteSpace(compA.ImageUrl) ? compA.ImageUrl : "/images/pixel-mascot.svg")" alt="@slotKey"
+                                                             loading="lazy" decoding="async"
+                                                             onerror="this.onerror=null;this.src='/images/pixel-mascot.svg';" />
+                                                    </div>
+                                                    <div class="min-w-0">
+                                                        <div class="fw-semibold text-body">@compA.Name</div>
+                                                        <div class="text-muted meta-caption price-tabular">@compA.PriceVnd.ToVnd()</div>
+                                                    </div>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted fst-italic">— Chưa chọn —</span>
+                                            }
+                                        </td>
+                                        <td class="text-start small">
+                                            @if (compB != null)
+                                            {
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <div class="comp-thumb-box flex-shrink-0">
+                                                        <img src="@(!string.IsNullOrWhiteSpace(compB.ImageUrl) ? compB.ImageUrl : "/images/pixel-mascot.svg")" alt="@slotKey"
+                                                             loading="lazy" decoding="async"
+                                                             onerror="this.onerror=null;this.src='/images/pixel-mascot.svg';" />
+                                                    </div>
+                                                    <div class="min-w-0">
+                                                        <div class="fw-semibold text-body">@compB.Name</div>
+                                                        <div class="text-muted meta-caption price-tabular">@compB.PriceVnd.ToVnd()</div>
+                                                    </div>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted fst-italic">— Chưa chọn —</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                                <tr>
+                                    <td class="text-start fw-semibold">Thao tác nhanh</td>
+                                    <td>
+                                        <a asp-action="Index" asp-route-loadShareCode="@a.Build.ShareCode" class="btn btn-sm btn-primary fw-semibold text-nowrap">
+                                            <i class="bi bi-copy me-1"></i>Dùng mẫu này &amp; chỉnh tiếp
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a asp-action="Index" asp-route-loadShareCode="@b.Build.ShareCode" class="btn btn-sm btn-primary fw-semibold text-nowrap">
+                                            <i class="bi bi-copy me-1"></i>Dùng mẫu này &amp; chỉnh tiếp
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Biểu đồ Chart.js 4 trục -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-body fw-bold py-3">
+                        <i class="bi bi-radar text-primary me-1"></i>Biểu đồ So sánh 4 trục
+                    </div>
+                    <div class="card-body">
+                        <div class="sta-chart-box">
+                            <canvas id="pcCompareRadarChart"></canvas>
+                        </div>
+                        <div class="small text-muted mt-2 text-center">
+                            4 trục: CPU, VGA, Độ tương thích phần mềm (%) và Hiệu quả chi phí.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            const form = document.getElementById('pcComparePickerForm');
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const c1 = document.getElementById('compareBuildA')?.value || '';
+                    const c2 = document.getElementById('compareBuildB')?.value || '';
+                    window.location.href = '/PcBuilder/Compare?codes=' + encodeURIComponent(c1 + ',' + c2);
+                });
+            }
+
+            const canvas = document.getElementById('pcCompareRadarChart');
+            if (canvas && typeof Chart !== 'undefined') {
+                const seriesData = @Html.Raw(JsonSerializer.Serialize(
+                    new[] { Model.BuildA, Model.BuildB }
+                        .Where(x => x != null)
+                        .Select(x => new
+                        {
+                            label = x!.Build.BuildName,
+                            data = new[] { x.CpuScore, x.GpuScore, x.SoftwareScorePercent, x.ValueScore }
+                        })
+                ));
+
+                const palette = [
+                    { border: '#2563eb', bg: 'rgba(37, 99, 235, 0.20)' },
+                    { border: '#16a34a', bg: 'rgba(22, 163, 74, 0.20)' }
+                ];
+
+                const getThemeChartColors = () => {
+                    const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+                    return {
+                        text: isDark ? '#e5e5e5' : '#334155',
+                        grid: isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(15, 23, 42, 0.12)',
+                        tickBackdrop: isDark ? '#181818' : '#ffffff'
+                    };
+                };
+
+                const colors = getThemeChartColors();
+                const radarChart = new Chart(canvas, {
+                    type: 'radar',
+                    data: {
+                        labels: ['CPU', 'VGA', 'Phần mềm (%)', 'Hiệu quả chi phí'],
+                        datasets: seriesData.map((s, idx) => ({
+                            label: s.label,
+                            data: s.data,
+                            borderColor: palette[idx % palette.length].border,
+                            backgroundColor: palette[idx % palette.length].bg,
+                            borderWidth: 2,
+                            pointRadius: 3
+                        }))
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                min: 0,
+                                max: 100,
+                                pointLabels: { color: colors.text, font: { weight: '600' } },
+                                ticks: { stepSize: 20, color: colors.text, backdropColor: colors.tickBackdrop },
+                                grid: { color: colors.grid },
+                                angleLines: { color: colors.grid }
+                            }
+                        },
+                        plugins: { legend: { position: 'bottom', labels: { color: colors.text } } }
+                    }
+                });
+
+                window.addEventListener('sta-theme-changed', () => {
+                    const next = getThemeChartColors();
+                    radarChart.options.scales.r.pointLabels.color = next.text;
+                    radarChart.options.scales.r.ticks.color = next.text;
+                    radarChart.options.scales.r.ticks.backdropColor = next.tickBackdrop;
+                    radarChart.options.scales.r.grid.color = next.grid;
+                    radarChart.options.scales.r.angleLines.color = next.grid;
+                    radarChart.options.plugins.legend.labels.color = next.text;
+                    radarChart.update();
+                });
+            }
+        })();
+    </script>
+}

@@ -25,7 +25,7 @@
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
     <div>
         <h2 class="fw-bold mb-1"><i class="bi bi-laptop text-primary me-2"></i>Tư vấn Laptop theo Ngành học</h2>
-        <p class="text-muted mb-0">Chưa rành thông số cũng chẳng sao! Chọn ngành học và túi tiền, mình sẽ gợi ý 5 mẫu máy hợp nhất cho bạn.</p>
+        <p class="text-muted mb-0">Chưa rành thông số cũng chẳng sao! Chọn ngành học và túi tiền, mình sẽ gợi ý các mẫu máy hợp nhất cho bạn.</p>
     </div>
     <div class="d-flex align-items-center gap-2 bg-body border rounded-pill px-3 py-2 shadow-sm">
         <img src="~/images/pixel-mascot.svg" alt="Mascot" width="28" height="28" class="pixel-art" />
@@ -134,7 +134,7 @@ else
                     <i class="bi bi-chevron-down ms-1"></i>
                 </button>
                 <button id="btnSubmitAdvisor" type="submit" class="btn btn-gradient-primary btn-lg px-3 px-md-5 rounded-pill fw-semibold w-100 w-md-auto">
-                    <span class="btn-text"><i class="bi bi-search me-2"></i>Tìm 5 chiếc Laptop hợp nhất cho mình</span>
+                    <span class="btn-text"><i class="bi bi-search me-2"></i>Tìm Laptop hợp nhất cho mình</span>
                     <span class="btn-spinner d-none"><span class="spinner-border spinner-border-sm me-2"></span>Đang tìm máy hợp nhất cho bạn...</span>
                 </button>
             </div>
@@ -151,7 +151,7 @@ else
                                 <div class="form-check software-check-tile p-2 ps-4 h-100">
                                     <input class="form-check-input software-checkbox" type="checkbox" name="SelectedSoftwareIds"
                                            value="@sw.Id" id="@swId" @(isChecked ? "checked" : null) />
-                                    <label class="form-check-label d-block" for="@swId" style="cursor:pointer;">
+                                    <label class="form-check-label d-block cursor-pointer" for="@swId">
                                         <span class="fw-semibold small d-block">@sw.Name</span>
                                         <span class="text-muted meta-caption">
                                             @sw.Category • Min @sw.MinRamGb GB RAM @(sw.NeedDedicatedGpu ? "• Cần GPU rời" : "")
@@ -192,23 +192,46 @@ else
                 </div>
             }
 
+            @{
+                bool lowBestMatch = Model.Result.Recommendations.Count > 0 && Model.Result.Recommendations[0].MatchPercent < 55;
+            }
+            @if (lowBestMatch)
+            {
+                <div class="alert alert-info border-start border-4 border-info shadow-sm d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3" role="status">
+                    <div class="d-flex align-items-start gap-2">
+                        <i class="bi bi-info-circle-fill fs-5 flex-shrink-0"></i>
+                        <span>Trong tầm ngân sách này chưa có mẫu máy thật sự đáp ứng tốt các phần mềm bạn chọn. Hãy thử tăng ngân sách thêm 3–5 triệu hoặc tham khảo Build PC để có hiệu năng cao hơn.</span>
+                    </div>
+                    <a asp-controller="PcBuilder" asp-action="Index" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-nowrap fw-semibold">
+                        <i class="bi bi-pc-display me-1"></i>Tham khảo Build PC
+                    </a>
+                </div>
+            }
+
             <div class="row g-4 mb-5">
                 @for (int idx = 0; idx < Model.Result.Recommendations.Count; idx++)
                 {
                     var item = Model.Result.Recommendations[idx];
                     var l = item.Laptop;
-                    var barClass = item.MatchPercent >= 80 ? "bg-success" : (item.MatchPercent >= 68 ? "bg-primary" : "bg-warning");
-                    var badgeClass = item.MatchPercent >= 80 ? "badge-pastel-success" : (item.MatchPercent >= 68 ? "badge-pastel-info" : "badge-pastel-warning");
-                    var tierLabel = item.MatchPercent >= 80 ? "Rất phù hợp" : (item.MatchPercent >= 68 ? "Phù hợp" : "Tạm được");
+                    var barClass = item.MatchPercent >= 80 ? "bg-success"
+                        : (item.MatchPercent >= 65 ? "bg-primary"
+                        : (item.MatchPercent >= 45 ? "bg-warning" : "bg-danger"));
+                    var badgeClass = item.MatchPercent >= 80 ? "badge-pastel-success"
+                        : (item.MatchPercent >= 65 ? "badge-pastel-info"
+                        : (item.MatchPercent >= 45 ? "badge-pastel-warning" : "badge-pastel-danger"));
+                    var tierLabel = item.MatchPercent >= 80 ? "Rất phù hợp"
+                        : (item.MatchPercent >= 65 ? "Phù hợp"
+                        : (item.MatchPercent >= 45 ? "Tạm được" : "Chưa phù hợp"));
 
                     <div class="col-12">
-                        <div class="card card-hover @(idx == 0 ? "border-warning border-2" : "")">
+                        <div class="card card-hover @(idx == 0 && !lowBestMatch ? "border-warning border-2" : "")">
                             <div class="card-body p-4">
                                 <div class="row g-4 align-items-center">
                                     <!-- Ảnh thật 4:3 nền trắng & Giá -->
                                     <div class="col-md-3 text-center">
                                         <div class="laptop-card-frame mb-2">
                                             <img src="@(string.IsNullOrWhiteSpace(l.ImageUrl) ? "/images/laptops/ultrabook.svg" : l.ImageUrl)" alt="@l.Brand @l.Model"
+                                                 loading="lazy" decoding="async"
                                                  onerror="this.onerror=null;this.src='/images/laptops/ultrabook.svg';" />
                                         </div>
                                         <div class="fs-5 fw-bold text-danger price-tabular">@l.PriceVnd.ToVnd()</div>
@@ -221,10 +244,16 @@ else
                                     <!-- Thông số dạng pill/chip + Thanh tiến độ độ phù hợp -->
                                     <div class="col-md-5">
                                         <div class="mb-2">
-                                            @if (idx == 0)
+                                            @if (idx == 0 && !lowBestMatch)
                                             {
                                                 <span class="rank-ribbon-top1">
                                                     <i class="bi bi-trophy-fill me-1"></i>#1 Đề xuất tốt nhất
+                                                </span>
+                                            }
+                                            else if (idx == 0 && lowBestMatch)
+                                            {
+                                                <span class="badge badge-pastel-warning">
+                                                    <i class="bi bi-exclamation-circle me-1"></i>#1 Gần nhất trong tầm giá
                                                 </span>
                                             }
                                             else
@@ -305,12 +334,6 @@ else
                                                             </div>
                                                         }
                                                     </div>
-                                                    @if (item.SoftwareAdjustment != 0)
-                                                    {
-                                                        <div class="mt-1 text-muted score-row-label">
-                                                            Điều chỉnh phần mềm: <strong>@(item.SoftwareAdjustment > 0 ? $"+{item.SoftwareAdjustment}" : item.SoftwareAdjustment.ToString())đ</strong>
-                                                        </div>
-                                                    }
                                                 </div>
                                             </div>
                                         </div>

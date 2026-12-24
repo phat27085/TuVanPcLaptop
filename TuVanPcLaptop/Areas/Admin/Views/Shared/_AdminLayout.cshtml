@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <style>
         .admin-sidebar { min-height: 100vh; background: #0f172a; color: #e2e8f0; width: 256px; border-right: 1px solid #1e293b; }
-        .admin-sidebar .nav-link { color: #cbd5e1; border-radius: 10px; margin-bottom: 0.3rem; padding: 0.55rem 0.85rem; transition: all 0.16s ease; }
+        .admin-sidebar .nav-link { color: #cbd5e1; border-radius: 10px; margin-bottom: 0.3rem; padding: 0.55rem 0.85rem; transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease; }
         .admin-sidebar .nav-link:hover { background: #1e293b; color: #ffffff; }
         .admin-sidebar .nav-link.active { background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #ffffff; font-weight: 600; box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28); }
         [data-bs-theme="dark"] .admin-sidebar { background: #0f0f0f; color: #f1f1f1; border-right: 1px solid #272727; }
@@ -42,6 +42,7 @@
                 <li><a asp-area="Admin" asp-controller="Laptops" asp-action="Index" class="nav-link @(adminCtrl == "Laptops" ? "active" : "")"><i class="bi bi-laptop me-2"></i>Quản lý Laptop</a></li>
                 <li><a asp-area="Admin" asp-controller="Components" asp-action="Index" class="nav-link @(adminCtrl == "Components" ? "active" : "")"><i class="bi bi-cpu me-2"></i>Linh kiện PC</a></li>
                 <li><a asp-area="Admin" asp-controller="CommunityBuilds" asp-action="Index" class="nav-link @(adminCtrl == "CommunityBuilds" ? "active" : "")"><i class="bi bi-collection me-2"></i>Cấu hình Cộng đồng</a></li>
+                <li><a asp-area="Admin" asp-controller="Guides" asp-action="Index" class="nav-link @(adminCtrl == "Guides" ? "active" : "")"><i class="bi bi-book me-2"></i>Cẩm nang</a></li>
                 <li><a asp-area="Admin" asp-controller="Users" asp-action="Index" class="nav-link @(adminCtrl == "Users" ? "active" : "")"><i class="bi bi-people me-2"></i>Người dùng</a></li>
             </ul>
             <hr class="border-secondary" />
@@ -69,7 +70,7 @@
                 {
                     <div class="alert alert-success alert-dismissible fade show shadow-sm">
                         @TempData["SuccessMessage"]
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
                     </div>
                 }
                 @RenderBody()

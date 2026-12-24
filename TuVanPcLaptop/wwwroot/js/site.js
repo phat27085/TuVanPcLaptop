@@ -45,6 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     themeBtn?.addEventListener('click', () => {
         const cur = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
         const next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.classList.add('sta-theme-switching');
         document.documentElement.setAttribute('data-bs-theme', next);
         try { localStorage.setItem('sta-theme', next); } catch { }
         applyThemeIcon(next, true);
@@ -53,6 +54,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         themeBtn.blur();
         window.dispatchEvent(new CustomEvent('sta-theme-changed', { detail: { theme: next } }));
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                document.documentElement.classList.remove('sta-theme-switching');
+            });
+        });
     });
 });
 

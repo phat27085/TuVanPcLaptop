@@ -83,8 +83,6 @@
 
         const pickerModalEl = document.getElementById('componentPickerModal');
         const pickerModal = pickerModalEl ? new bootstrap.Modal(pickerModalEl) : null;
-        const autoBuildModalEl = document.getElementById('autoBuildModal');
-        const autoBuildModal = autoBuildModalEl ? new bootstrap.Modal(autoBuildModalEl) : null;
         const saveModalEl = document.getElementById('saveBuildModal');
         const saveModal = saveModalEl ? new bootstrap.Modal(saveModalEl) : null;
 
@@ -228,6 +226,51 @@
 
                 statusMessagesEl.innerHTML = msgs.join('');
                 if (printStatusEl) printStatusEl.innerHTML = msgs.join('');
+            }
+            renderSoftwareCompatibility(val.softwareResults || []);
+        }
+
+        function renderSoftwareCompatibility(results) {
+            const listEl = document.getElementById('pcSoftwareCompatList');
+            const summaryEl = document.getElementById('pcSoftwareSummaryBadges');
+            if (!listEl) return;
+
+            // Hủy toàn bộ tooltip cũ trước khi thay DOM để không bị đơ / dính trên màn hình
+            if (window.bootstrap && bootstrap.Tooltip) {
+                listEl.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+                    bootstrap.Tooltip.getInstance(el)?.dispose();
+                });
+            }
+
+            if (!Array.isArray(results) || results.length === 0) {
+                listEl.innerHTML = '<div class="small text-muted"><i class="bi bi-info-circle me-1"></i>Chọn ít nhất <strong>CPU</strong> và <strong>RAM</strong> (hoặc bấm <strong>Tự ráp cho mình ngay</strong>) để xem bộ PC chạy mượt những phần mềm nào.</div>';
+                if (summaryEl) {
+                    summaryEl.innerHTML = '<span class="badge badge-pastel-success me-1">Chạy mượt</span><span class="badge badge-pastel-warning me-1">Cơ bản</span><span class="badge badge-pastel-danger">Chưa đủ</span>';
+                }
+                return;
+            }
+
+            let smoothCount = 0, basicCount = 0, badCount = 0;
+            listEl.innerHTML = results.map(sw => {
+                if (sw.status === 'Smooth') smoothCount++;
+                else if (sw.status === 'Basic') basicCount++;
+                else badCount++;
+
+                const badgeCls = escapeHtml(sw.badgeClass || 'bg-secondary');
+                const name = escapeHtml(sw.softwareName || '');
+                const label = escapeHtml(sw.statusLabel || '');
+                const reason = escapeHtml(sw.reason || '');
+                return `<span class="badge ${badgeCls} py-2 px-3 rounded-pill fw-semibold" data-bs-toggle="tooltip" data-bs-placement="top" title="${reason}">${name}: ${label}</span>`;
+            }).join('');
+
+            if (summaryEl) {
+                summaryEl.innerHTML = `<span class="badge badge-pastel-success me-1">Mượt: ${smoothCount}</span><span class="badge badge-pastel-warning me-1">Cơ bản: ${basicCount}</span><span class="badge badge-pastel-danger">Chưa đủ: ${badCount}</span>`;
+            }
+
+            if (window.bootstrap && bootstrap.Tooltip) {
+                listEl.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+                    new bootstrap.Tooltip(el);
+                });
             }
         }
 
@@ -420,7 +463,6 @@
                     Object.entries(SLOT_KEYS).forEach(([cat]) => {
                         updateSlotRowUI(cat, res.components[cat] || null);
                     });
-                    autoBuildModal?.hide();
                     renderValidation(res.validation);
                     Object.entries(SLOT_KEYS).forEach(([cat, key]) => {
                         const layer = document.getElementById('layer-' + cat.toLowerCase());
@@ -449,12 +491,6 @@
                 }
             }
         }
-
-        document.getElementById('btnRunAutoBuild')?.addEventListener('click', () => {
-            const majorId = parseInt(document.getElementById('autoBuildMajorId').value, 10);
-            const budgetVnd = parseInt(document.getElementById('autoBuildBudget').value, 10);
-            runAutoBuild(majorId, budgetVnd, document.getElementById('btnRunAutoBuild'));
-        });
 
         document.getElementById('btnBannerAutoBuild')?.addEventListener('click', () => {
             const majorId = parseInt(document.getElementById('bannerAutoBuildMajorId').value, 10);

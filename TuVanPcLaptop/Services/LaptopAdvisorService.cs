@@ -45,10 +45,10 @@ namespace TuVanPcLaptop.Services
             var softMin = minBudget * 0.90m;
             var softMax = maxBudget * 1.10m;
 
+            var midBudget = (minBudget + maxBudget) / 2m;
             var candidates = allLaptops.Where(l => l.PriceVnd >= softMin && l.PriceVnd <= softMax).ToList();
             if (candidates.Count < 3 && allLaptops.Count > 0)
             {
-                var midBudget = (minBudget + maxBudget) / 2m;
                 candidates = allLaptops.OrderBy(l => Math.Abs(l.PriceVnd - midBudget)).Take(Math.Min(8, allLaptops.Count)).ToList();
             }
 
@@ -88,20 +88,34 @@ namespace TuVanPcLaptop.Services
                 }
                 swAdjustment += Math.Min(6, smoothBonusCount * 2);
 
-                // Điều chỉnh thực tế theo Tiêu chí ưu tiên và dung lượng SSD
+                // Điều chỉnh thực tế theo chuẩn màu ngành, Tiêu chí ưu tiên và dung lượng SSD
                 double priorityAdjustment = 0;
+                if (major.WeightDisplay >= 20)
+                {
+                    if (laptop.ColorGamutPercent < 90) priorityAdjustment -= 6;
+                    else if (laptop.ColorGamutPercent >= 98 && laptop.DisplayScore >= 84) priorityAdjustment += 3;
+                }
+
                 if (request.Priority == AdvisorPriority.Performance)
                 {
-                    if (laptop.HasDedicatedGpu) priorityAdjustment += 2;
+                    if (laptop.HasDedicatedGpu && major.WeightGpu >= 10) priorityAdjustment += 3;
+                    if (laptop.CpuScore >= 80) priorityAdjustment += 2;
                     if (laptop.SsdGb >= 512) priorityAdjustment += 2;
                     if (laptop.IsRamUpgradeable) priorityAdjustment += 1;
                 }
+                else if (request.Priority == AdvisorPriority.Portability)
+                {
+                    if (laptop.WeightKg <= 1.35m && laptop.BatteryHours >= 10.0m) priorityAdjustment += 3;
+                    else if (laptop.WeightKg >= 2.10m) priorityAdjustment -= 4;
+                }
                 else if (request.Priority == AdvisorPriority.Display)
                 {
-                    if (IsHighEndDisplay(laptop))
-                    {
-                        priorityAdjustment += 4;
-                    }
+                    if (IsHighEndDisplay(laptop)) priorityAdjustment += 4;
+                    if (laptop.DisplayScore >= 94) priorityAdjustment += 3;
+                }
+                else if (request.Priority == AdvisorPriority.Budget)
+                {
+                    if (laptop.PriceVnd <= midBudget) priorityAdjustment += 3;
                 }
 
                 if (laptop.SsdGb <= 256 && (request.Priority == AdvisorPriority.Performance || selectedSoftwares.Count >= 2))
@@ -109,7 +123,7 @@ namespace TuVanPcLaptop.Services
                     priorityAdjustment -= 5;
                 }
 
-                double budgetPenalty = isOverBudget ? Math.Min(8.0, overPct * 0.6) : 0.0;
+                double budgetPenalty = isOverBudget ? Math.Min(12.0, overPct * 1.2) : 0.0;
                 var finalScore = Math.Clamp((int)Math.Round(baseScore + swAdjustment + priorityAdjustment - budgetPenalty), 0, 100);
                 var (pros, cons) = GenerateProsAndCons(laptop, swResults, isOverBudget, overPct, maxBudget);
 
@@ -266,12 +280,24 @@ namespace TuVanPcLaptop.Services
             switch (priority)
             {
                 case AdvisorPriority.Performance:
-                    cpu *= 2.0;
-                    gpu *= 2.5;
-                    ram *= 1.3;
-                    portability *= 0.25;
-                    display *= 0.4;
-                    price *= 0.4;
+                    if (gpu <= 5)
+                    {
+                        cpu *= 2.4;
+                        gpu *= 1.0;
+                        ram *= 1.5;
+                        portability *= 0.35;
+                        display *= 0.45;
+                        price *= 0.35;
+                    }
+                    else
+                    {
+                        cpu *= 2.0;
+                        gpu *= 2.5;
+                        ram *= 1.3;
+                        portability *= 0.25;
+                        display *= 0.4;
+                        price *= 0.4;
+                    }
                     break;
                 case AdvisorPriority.Portability:
                     gpu *= 0.6;

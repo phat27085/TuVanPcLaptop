@@ -54,18 +54,25 @@
                 rangeEl.style.setProperty('--range-pct', pct + '%');
             };
             const syncBudget = (changed) => {
+                const MIN_GAP = 2000000;
                 let minVal = parseInt(minRange.value, 10);
                 let maxVal = parseInt(maxRange.value, 10);
-                const minAllowedForMax = parseInt(maxRange.min || '10000000', 10);
-                const maxAllowedForMin = parseInt(minRange.max || '40000000', 10);
-                if (minVal > maxVal) {
+                const minAllowedForMin = parseInt(minRange.min || '10000000', 10);
+                const maxAllowedForMax = parseInt(maxRange.max || '40000000', 10);
+                if (maxVal - minVal < MIN_GAP) {
                     if (changed === 'min') {
-                        maxVal = Math.max(minVal, minAllowedForMax);
-                        maxRange.value = maxVal;
+                        maxVal = Math.min(maxAllowedForMax, minVal + MIN_GAP);
+                        if (maxVal - minVal < MIN_GAP) {
+                            minVal = Math.max(minAllowedForMin, maxVal - MIN_GAP);
+                        }
                     } else {
-                        minVal = Math.min(maxVal, maxAllowedForMin);
-                        minRange.value = minVal;
+                        minVal = Math.max(minAllowedForMin, maxVal - MIN_GAP);
+                        if (maxVal - minVal < MIN_GAP) {
+                            maxVal = Math.min(maxAllowedForMax, minVal + MIN_GAP);
+                        }
                     }
+                    minRange.value = minVal;
+                    maxRange.value = maxVal;
                 }
                 minDisplay.textContent = formatVnd(minVal);
                 maxDisplay.textContent = formatVnd(maxVal);

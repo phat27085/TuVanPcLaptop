@@ -386,5 +386,72 @@ namespace TuVanPcLaptop.Tests
         {
             Assert.Equal(expected, TuVanPcLaptop.Helpers.FormatHelper.ToConsultationTypeLabel(raw));
         }
+
+        [Fact]
+        public async Task RecommendAsync_DifferentMajors_ReturnDistinctTop1Categories()
+        {
+            using var db = CreateInMemoryDb();
+            db.Majors.AddRange(
+                new Major { Id = 2, Code = "DESIGN", Name = "Thiết kế Đồ họa & Multimedia", WeightCpu = 20, WeightGpu = 25, WeightRam = 20, WeightPortability = 5, WeightDisplay = 25, WeightPrice = 5, IsActive = true },
+                new Major { Id = 4, Code = "ECON", Name = "Kinh tế / Quản trị", WeightCpu = 15, WeightGpu = 5, WeightRam = 15, WeightPortability = 30, WeightDisplay = 15, WeightPrice = 20, IsActive = true },
+                new Major { Id = 5, Code = "OFFICE", Name = "Hành chính / Văn phòng", WeightCpu = 15, WeightGpu = 5, WeightRam = 15, WeightPortability = 25, WeightDisplay = 15, WeightPrice = 25, IsActive = true }
+            );
+            db.Softwares.Add(new Software { Id = 7, Name = "Blender", Category = "3D", MinRamGb = 16, RecRamGb = 16, MinCpuScore = 60, RecCpuScore = 75, MinGpuScore = 60, RecGpuScore = 70, NeedDedicatedGpu = true });
+            db.Laptops.AddRange(
+                new Laptop { Id = 1, Brand = "MSI", Model = "Modern 14", PriceVnd = 11_490_000m, CpuScore = 62, GpuScore = 34, HasDedicatedGpu = false, RamGb = 16, SsdGb = 512, WeightKg = 1.40m, BatteryHours = 7.5m, PortabilityScore = 86, DisplayScore = 62, ColorGamutPercent = 65, IsRamUpgradeable = true, IsActive = true },
+                new Laptop { Id = 14, Brand = "HP", Model = "Victus 16", PriceVnd = 21_490_000m, CpuScore = 78, GpuScore = 78, HasDedicatedGpu = true, RamGb = 16, SsdGb = 512, WeightKg = 2.31m, BatteryHours = 5.5m, PortabilityScore = 46, DisplayScore = 72, ColorGamutPercent = 65, IsRamUpgradeable = true, IsActive = true },
+                new Laptop { Id = 16, Brand = "Dell", Model = "Inspiron 14 Plus", PriceVnd = 20_990_000m, CpuScore = 83, GpuScore = 32, HasDedicatedGpu = false, RamGb = 16, SsdGb = 1024, WeightKg = 1.66m, BatteryHours = 8.0m, PortabilityScore = 78, DisplayScore = 88, ColorGamutPercent = 100, IsRamUpgradeable = true, IsActive = true },
+                new Laptop { Id = 20, Brand = "Lenovo", Model = "LOQ 15ARP9", PriceVnd = 23_990_000m, CpuScore = 82, GpuScore = 88, HasDedicatedGpu = true, RamGb = 24, SsdGb = 512, WeightKg = 2.38m, BatteryHours = 4.0m, PortabilityScore = 44, DisplayScore = 86, ColorGamutPercent = 100, IsRamUpgradeable = true, IsActive = true }
+            );
+            await db.SaveChangesAsync();
+
+            var svc = new LaptopAdvisorService(db);
+
+            var designRes = await svc.RecommendAsync(new LaptopAdvisorRequest
+            {
+                MajorId = 2, MinBudget = 12_000_000m, MaxBudget = 24_000_000m, SoftwareIds = new List<int> { 7 }, Priority = AdvisorPriority.Balanced, LogConsultation = false
+            });
+            Assert.Equal("LOQ 15ARP9", designRes.Recommendations[0].Laptop.Model);
+
+            var econPerfRes = await svc.RecommendAsync(new LaptopAdvisorRequest
+            {
+                MajorId = 4, MinBudget = 12_000_000m, MaxBudget = 24_000_000m, Priority = AdvisorPriority.Performance, LogConsultation = false
+            });
+            Assert.Equal("Inspiron 14 Plus", econPerfRes.Recommendations[0].Laptop.Model);
+
+            var officeRes = await svc.RecommendAsync(new LaptopAdvisorRequest
+            {
+                MajorId = 5, MinBudget = 12_000_000m, MaxBudget = 24_000_000m, Priority = AdvisorPriority.Budget, LogConsultation = false
+            });
+            Assert.Equal("Modern 14", officeRes.Recommendations[0].Laptop.Model);
+        }
+
+        [Fact]
+        public async Task RecommendAsync_FivePrioritiesOnItMajor_ProduceAtLeastFourDistinctTop1()
+        {
+            using var db = CreateInMemoryDb();
+            db.Majors.Add(new Major { Id = 1, Code = "IT", Name = "Công nghệ Thông tin", WeightCpu = 30, WeightGpu = 10, WeightRam = 25, WeightPortability = 15, WeightDisplay = 10, WeightPrice = 10, IsActive = true });
+            db.Laptops.AddRange(
+                new Laptop { Id = 5, Brand = "Asus", Model = "Vivobook 15 OLED", PriceVnd = 14_990_000m, CpuScore = 76, GpuScore = 36, HasDedicatedGpu = false, RamGb = 16, SsdGb = 512, WeightKg = 1.70m, BatteryHours = 7.0m, PortabilityScore = 73, DisplayScore = 94, ColorGamutPercent = 100, IsRamUpgradeable = true, IsActive = true },
+                new Laptop { Id = 9, Brand = "HP", Model = "Pavilion Aero 13", PriceVnd = 17_990_000m, CpuScore = 74, GpuScore = 44, HasDedicatedGpu = false, RamGb = 16, SsdGb = 512, WeightKg = 0.99m, BatteryHours = 10.5m, PortabilityScore = 97, DisplayScore = 88, ColorGamutPercent = 100, IsRamUpgradeable = false, IsActive = true },
+                new Laptop { Id = 10, Brand = "Acer", Model = "Swift Go 14 AI", PriceVnd = 18_990_000m, CpuScore = 79, GpuScore = 48, HasDedicatedGpu = false, RamGb = 16, SsdGb = 512, WeightKg = 1.32m, BatteryHours = 10.0m, PortabilityScore = 90, DisplayScore = 90, ColorGamutPercent = 100, IsRamUpgradeable = false, IsActive = true },
+                new Laptop { Id = 15, Brand = "Asus", Model = "Zenbook 14 OLED", PriceVnd = 22_490_000m, CpuScore = 79, GpuScore = 48, HasDedicatedGpu = false, RamGb = 16, SsdGb = 512, WeightKg = 1.20m, BatteryHours = 11.5m, PortabilityScore = 93, DisplayScore = 95, ColorGamutPercent = 100, IsRamUpgradeable = false, IsActive = true },
+                new Laptop { Id = 20, Brand = "Lenovo", Model = "LOQ 15ARP9", PriceVnd = 24_990_000m, CpuScore = 82, GpuScore = 88, HasDedicatedGpu = true, RamGb = 24, SsdGb = 512, WeightKg = 2.38m, BatteryHours = 4.0m, PortabilityScore = 44, DisplayScore = 86, ColorGamutPercent = 100, IsRamUpgradeable = true, IsActive = true }
+            );
+            await db.SaveChangesAsync();
+
+            var svc = new LaptopAdvisorService(db);
+            var top1Ids = new HashSet<int>();
+            foreach (var prio in new[] { AdvisorPriority.Balanced, AdvisorPriority.Performance, AdvisorPriority.Portability, AdvisorPriority.Display, AdvisorPriority.Budget })
+            {
+                var res = await svc.RecommendAsync(new LaptopAdvisorRequest
+                {
+                    MajorId = 1, MinBudget = 12_000_000m, MaxBudget = 24_000_000m, Priority = prio, LogConsultation = false
+                });
+                top1Ids.Add(res.Recommendations[0].Laptop.Id);
+            }
+
+            Assert.True(top1Ids.Count >= 4, $"Kỳ vọng ít nhất 4 Top 1 khác nhau, thực tế: {top1Ids.Count}");
+        }
     }
 }

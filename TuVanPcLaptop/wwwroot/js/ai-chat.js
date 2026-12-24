@@ -15,13 +15,8 @@
     const titleLabel = document.getElementById('aiChatTitleLabel');
 
     function updateModeHeader(mode) {
-        if (mode === 'gemini') {
-            if (titleLabel) titleLabel.textContent = 'Trợ lý Gemini AI';
-            if (modeLabel) modeLabel.textContent = 'Đang kết nối Gemini AI trực tuyến';
-        } else {
-            if (titleLabel) titleLabel.textContent = 'Trợ lý Tư vấn (Chế độ Cục bộ)';
-            if (modeLabel) modeLabel.textContent = 'Phân tích từ dữ liệu Laptop & PC';
-        }
+        if (titleLabel) titleLabel.textContent = 'Trợ lý Pixel';
+        if (modeLabel) modeLabel.textContent = 'Tư vấn chọn Laptop & Build PC';
     }
 
     if (!toggleBtn || !panel || !messagesEl) return;
@@ -73,13 +68,6 @@
             const bubble = document.createElement('div');
             bubble.className = item.role === 'user' ? 'ai-bubble ai-bubble-user' : 'ai-bubble ai-bubble-bot';
             bubble.innerHTML = item.role === 'user' ? escapeHtml(item.text) : formatMarkdownLite(item.text);
-
-            if (item.role !== 'user' && item.mode === 'local') {
-                const tag = document.createElement('div');
-                tag.className = 'ai-mode-tag';
-                tag.textContent = 'Chế độ tư vấn cục bộ';
-                bubble.appendChild(tag);
-            }
 
             if (item.role !== 'user' && Array.isArray(item.links) && item.links.length > 0) {
                 const linksWrap = document.createElement('div');

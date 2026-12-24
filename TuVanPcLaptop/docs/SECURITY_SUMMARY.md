@@ -11,8 +11,9 @@ Tài liệu này tổng hợp các biện pháp bảo mật đã được cài �
 
 ## 2. Phân quyền & Chống Leo thang Đặc quyền / IDOR (Authorization & Anti-IDOR)
 - **Phân quyền theo Role (RBAC):** Sử dụng 2 vai trò `Admin` và `User` qua ASP.NET Core Identity. Toàn bộ các Controller trong khu vực quản trị (`Areas/Admin`) đều kế thừa `AdminBaseController` gắn `[Authorize(Roles = "Admin")]`.
-- **Chống IDOR (Insecure Direct Object Reference):** Mọi thao tác xem chi tiết lịch sử tư vấn, sửa ghi chú cá nhân (`UpdateFavoriteNote`), xóa cấu hình đã lưu (`DeleteSavedBuild`) hay xóa lịch sử (`DeleteConsultationLog`) đều kiểm tra điều kiện sở hữu `x.UserId == currentUserId` trước khi thao tác trên CSDL.
-- **Quản lý Tài khoản Admin (`Areas/Admin/Users`):** Hỗ trợ khóa/mở khóa tài khoản người dùng với cơ chế chặn Admin tự khóa chính mình (`id == currentUserId`).
+- **Chống IDOR (Insecure Direct Object Reference):** Mọi thao tác xem chi tiết lịch sử tư vấn, sửa ghi chú cá nhân (`UpdateFavoriteNote`), xóa cấu hình đã lưu (`DeleteSavedBuild`), xóa lịch sử (`DeleteConsultationLog`) và trang So sánh 2 cấu hình PC (`/PcBuilder/Compare`) đều lọc nghiêm ngặt theo quyền sở hữu (`x.UserId == currentUserId` hoặc `IsPublic == true` đối với cấu hình cộng đồng) — tuyệt đối không để lộ cấu hình riêng tư của người dùng khác dù biết `ShareCode`.
+- **Tự quản lý tài khoản an toàn (`AccountController`):** Hành động cập nhật Họ tên (`UpdateProfile`) và Đổi mật khẩu (`ChangePassword`) trên Tab `Tài khoản & Bảo mật` đều bảo vệ bằng `[Authorize]` + `[ValidateAntiForgeryToken]`, xác thực mật khẩu hiện tại qua `UserManager.ChangePasswordAsync` và gọi `SignInManager.RefreshSignInAsync` để làm mới phiên đăng nhập an toàn.
+- **Quản lý Tài khoản Admin (`Areas/Admin/Users`):** Hỗ trợ đầy đủ CRUD (`Create / Edit / Delete`), khóa/mở khóa tài khoản, chặn Admin tự khóa/tự hạ quyền/tự xóa chính mình (`id == currentUserId`), và kiểm tra trước mật khẩu mới bằng `UserManager.PasswordValidators` (**Password Pre-validation**) trước khi lưu để chống lưu dở dang (partial save).
 
 ## 3. Chống Tấn công CSRF & XSS (Cross-Site Request Forgery & Cross-Site Scripting)
 - **Global CSRF Protection:** Inject `IAntiforgery` trong `_Layout.cshtml` để sinh thẻ `<meta name="csrf-token" ... />` trên mọi trang. Toàn bộ các action thay đổi dữ liệu (`POST/PUT/DELETE`, bao gồm tất cả AJAX endpoints: `/AiChat/Ask`, `/PcBuilder/GetComponents`, `/PcBuilder/Validate`, `/PcBuilder/AutoBuild`, `/PcBuilder/ResolveBuild`, `/PcBuilder/SaveBuild`, `/PcBuilder/ToggleLike`, `/Laptop/ToggleFavorite`, `/Account/UpdateFavoriteNote`, Admin CRUD) đều gắn `[ValidateAntiForgeryToken]` và xác thực header `RequestVerificationToken` từ JavaScript.
@@ -23,7 +24,9 @@ Tài liệu này tổng hợp các biện pháp bảo mật đã được cài �
   - `POST /AiChat/Ask`: tối đa **15 requests/phút/IP** (`AiChatLimit`), kết hợp giới hạn độ dài tin nhắn tối đa **500 ký tự** ở cả Client & Server.
   - `POST /Account/Login`: tối đa **10 requests/phút/IP** (`LoginLimit`).
   - `POST /PcBuilder/AutoBuild`: tối đa **20 requests/phút/IP** (`AutoBuildLimit`).
-  - Vượt ngưỡng trả về mã **HTTP 429 (Too Many Requests)** kèm thông báo tiếng Việt.
+  - `POST /Feedback/Submit`: tối đa **20 requests/phút/IP** (`FeedbackLimit`).
+  - Vượt ngưỡng trả về mã **HTTP 429 (Too Many Requests)** kèm thông báo tiếng Việt (riêng request HTML tới `/Account/Login` trả về trang HTML tiếng Việt thân thiện thay vì JSON thô).
+- **Whitelist & Bảo vệ độ dài dữ liệu:** `FeedbackController.Submit` chỉ chấp nhận `FeatureType` trong whitelist (`LaptopAdvisor`, `PcBuilder`, `AiChat`); `PcBuilderService.SaveBuildAsync` tự động cắt an toàn `BuildName` (tối đa 150 ký tự) và `Notes` (tối đa 500 ký tự) trước khi lưu SQL Server.
 - **Security Headers Middleware:** Gắn tự động cho mọi phản hồi HTTP:
   - `X-Content-Type-Options: nosniff` (chống MIME-type sniffing)
   - `X-Frame-Options: DENY` (chống Clickjacking nhúng iframe)

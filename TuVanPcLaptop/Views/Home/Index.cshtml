@@ -9,10 +9,10 @@
     <div class="row align-items-center g-4">
         <div class="col-lg-7">
             <span class="badge rounded-pill px-3 py-2 mb-3 fw-bold hero-kicker-badge">
-                <i class="bi bi-stars me-1"></i>NGƯỜI BẠN CHỌN MÁY CHO TÂN SINH VIÊN
+                <i class="bi bi-stars me-1"></i>TRỢ LÝ CHỌN LAPTOP &amp; PC THÔNG MINH
             </span>
             <h1 class="display-5 fw-bold lh-sm mb-3 text-body">
-                Chọn đúng <span class="text-primary">Laptop</span> &amp; ráp chuẩn <span class="text-accent-cyan">PC học tập</span> trong 60 giây
+                Chọn đúng Laptop &amp; ráp chuẩn PC phù hợp dễ dàng &amp; chính xác
             </h1>
             <p class="lead text-secondary mb-4 hero-lead-copy">
                 Chưa rành thông số phần cứng cũng không sao! Chỉ cần chọn ngành học và túi tiền, tụi mình sẽ giúp bạn tìm chiếc Laptop ưng ý hoặc tự ráp bộ PC chuẩn khớp — không lo mua nhầm.
@@ -22,56 +22,39 @@
                     <i class="bi bi-laptop me-2"></i>Tư vấn Laptop ngay
                 </a>
                 <a class="btn btn-outline-dark btn-lg px-4 rounded-pill fw-semibold bg-body text-nowrap" asp-controller="PcBuilder" asp-action="Index">
-                    <i class="bi bi-pc-display me-2 text-primary"></i>Build PC
+                    <i class="bi bi-pc-display me-2"></i>Build PC
                 </a>
             </div>
         </div>
         <div class="col-lg-5">
-            <div class="bg-body rounded-4 p-3 p-md-4 border shadow-sm">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <img src="~/images/pixel-mascot.svg" alt="Trợ lý Pixel" width="38" height="38" class="pixel-art" />
-                        <div>
-                            <div class="fw-bold small text-body">Dữ liệu thực tế Việt Nam</div>
-                            <div class="text-muted meta-caption">
-                                @(ViewBag.MaxPriceUpdatedAt is DateTime updatedAt
-                                    ? $"Cập nhật giá: {updatedAt.ToLocalTime():dd/MM/yyyy}"
-                                    : "Chưa có dữ liệu giá")
-                            </div>
-                        </div>
+            <div class="bg-body rounded-4 p-3 p-md-4 border">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-0 text-body">Chọn máy chuẩn chỉ với 3 bước</h5>
+                        <div class="small text-muted">Nhanh gọn, dễ hiểu cho mọi người</div>
                     </div>
-                    @if ((bool)(ViewBag.DbReady ?? false))
-                    {
-                        <span class="badge badge-pastel-success rounded-pill px-2 py-1">CSDL sẵn sàng</span>
-                    }
-                    else
-                    {
-                        <span class="badge badge-pastel-danger rounded-pill px-2 py-1">Mất kết nối DB</span>
-                    }
+                    <img src="~/images/pixel-mascot.svg" alt="Trợ lý Pixel" width="42" height="42" class="pixel-art flex-shrink-0" />
                 </div>
-                <div class="row g-2 text-center">
-                    <div class="col-6">
-                        <div class="p-3 rounded-3 bg-body-tertiary border">
-                            <div class="fs-3 fw-bold text-primary">@ViewBag.LaptopCount</div>
-                            <div class="small text-muted">Mẫu Laptop thật</div>
+                <div class="d-flex flex-column gap-2">
+                    <div class="p-3 rounded-3 bg-body-tertiary border d-flex align-items-start gap-3">
+                        <span class="step-badge-num me-0 mt-1 flex-shrink-0">01</span>
+                        <div>
+                            <div class="fw-bold small text-body">Chọn nhu cầu &amp; ngân sách</div>
+                            <div class="small text-muted">Thao tác cực nhanh, không cần rành thông số kỹ thuật.</div>
                         </div>
                     </div>
-                    <div class="col-6">
-                        <div class="p-3 rounded-3 bg-body-tertiary border">
-                            <div class="fs-3 fw-bold text-accent-cyan">@ViewBag.ComponentCount</div>
-                            <div class="small text-muted">Linh kiện PC</div>
+                    <div class="p-3 rounded-3 bg-body-tertiary border d-flex align-items-start gap-3">
+                        <span class="step-badge-num me-0 mt-1 flex-shrink-0">02</span>
+                        <div>
+                            <div class="fw-bold small text-body">Xem gợi ý &amp; cảnh báo tránh mua nhầm</div>
+                            <div class="small text-muted">Phân tích rõ ưu điểm và điểm cần lưu ý của từng máy.</div>
                         </div>
                     </div>
-                    <div class="col-6">
-                        <div class="p-3 rounded-3 bg-body-tertiary border">
-                            <div class="fs-3 fw-bold text-success">@ViewBag.MajorCount</div>
-                            <div class="small text-muted">Ngành học</div>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="p-3 rounded-3 bg-body-tertiary border">
-                            <div class="fs-3 fw-bold text-warning-emphasis">@ViewBag.SoftwareCount</div>
-                            <div class="small text-muted">Phần mềm kiểm tra</div>
+                    <div class="p-3 rounded-3 bg-body-tertiary border d-flex align-items-start gap-3">
+                        <span class="step-badge-num me-0 mt-1 flex-shrink-0">03</span>
+                        <div>
+                            <div class="fw-bold small text-body">So sánh trực quan hoặc tự ráp PC</div>
+                            <div class="small text-muted">Đặt 2–3 máy lên bàn cân hoặc kiểm tra lắp PC khớp 100%.</div>
                         </div>
                     </div>
                 </div>
@@ -86,8 +69,8 @@
     <section class="mb-4">
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3">
             <div>
-                <h4 class="fw-bold mb-0"><i class="bi bi-fire text-danger me-2"></i>Laptop sinh viên nổi bật</h4>
-                <p class="text-muted small mb-0">Những mẫu máy cân bằng giữa sức mạnh và túi tiền, được nhiều sinh viên lựa chọn</p>
+                <h4 class="fw-bold mb-0"><i class="bi bi-laptop text-secondary me-2"></i>Laptop nổi bật đáng cân nhắc</h4>
+                <p class="text-muted small mb-0">Những mẫu máy cân bằng giữa sức mạnh và túi tiền, được nhiều người dùng lựa chọn</p>
             </div>
             <a asp-controller="Laptop" asp-action="Advisor" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold w-100 w-sm-auto text-nowrap">
                 Gợi ý theo ngành <i class="bi bi-arrow-right ms-1"></i>
@@ -101,6 +84,7 @@
                         <div class="p-3">
                             <div class="laptop-card-frame featured-laptop-frame mb-3">
                                 <img src="@(string.IsNullOrWhiteSpace(lap.ImageUrl) ? "/images/laptops/ultrabook.svg" : lap.ImageUrl)" alt="@lap.Model"
+                                     loading="lazy" decoding="async"
                                      onerror="this.onerror=null;this.src='/images/laptops/ultrabook.svg';" />
                             </div>
                             <div class="text-muted small fw-semibold">@lap.Brand</div>
@@ -129,8 +113,8 @@
     <div class="card-body p-4">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
             <div>
-                <span class="badge badge-pastel-info rounded-pill px-3 py-1 mb-1">DÀNH CHO TÂN SINH VIÊN</span>
-                <h4 class="fw-bold mb-0"><i class="bi bi-patch-question-fill text-primary me-2"></i>Phân vân quá? Làm nhanh 3 câu hỏi để biết nên mua Laptop hay ráp PC!</h4>
+                <span class="badge badge-editorial-neutral rounded-pill px-3 py-1 mb-2">CHỌN NHANH TRONG 30 GIÂY</span>
+                <h4 class="fw-bold mb-0"><i class="bi bi-patch-question-fill text-secondary me-2"></i>Phân vân quá? Làm nhanh 3 câu hỏi để biết nên mua Laptop hay ráp PC!</h4>
             </div>
             <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="btnResetQuiz">
                 <i class="bi bi-arrow-counterclockwise me-1"></i>Làm lại Quiz
@@ -182,7 +166,7 @@
     <div class="col-md-6 col-lg-3">
         <div class="card card-hover h-100 bg-body">
             <div class="card-body d-flex flex-column p-4">
-                <span class="badge badge-pastel-info align-self-start rounded-pill px-3 py-1 mb-3">Gợi ý thông minh</span>
+                <span class="badge badge-editorial-neutral align-self-start rounded-pill px-3 py-1 mb-3">Gợi ý thông minh</span>
                 <h5 class="card-title fw-bold">Tư vấn &amp; So sánh Laptop</h5>
                 <p class="card-text text-muted small flex-grow-1">
                     Chọn ngành học &amp; ngân sách — biết ngay máy nào chạy mượt phần mềm trên lớp và có điểm gì cần lưu ý để tránh mua nhầm.
@@ -197,12 +181,12 @@
     <div class="col-md-6 col-lg-3">
         <div class="card card-hover h-100 bg-body">
             <div class="card-body d-flex flex-column p-4">
-                <span class="badge badge-pastel-info badge-pastel-cyan rounded-pill px-3 py-1 mb-3 align-self-start">Lắp ráp trực quan</span>
+                <span class="badge badge-editorial-neutral rounded-pill px-3 py-1 mb-3 align-self-start">Lắp ráp trực quan</span>
                 <h5 class="card-title fw-bold">Build PC Trực quan</h5>
                 <p class="card-text text-muted small flex-grow-1">
                     Tự tay lắp từng món lên bàn PC Pixel, hệ thống tự kiểm tra lắp có vừa nhau không và nguồn điện có đủ khỏe không.
                 </p>
-                <a asp-controller="PcBuilder" asp-action="Index" class="btn btn-outline-info btn-sm mt-2 rounded-pill fw-semibold text-body">
+                <a asp-controller="PcBuilder" asp-action="Index" class="btn btn-outline-primary btn-sm mt-2 rounded-pill fw-semibold">
                     Mở Build PC <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -212,12 +196,12 @@
     <div class="col-md-6 col-lg-3">
         <div class="card card-hover h-100 bg-body">
             <div class="card-body d-flex flex-column p-4">
-                <span class="badge badge-pastel-success align-self-start rounded-pill px-3 py-1 mb-3">Lưu trữ cá nhân</span>
-                <h5 class="card-title fw-bold">Tài khoản Sinh viên</h5>
+                <span class="badge badge-editorial-neutral align-self-start rounded-pill px-3 py-1 mb-3">Lưu trữ cá nhân</span>
+                <h5 class="card-title fw-bold">Tài khoản Cá nhân</h5>
                 <p class="card-text text-muted small flex-grow-1">
                     Lưu lại mấy chiếc Laptop bạn đang phân vân kèm ghi chú riêng, giữ bộ PC đang ráp dở và xem lại lịch sử tư vấn bất cứ lúc nào.
                 </p>
-                <a asp-controller="Account" asp-action="Profile" class="btn btn-outline-success btn-sm mt-2 rounded-pill fw-semibold">
+                <a asp-controller="Account" asp-action="Profile" class="btn btn-outline-primary btn-sm mt-2 rounded-pill fw-semibold">
                     Trang cá nhân <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -229,12 +213,12 @@
         <div class="col-md-6 col-lg-3">
             <div class="card card-hover h-100 bg-body">
                 <div class="card-body d-flex flex-column p-4">
-                    <span class="badge badge-pastel-warning align-self-start rounded-pill px-3 py-1 mb-3">Quản trị hệ thống</span>
+                    <span class="badge badge-editorial-neutral align-self-start rounded-pill px-3 py-1 mb-3">Quản trị hệ thống</span>
                     <h5 class="card-title fw-bold">Admin &amp; Thống kê</h5>
                     <p class="card-text text-muted small flex-grow-1">
                         Quản lý động Ngành học, ma trận trọng số, Phần mềm, Laptop, Linh kiện PC và Dashboard biểu đồ Chart.js trực quan.
                     </p>
-                    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-warning btn-sm mt-2 rounded-pill fw-semibold">
+                    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary btn-sm mt-2 rounded-pill fw-semibold">
                         Vào Quản trị <i class="bi bi-arrow-right ms-1"></i>
                     </a>
                 </div>
@@ -246,7 +230,7 @@
         <div class="col-md-6 col-lg-3">
             <div class="card card-hover h-100 bg-body">
                 <div class="card-body d-flex flex-column p-4">
-                    <span class="badge badge-pastel-warning align-self-start rounded-pill px-3 py-1 mb-3">So sánh đối đầu</span>
+                    <span class="badge badge-editorial-neutral align-self-start rounded-pill px-3 py-1 mb-3">So sánh đối đầu</span>
                     <h5 class="card-title fw-bold">So sánh 2–3 Laptop</h5>
                     <p class="card-text text-muted small flex-grow-1">
                         Đặt 2–3 chiếc máy cạnh nhau cho dễ chốt — điểm nào nổi trội hơn sẽ tự động tô xanh kèm biểu đồ trực quan dễ nhìn.

@@ -33,6 +33,17 @@ namespace TuVanPcLaptop.Services
         public string? IncompatibilityReason { get; set; }
     }
 
+    public class PcSoftwareCompatibilityDto
+    {
+        public int SoftwareId { get; set; }
+        public string SoftwareName { get; set; } = string.Empty;
+        public string Category { get; set; } = string.Empty;
+        public string Status { get; set; } = "Smooth"; // Smooth | Basic | NotRecommended
+        public string StatusLabel { get; set; } = string.Empty;
+        public string BadgeClass { get; set; } = string.Empty;
+        public string Reason { get; set; } = string.Empty;
+    }
+
     public class BuildValidationResult
     {
         public string OverallStatus { get; set; } = "empty"; // empty | incomplete | ok | warning | error
@@ -49,6 +60,7 @@ namespace TuVanPcLaptop.Services
         public List<string> Warnings { get; set; } = new();
         public string? BottleneckMessage { get; set; }
         public List<string> ConflictingSlots { get; set; } = new();
+        public List<PcSoftwareCompatibilityDto> SoftwareResults { get; set; } = new();
     }
 
     public class AutoBuildResultDto
@@ -81,7 +93,8 @@ namespace TuVanPcLaptop.Services
     {
         Task<List<ComponentOptionDto>> GetCompatibleComponentsAsync(string category, CurrentBuildDto currentBuild);
         Task<BuildValidationResult> ValidateBuildAsync(CurrentBuildDto build);
-        BuildValidationResult ValidateBuildFromMap(Dictionary<string, PcComponent?> map);
+        BuildValidationResult ValidateBuildFromMap(Dictionary<string, PcComponent?> map, List<Software>? softwares = null);
+        List<PcSoftwareCompatibilityDto> EvaluatePcSoftwareCompatibility(Dictionary<string, PcComponent?> map, List<Software> softwares);
         Task<AutoBuildResultDto> AutoBuildPcAsync(int majorId, decimal budgetVnd, string? userId, bool logConsultation = true);
         Task<SaveBuildResultDto> SaveBuildAsync(SaveBuildRequestDto request, string? userId);
         Task<SavedBuild?> GetBuildByShareCodeAsync(string shareCode);

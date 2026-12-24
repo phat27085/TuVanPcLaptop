@@ -1,10 +1,10 @@
 # Bảng Tổng hợp Kiểm thử Đơn vị (xUnit Unit Tests — `TuVanPcLaptop.Tests`)
 
-Tài liệu này tổng hợp **47 ca kiểm thử (Test Cases)** sử dụng **xUnit** và **EntityFrameworkCore.InMemory** trên 2 dịch vụ nghiệp vụ cốt lõi, quản trị tài khoản và các bảng tương tác của hệ thống **TuVanPcLaptop**, phục vụ trình bày trong **Chương 4 – Kiểm thử & Đánh giá** của Báo cáo Đồ án 2.
+Tài liệu này tổng hợp **68 ca kiểm thử (Test Cases)** sử dụng **xUnit** và **EntityFrameworkCore.InMemory** trên các dịch vụ nghiệp vụ cốt lõi, phân hệ Cẩm nang, so sánh PC chống IDOR, tài khoản cá nhân, quản trị và các bảng tương tác của hệ thống **TuVanPcLaptop**, phục vụ trình bày trong **Chương 4 – Kiểm thử & Đánh giá** của Báo cáo Đồ án 2.
 
 ---
 
-## 1. Phân hệ Build PC (`PcBuilderServiceTests` — 17 Tests)
+## 1. Phân hệ Build PC (`PcBuilderServiceTests` — 27 Test Runs)
 
 | Mã TC | Tên Test Method | Kịch bản kiểm thử | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|
@@ -25,10 +25,16 @@ Tài liệu này tổng hợp **47 ca kiểm thử (Test Cases)** sử dụng **
 | TC-PC-15 | `ValidateBuildFromMap_FullBalancedBuild_ReturnsOk` | Cấu hình đủ 7 linh kiện cân đối | `OverallStatus == "ok"`, 0 lỗi, 0 cảnh báo | Passed |
 | TC-PC-16 | `AutoBuildPcAsync_LowGpuBudgetMajor_SkipsDedicatedGpuAndPicksIgpuCpu` | Ngành `BudgetGpuPct <= 5`, ngân sách `<= 15tr`, `logConsultation: false` | Không chọn VGA rời, chọn CPU có iGPU, không ghi log trùng | Passed |
 | TC-PC-17 | `SaveBuildAsync_LongBuildNameAndNotes_TruncatesSafely` | Tên Build 220 ký tự, Ghi chú 650 ký tự | Cắt an toàn về `150` & `500` ký tự trước khi lưu | Passed |
+| TC-PC-18 | `AutoBuildPcAsync_IntelLga1700_PrefersNonExpoRam` | Auto-Build có CPU Intel `LGA1700` cùng RAM DDR5 thường & RAM AMD EXPO | Tự động tránh RAM EXPO, đạt `OverallStatus == "ok"` (0 cảnh báo) | Passed |
+| TC-PC-19 | `AutoBuildPcAsync_LowGpuPctAt20M_AvoidsBottleneckWarning` | Auto-Build ngành Kinh tế `20tr` (có CPU 78đ & VGA 45đ) | Tự cân đối CPU/VGA, `OverallStatus == "ok"`, `BottleneckMessage == null` | Passed |
+| TC-PC-20..24 | `ExtractRamGb_ParsesKitAndSingleCapacityWithSafeFallback` (5 Cases) | Trích xuất dung lượng RAM dạng kit (`2x8GB`, `2x16GB`, `2 x 32GB`) & fallback | Trả về đúng `16 / 32 / 64` GB và fallback `16` GB an toàn | Passed |
+| TC-PC-25 | `EvaluatePcSoftwareCompatibility_MissingCpuOrRam_ReturnsEmpty` | Bộ PC thiếu `RAM` hoặc thiếu `CPU` | Trả về danh sách rỗng, không lỗi null | Passed |
+| TC-PC-26 | `EvaluatePcSoftwareCompatibility_OfficeIgpuBuild_SmoothOfficeNotRecommendedBlender` | Bộ PC Văn phòng dùng `Ryzen 5 5600G (iGPU)` + `16GB RAM` | `MS Office` = `Smooth`, `Blender` = `NotRecommended` (thiếu GPU rời) | Passed |
+| TC-PC-27 | `EvaluatePcSoftwareCompatibility_CreatorRtx4060Build_SmoothBlenderAndPremiere` | Bộ PC Đồ họa `Ryzen 5 7500F + RTX 4060 + 32GB DDR5` | `Blender` & `Adobe Premiere Pro` đều đạt `Smooth` | Passed |
 
 ---
 
-## 2. Phân hệ Tư vấn Laptop (`LaptopAdvisorServiceTests` — 27 Test Runs)
+## 2. Phân hệ Tư vấn Laptop (`LaptopAdvisorServiceTests` — 29 Test Runs)
 
 | Mã TC | Tên Test Method | Kịch bản kiểm thử | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|
@@ -49,17 +55,28 @@ Tài liệu này tổng hợp **47 ca kiểm thử (Test Cases)** sử dụng **
 | TC-LT-19 | `RecommendAsync_PortabilityWithDedicatedGpuSoftware_ReturnsTradeOffNote` | Chọn `Portability` + phần mềm cần GPU rời (Blender) | Sinh `TradeOffNote` giải thích đánh đổi thực tế (`Balanced` trả `null`) | Passed |
 | TC-LT-20..24 | `FormatHelper_ToPriorityLabel_MapsAllPrioritiesToVietnamese` (5 Priorities) | Chuyển đổi 5 mã `Priority` sang tiếng Việt | Trả về đúng nhãn tiếng Việt chuẩn cho cả 5 tiêu chí | Passed |
 | TC-LT-25..27 | `FormatHelper_ToConsultationTypeLabel_MapsAllTypesToVietnamese` (3 Types) | Chuyển đổi 3 mã `Type` sang tiếng Việt | Trả về `Tư vấn Laptop`, `Auto-Build PC`, `Build PC thủ công` | Passed |
+| TC-LT-28 | `RecommendAsync_DifferentMajors_ReturnDistinctTop1Categories` | So sánh Top 1 giữa `Đồ họa`, `Kinh tế (Performance)`, `Văn phòng (Budget)` | Phân hóa rõ Creator 100% sRGB / Ultrabook CPU mạnh / Máy giá tốt | Passed |
+| TC-LT-29 | `RecommendAsync_FivePrioritiesOnItMajor_ProduceAtLeastFourDistinctTop1` | 5 tiêu chí ưu tiên trên ngành `CNTT` (12–24tr) | Cho ra tối thiểu 4 mẫu Top 1 khác nhau | Passed |
 
 ---
 
-## 3. Phân hệ Tương tác & Quản trị (`FeedbackAndLikesTests` + `AdminUsersControllerTests` — 3 Tests)
+## 3. Phân hệ Cẩm nang, So sánh PC, Tài khoản, Chat AI & Quản trị (`GuideTests` + `PcBuilderCompareAndAccountTests` + `AiChatServiceTests` + `FeedbackAndLikesTests` + `AdminUsersControllerTests` — 12 Tests)
 
 | Mã TC | Tên Test Method | Kịch bản kiểm thử | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|
+| TC-GD-01 | `GuideController_Index_ReturnsOnlyPublishedAndFiltersByCategoryAndQuery` | Danh sách `/Guide` gồm bài công khai + bài ẩn, lọc theo danh mục & từ khóa | Chỉ hiển thị `IsPublished == true`, tách đúng Từ điển & Bài viết, lọc chính xác | Passed |
+| TC-GD-02 | `GuideController_Details_UnpublishedGuideReturnsNotFoundAndPublishedIncrementsViews` | Mở bài ẩn (`IsPublished == false`) vs bài công khai tại `/Guide/Details/{slug}` | Bài ẩn trả `NotFoundResult`; bài công khai tăng `ViewCount` (+1) | Passed |
+| TC-GD-03 | `GuideContentHelper_FormatSafeHtml_EncodesScriptAndFormatsMarkdownSafely` | Nội dung chứa `<script>`, `<img onerror>`, `##`, `-`, `**` | Encode an toàn thẻ độc hại chống XSS, render đúng `<h5>`, `<ul>`, `<strong>` | Passed |
+| TC-GD-04 | `GuideContentHelper_ToSlug_NormalizesVietnameseCorrectly` | Sinh slug từ tiêu đề tiếng Việt có dấu & chữ `Đ/đ` | Chuẩn hóa chính xác thành slug ASCII gọn gàng | Passed |
+| TC-CP-01 | `Compare_PrivateBuildOfAnotherUser_IsNeverExposed_AntiIdor` | User A cố truyền `?codes=PUB00001,PRIV000B` (cấu hình riêng tư của User B) | Tuyệt đối không lộ `PRIV000B` ở cả danh sách chọn lẫn kết quả so sánh | Passed |
+| TC-CP-02 | `Compare_SameBuildSelectedTwice_HandlesValueScoreSafelyWithoutDivideByZero` | Chọn trùng 2 mã cấu hình giống hệt nhau trên `/PcBuilder/Compare` | Gắn cờ `IsSameBuildSelected = true`, tính `ValueScore = 80` không chia cho 0 | Passed |
+| TC-AC-01 | `AccountController_UpdateProfile_ValidAndEmptyFullName_WorksAndSetsSecurityTab` | Cập nhật Họ tên trống vs hợp lệ trên Tab `Tài khoản & Bảo mật` | Bỏ trống báo lỗi & giữ nguyên tên cũ; hợp lệ lưu tên mới và giữ Tab `security` | Passed |
+| TC-AI-01 | `AskAsync_FallbackBranches_DoNotWriteConsultationLogs` | Gọi cả 3 nhánh Chat AI (Laptop, Build PC, So sánh Laptop vs PC) | Không ghi trùng bản ghi rác vào `ConsultationLogs` | Passed |
+| TC-AI-02 | `AskAsync_OverBudgetNote_OnlyShownWhenBudgetSpecifiedOrExceeded` | Hỏi `8GB RAM chạy Docker` (không nêu ngân sách) vs hỏi `CNTT 15tr` | Không báo nhầm vượt trần khi không có ngân sách; ghi rõ số tiền chênh khi vượt `15tr` | Passed |
 | TC-FB-01 | `SavedBuildLike_EnforcesSingleLikePerUserPerBuild` | Lưu lượt thích vào `SavedBuildLikes` theo khóa ghép `(UserId, SavedBuildId)` | Ghi nhận đúng 1 lượt thích duy nhất cho mỗi tài khoản | Passed |
 | TC-FB-02 | `RecommendationFeedback_SavesHelpfulAndComment` | Lưu đánh giá 👍/👎 vào `RecommendationFeedbacks` | Lưu đầy đủ `FeatureType`, `IsHelpful`, `Comment` | Passed |
 | TC-AD-01 | `Edit_WeakPassword_DoesNotSavePartialChanges` | Admin đổi Họ tên + nhập mật khẩu yếu `"123"` ở `Users/Edit` | Trả `ModelState` lỗi, Họ tên trong DB không bị lưu dở dang | Passed |
 
 ---
 
-**Kết quả thực thi lệnh `dotnet test TuVanPcLaptop.sln`:** **47/47 Passed (0 Failed, 0 Skipped, 0 Warnings)**.
+**Kết quả thực thi lệnh `dotnet test TuVanPcLaptop.sln`:** **68/68 Passed (0 Failed, 0 Skipped, 0 Warnings)**.

@@ -319,6 +319,85 @@ namespace TuVanPcLaptop.Controllers
             return RedirectToAction(nameof(Profile));
         }
 
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateProfile(UpdateProfileInput input)
+        {
+            TempData["ActiveTab"] = "security";
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction(nameof(Login));
+
+            var fullName = (input?.FullName ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(fullName))
+            {
+                TempData["SecurityError"] = "Vui lòng nhập Họ và tên.";
+                return RedirectToAction(nameof(Profile));
+            }
+            if (fullName.Length > 150)
+            {
+                TempData["SecurityError"] = "Họ và tên tối đa 150 ký tự.";
+                return RedirectToAction(nameof(Profile));
+            }
+
+            user.FullName = fullName;
+            var res = await _userManager.UpdateAsync(user);
+            if (res.Succeeded)
+            {
+                TempData["SuccessMessage"] = "Đã cập nhật Họ và tên thành công!";
+            }
+            else
+            {
+                TempData["SecurityError"] = string.Join(" ", res.Errors.Select(e => e.Description));
+            }
+            return RedirectToAction(nameof(Profile));
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(ChangePasswordInput input)
+        {
+            TempData["ActiveTab"] = "security";
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction(nameof(Login));
+
+            if (string.IsNullOrEmpty(input?.CurrentPassword) || string.IsNullOrEmpty(input.NewPassword))
+            {
+                TempData["SecurityError"] = "Vui lòng nhập đầy đủ mật khẩu hiện tại và mật khẩu mới.";
+                return RedirectToAction(nameof(Profile));
+            }
+
+            if (input.NewPassword != input.ConfirmNewPassword)
+            {
+                TempData["SecurityError"] = "Mật khẩu xác nhận không khớp với mật khẩu mới.";
+                return RedirectToAction(nameof(Profile));
+            }
+
+            var changeRes = await _userManager.ChangePasswordAsync(user, input.CurrentPassword, input.NewPassword);
+            if (changeRes.Succeeded)
+            {
+                await _signInManager.RefreshSignInAsync(user);
+                TempData["SuccessMessage"] = "Đã đổi mật khẩu thành công!";
+            }
+            else
+            {
+                var msgs = changeRes.Errors.Select(e => e.Code switch
+                {
+                    "PasswordMismatch" => "Mật khẩu hiện tại không chính xác.",
+                    "PasswordTooShort" => "Mật khẩu mới phải dài tối thiểu 8 ký tự.",
+                    "PasswordRequiresDigit" => "Mật khẩu mới cần ít nhất 1 chữ số.",
+                    "PasswordRequiresUpper" => "Mật khẩu mới cần ít nhất 1 chữ in hoa.",
+                    "PasswordRequiresLower" => "Mật khẩu mới cần ít nhất 1 chữ thường.",
+                    "PasswordRequiresNonAlphanumeric" => "Mật khẩu mới cần ít nhất 1 ký tự đặc biệt (VD: @, #, !).",
+                    _ => e.Description
+                });
+                TempData["SecurityError"] = string.Join(" ", msgs);
+            }
+
+            return RedirectToAction(nameof(Profile));
+        }
+
         [HttpGet]
         public IActionResult AccessDenied() => View();
 

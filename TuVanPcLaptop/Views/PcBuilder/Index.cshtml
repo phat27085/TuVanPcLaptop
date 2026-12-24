@@ -1,7 +1,7 @@
 @using System.Text.Json
 @model PcBuilderIndexViewModel
 @{
-    ViewData["Title"] = "Build PC Pixel Art & Kiểm tra tương thích";
+    ViewData["Title"] = "Xây dựng Cấu hình PC & Kiểm tra tương thích";
     var slots = new[]
     {
         ("CPU", "Bộ vi xử lý (CPU)", "bi-cpu"),
@@ -24,7 +24,6 @@
     <div>
         <h2 class="fw-bold mb-1">
             <i class="bi bi-pc-display text-primary me-2"></i>Xây dựng Cấu hình PC
-            <span class="badge bg-info text-dark pixel-badge pixel-badge-sm ms-1">PIXEL ART</span>
         </h2>
         <p class="text-muted small mb-0">
             Cứ tự do lắp thử từng món — tụi mình sẽ lo kiểm tra
@@ -68,7 +67,7 @@ else
             <div class="col-lg-5 d-flex align-items-center gap-3">
                 <img src="~/images/pixel/mascot-pc.svg" alt="Auto-Build Mascot" width="52" height="52" class="pixel-art bg-dark bg-opacity-50 rounded-3 p-1 flex-shrink-0" />
                 <div>
-                    <span class="badge bg-info text-dark pixel-badge mb-1">DÀNH CHO NGƯỜI MỚI</span>
+                    <span class="badge bg-info text-dark mb-1">DÀNH CHO NGƯỜI MỚI</span>
                     <h4 class="fw-bold mb-1">Chưa biết chọn món nào? Để mình tự ráp sẵn bộ PC chuẩn khớp cho bạn!</h4>
                     <div class="small text-light opacity-75">Chỉ cần chọn ngành học và túi tiền — chẳng cần rành linh kiện vẫn có ngay bộ máy lắp vừa khít 100%!</div>
                 </div>
@@ -148,7 +147,7 @@ else
                             <span id="budgetBarPercent" class="text-muted">0%</span>
                         </div>
                         <div class="small text-muted mb-1" id="budgetBarText">0 đ / 20.000.000 đ</div>
-                        <div class="progress rounded-pill" style="height: 10px;">
+                        <div class="progress rounded-pill sta-progress-md">
                             <div id="budgetProgressBar" class="progress-bar rounded-pill bg-primary" role="progressbar" style="width: 0%;"></div>
                         </div>
                     </div>
@@ -162,7 +161,7 @@ else
                             </span>
                         </div>
                         <div class="small text-muted mb-1" id="wattageText">0W ước tính</div>
-                        <div class="progress" style="height: 10px;">
+                        <div class="progress sta-progress-md">
                             <div id="wattageProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
                         </div>
                     </div>
@@ -282,6 +281,43 @@ else
                     </table>
                 </div>
             </div>
+
+            <!-- Thẻ kiểm tra khả năng chạy 12 phần mềm theo thời gian thực (AJAX) -->
+            <div class="card border-0 shadow-sm mt-4" id="pcSoftwareCompatCard">
+                <div class="card-header bg-body py-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                    <div>
+                        <h6 class="fw-bold mb-0">
+                            <i class="bi bi-check2-square text-success me-2"></i>Bộ PC này chạy 12 phần mềm thế nào?
+                        </h6>
+                        <div class="small text-muted">Tự động cập nhật mỗi khi bạn đổi CPU, RAM hoặc Card đồ họa</div>
+                    </div>
+                    <div class="small text-nowrap" id="pcSoftwareSummaryBadges">
+                        <span class="badge badge-pastel-success me-1">Chạy mượt</span>
+                        <span class="badge badge-pastel-warning me-1">Cơ bản</span>
+                        <span class="badge badge-pastel-danger">Chưa đủ</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="pcSoftwareCompatList" class="d-flex flex-wrap gap-2">
+                        @if (Model.InitialValidation?.SoftwareResults != null && Model.InitialValidation.SoftwareResults.Count > 0)
+                        {
+                            @foreach (var sw in Model.InitialValidation.SoftwareResults)
+                            {
+                                <span class="badge @sw.BadgeClass py-2 px-3 rounded-pill fw-semibold"
+                                      data-bs-toggle="tooltip" data-bs-placement="top" title="@sw.Reason">
+                                    @sw.SoftwareName: @sw.StatusLabel
+                                </span>
+                            }
+                        }
+                        else
+                        {
+                            <div class="small text-muted">
+                                <i class="bi bi-info-circle me-1"></i>Chọn ít nhất <strong>CPU</strong> và <strong>RAM</strong> (hoặc bấm <strong>Tự ráp cho mình ngay</strong>) để xem bộ PC chạy mượt những phần mềm nào.
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -331,7 +367,7 @@ else
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold">Chọn linh kiện: <span id="pickerModalCategory" class="text-primary"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-2 mb-3 align-items-center">
@@ -370,45 +406,13 @@ else
         </div>
     </div>
 
-    <!-- Modal Auto-Build PC -->
-    <div class="modal fade" id="autoBuildModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold"><i class="bi bi-magic text-info me-2"></i>Auto-Build PC theo Ngành &amp; Ngân sách</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Ngành học</label>
-                        <select id="autoBuildMajorId" class="form-select">
-                            @foreach (var m in Model.Majors)
-                            {
-                                <option value="@m.Id">@m.Name (CPU @m.BudgetCpuPct% • VGA @m.BudgetGpuPct%)</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label fw-semibold">Ngân sách tối đa (VNĐ)</label>
-                        <input type="number" id="autoBuildBudget" class="form-control" value="20000000" min="10000000" max="80000000" step="500000" />
-                        <div class="form-text">Hệ thống sẽ tự động ráp bộ PC tương thích 100% và tổng tiền không vượt ngân sách.</div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
-                    <button type="button" id="btnRunAutoBuild" class="btn btn-info text-dark fw-semibold btn-sm">Ráp cấu hình ngay</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Modal Lưu & Chia sẻ cấu hình -->
     <div class="modal fade" id="saveBuildModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold"><i class="bi bi-bookmark-check text-primary me-2"></i>Lưu &amp; Tạo Link Chia sẻ</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">

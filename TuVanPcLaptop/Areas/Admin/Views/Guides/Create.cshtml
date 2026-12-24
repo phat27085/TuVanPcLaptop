@@ -1,0 +1,93 @@
+@model Guide
+@{
+    ViewData["Title"] = "Thêm bài Cẩm nang mới";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-body fw-bold py-3 d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-plus-circle text-primary me-2"></i>Thêm bài Cẩm nang / Từ điển mới</span>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Quay lại</a>
+    </div>
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label asp-for="Title" class="form-label small fw-semibold"></label>
+                    <input asp-for="Title" class="form-control" placeholder="VD: Cách đọc mã CPU Intel và AMD Ryzen dễ hiểu" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Category" class="form-label small fw-semibold"></label>
+                    <select asp-for="Category" class="form-select">
+                        @foreach (var cat in Guide.ValidCategories)
+                        {
+                            <option value="@cat">@cat</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Category" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Slug" class="form-label small fw-semibold"></label>
+                    <input asp-for="Slug" class="form-control" placeholder="Để trống để tự tạo từ Tiêu đề..." />
+                    <div class="form-text">Tự sinh slug không dấu nếu để trống (VD: <code>cach-doc-ma-cpu</code>).</div>
+                    <span asp-validation-for="Slug" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="IconName" class="form-label small fw-semibold"></label>
+                    <input asp-for="IconName" class="form-control" list="guideIconSuggestions" placeholder="bi-book" />
+                    <datalist id="guideIconSuggestions">
+                        <option value="bi-book"></option>
+                        <option value="bi-cpu"></option>
+                        <option value="bi-memory"></option>
+                        <option value="bi-display"></option>
+                        <option value="bi-gpu-card"></option>
+                        <option value="bi-plug"></option>
+                        <option value="bi-pc-display"></option>
+                        <option value="bi-motherboard"></option>
+                        <option value="bi-nvme"></option>
+                        <option value="bi-lightning-charge"></option>
+                        <option value="bi-speedometer2"></option>
+                        <option value="bi-box"></option>
+                    </datalist>
+                    <span asp-validation-for="IconName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="ReadingMinutes" class="form-label small fw-semibold"></label>
+                    <input asp-for="ReadingMinutes" type="number" min="1" max="30" class="form-control" />
+                    <span asp-validation-for="ReadingMinutes" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Summary" class="form-label small fw-semibold"></label>
+                    <textarea asp-for="Summary" rows="2" class="form-control" placeholder="Mô tả ngắn gọn 1–2 câu hiển thị ngoài thẻ bài viết..."></textarea>
+                    <span asp-validation-for="Summary" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Content" class="form-label small fw-semibold"></label>
+                    <textarea asp-for="Content" rows="12" class="form-control font-monospace small" placeholder="## 1. Tiêu đề mục&#10;Nội dung đoạn văn bình dân...&#10;- Gạch đầu dòng với **chữ in đậm**"></textarea>
+                    <div class="form-text">Hỗ trợ định dạng an toàn chống XSS: <code>## Tiêu đề mục</code>, <code>- Gạch đầu dòng</code>, <code>**in đậm**</code>.</div>
+                    <span asp-validation-for="Content" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check">
+                        <input asp-for="IsPublished" class="form-check-input" />
+                        <label asp-for="IsPublished" class="form-check-label fw-semibold small"></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary fw-semibold px-4">
+                    <i class="bi bi-save me-1"></i>Lưu bài viết
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>

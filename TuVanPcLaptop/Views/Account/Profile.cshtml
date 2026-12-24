@@ -1,6 +1,7 @@
 @model UserProfileViewModel
 @{
-    ViewData["Title"] = "Trang cá nhân Sinh viên";
+    ViewData["Title"] = "Trang cá nhân";
+    var activeTab = TempData["ActiveTab"] as string ?? "favorites";
 }
 
 <form id="noteAntiForgeryForm" class="d-none">@Html.AntiForgeryToken()</form>
@@ -9,7 +10,7 @@
     <div class="d-flex align-items-center gap-3">
         <img src="~/images/pixel-mascot.svg" alt="Avatar" width="56" height="56" class="pixel-art bg-dark rounded-4 p-1 shadow-sm" />
         <div>
-            <span class="badge badge-pastel-info rounded-pill px-2 py-1 mb-1">@(User.IsInRole("Admin") ? "Quản trị viên" : "Tài khoản Sinh viên")</span>
+            <span class="badge badge-pastel-info rounded-pill px-2 py-1 mb-1">@(User.IsInRole("Admin") ? "Quản trị viên" : "Tài khoản Thành viên")</span>
             <h3 class="fw-bold mb-0">@Model.FullName</h3>
             <div class="small text-muted">@Model.Email</div>
         </div>
@@ -28,31 +29,43 @@
 {
     <div class="alert alert-success alert-dismissible fade show shadow-sm">
         @TempData["SuccessMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+@if (TempData["SecurityError"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i>@TempData["SecurityError"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
     </div>
 }
 
 <ul class="nav nav-pills sta-pill-tabs mb-4" id="profileTabs" role="tablist">
     <li class="nav-item" role="presentation">
-        <button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-favorites" type="button">
+        <button class="nav-link @(activeTab == "favorites" ? "active" : "") fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-favorites" type="button">
             <i class="bi bi-bookmark-heart-fill text-danger me-1"></i>Laptop đang nhắm tới (@Model.Favorites.Count)
         </button>
     </li>
     <li class="nav-item" role="presentation">
-        <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-builds" type="button">
+        <button class="nav-link @(activeTab == "builds" ? "active" : "") fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-builds" type="button">
             <i class="bi bi-pc-display text-primary me-1"></i>Cấu hình PC đã lưu (@Model.SavedBuilds.Count)
         </button>
     </li>
     <li class="nav-item" role="presentation">
-        <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-history" type="button">
+        <button class="nav-link @(activeTab == "history" ? "active" : "") fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-history" type="button">
             <i class="bi bi-clock-history text-success me-1"></i>Lịch sử đã được tư vấn (@Model.ConsultationHistory.Count)
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link @(activeTab == "security" ? "active" : "") fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-security" type="button">
+            <i class="bi bi-shield-lock text-warning me-1"></i>Tài khoản &amp; Bảo mật
         </button>
     </li>
 </ul>
 
 <div class="tab-content">
     <!-- TAB 1: Laptop đang nhắm tới (Wishlist + PersonalNote + Quick Compare) -->
-    <div class="tab-pane fade show active" id="tab-favorites">
+    <div class="tab-pane fade @(activeTab == "favorites" ? "show active" : "")" id="tab-favorites">
         @if (Model.Favorites.Count == 0)
         {
             <div class="bg-body-tertiary text-body border rounded-4 text-center py-4">
@@ -84,6 +97,7 @@
                                 </div>
                                 <div class="compare-img-box mb-3">
                                     <img src="@(string.IsNullOrWhiteSpace(lap.ImageUrl) ? "/images/laptops/ultrabook.svg" : lap.ImageUrl)" alt="@lap.Brand @lap.Model"
+                                         loading="lazy" decoding="async"
                                          onerror="this.onerror=null;this.src='/images/laptops/ultrabook.svg';" />
                                 </div>
                                 <h6 class="fw-bold mb-1">@lap.Brand @lap.Model</h6>
@@ -123,7 +137,18 @@
     </div>
 
     <!-- TAB 2: Cấu hình PC đã lưu -->
-    <div class="tab-pane fade" id="tab-builds">
+    <div class="tab-pane fade @(activeTab == "builds" ? "show active" : "")" id="tab-builds">
+        @if (Model.SavedBuilds.Count > 0)
+        {
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <span class="small text-muted">Đặt các cấu hình PC của bạn lên bàn cân với nhau hoặc với cấu hình Cộng đồng:</span>
+                <a asp-controller="PcBuilder" asp-action="Compare"
+                   asp-route-codes="@(Model.SavedBuilds.Count >= 2 ? $"{Model.SavedBuilds[0].Build.ShareCode},{Model.SavedBuilds[1].Build.ShareCode}" : Model.SavedBuilds[0].Build.ShareCode)"
+                   class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
+                    <i class="bi bi-columns-gap me-1"></i>So sánh 2 cấu hình PC
+                </a>
+            </div>
+        }
         @if (Model.SavedBuilds.Count == 0)
         {
             <div class="bg-body-tertiary text-body border rounded-4 text-center py-4">
@@ -183,7 +208,7 @@
     </div>
 
     <!-- TAB 3: Lịch sử đã được tư vấn -->
-    <div class="tab-pane fade" id="tab-history">
+    <div class="tab-pane fade @(activeTab == "history" ? "show active" : "")" id="tab-history">
         @if (Model.ConsultationHistory.Count == 0)
         {
             <div class="bg-body-tertiary text-body border rounded-4 text-center py-4">
@@ -253,6 +278,65 @@
                 </table>
             </div>
         }
+    </div>
+
+    <!-- TAB 4: Tài khoản & Bảo mật -->
+    <div class="tab-pane fade @(activeTab == "security" ? "show active" : "")" id="tab-security">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card border shadow-sm bg-body h-100">
+                    <div class="card-header bg-body fw-bold py-3">
+                        <i class="bi bi-person-vcard text-primary me-2"></i>Cập nhật Họ tên hiển thị
+                    </div>
+                    <div class="card-body p-4">
+                        <form asp-action="UpdateProfile" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-muted">Email đăng nhập</label>
+                                <input type="email" class="form-control" value="@Model.Email" disabled readonly />
+                            </div>
+                            <div class="mb-3">
+                                <label for="profileFullName" class="form-label small fw-semibold">Họ và tên</label>
+                                <input type="text" id="profileFullName" name="FullName" value="@Model.FullName"
+                                       class="form-control" maxlength="150" required placeholder="Nhập họ và tên của bạn..." />
+                            </div>
+                            <button type="submit" class="btn btn-primary fw-semibold px-4">
+                                <i class="bi bi-check2-circle me-1"></i>Lưu Họ tên
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card border shadow-sm bg-body h-100">
+                    <div class="card-header bg-body fw-bold py-3">
+                        <i class="bi bi-key text-warning me-2"></i>Đổi mật khẩu
+                    </div>
+                    <div class="card-body p-4">
+                        <form asp-action="ChangePassword" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label for="currentPassword" class="form-label small fw-semibold">Mật khẩu hiện tại</label>
+                                <input type="password" id="currentPassword" name="CurrentPassword" class="form-control" required autocomplete="current-password" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="newPassword" class="form-label small fw-semibold">Mật khẩu mới</label>
+                                <input type="password" id="newPassword" name="NewPassword" class="form-control" minlength="8" required autocomplete="new-password" />
+                                <div class="form-text">Tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt (VD: @@, #, !).</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="confirmNewPassword" class="form-label small fw-semibold">Xác nhận mật khẩu mới</label>
+                                <input type="password" id="confirmNewPassword" name="ConfirmNewPassword" class="form-control" minlength="8" required autocomplete="new-password" />
+                            </div>
+                            <button type="submit" class="btn btn-warning text-dark fw-semibold px-4">
+                                <i class="bi bi-shield-check me-1"></i>Cập nhật mật khẩu
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 

@@ -127,15 +127,142 @@ namespace TuVanPcLaptop.Controllers
         public async Task<IActionResult> Share(string shareCode, [FromQuery] int print = 0)
         {
             var build = await _pcBuilderService.GetBuildByShareCodeAsync(shareCode);
-            if (build == null) return NotFound("Không tìm thấy mã cấu hình PC được chia sẻ.");
+            if (build == null) return NotFound();
 
-            var validation = _pcBuilderService.ValidateBuildFromMap(BuildMappingHelper.ToComponentMap(build.Items));
+            var softwares = await _context.Softwares
+                .AsNoTracking()
+                .OrderBy(s => s.Category)
+                .ThenBy(s => s.Name)
+                .ToListAsync();
+            var validation = _pcBuilderService.ValidateBuildFromMap(BuildMappingHelper.ToComponentMap(build.Items), softwares);
             return View(new PcBuilderShareViewModel
             {
                 Build = build,
                 Validation = validation,
                 AutoPrint = print == 1
             });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Compare(string? codes = null)
+        {
+            var vm = new PcBuilderCompareViewModel();
+            try
+            {
+                var currentUserId = _userManager.GetUserId(User);
+
+                // Chống IDOR tuyệt đối: chỉ nạp cấu hình công khai (IsPublic) hoặc của chính tài khoản hiện tại
+                var available = await _context.SavedBuilds
+                    .AsNoTracking()
+                    .Include(b => b.Major)
+                    .Include(b => b.User)
+                    .Include(b => b.Items)
+                        .ThenInclude(i => i.PcComponent)
+                    .Where(b => b.IsPublic || (currentUserId != null && b.UserId == currentUserId))
+                    .OrderByDescending(b => currentUserId != null && b.UserId == currentUserId)
+                    .ThenByDescending(b => b.LikesCount)
+                    .ThenByDescending(b => b.CreatedAt)
+                    .ToListAsync();
+
+                vm.AvailableBuilds = available;
+                if (available.Count == 0)
+                {
+                    return View(vm);
+                }
+
+                var parsedCodes = string.IsNullOrWhiteSpace(codes)
+                    ? new List<string>()
+                    : codes.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                        .Take(2)
+                        .ToList();
+
+                SavedBuild? pickedA = parsedCodes.Count >= 1
+                    ? available.FirstOrDefault(b => string.Equals(b.ShareCode, parsedCodes[0], StringComparison.OrdinalIgnoreCase))
+                    : null;
+                SavedBuild? pickedB = parsedCodes.Count >= 2
+                    ? available.FirstOrDefault(b => string.Equals(b.ShareCode, parsedCodes[1], StringComparison.OrdinalIgnoreCase))
+                    : null;
+
+                // Mặc định chọn 2 cấu hình cộng đồng tiêu biểu khác nhau nếu chưa chỉ định đủ
+                if (pickedA == null)
+                {
+                    pickedA = available.FirstOrDefault(b => b.IsPublic) ?? available[0];
+                }
+                if (pickedB == null && available.Count >= 2)
+                {
+                    pickedB = available.FirstOrDefault(b => b.Id != pickedA.Id && b.MajorId != pickedA.MajorId)
+                              ?? available.FirstOrDefault(b => b.Id != pickedA.Id);
+                }
+
+                vm.CodeA = pickedA?.ShareCode;
+                vm.CodeB = pickedB?.ShareCode;
+                vm.IsSameBuildSelected = pickedA != null && pickedB != null && pickedA.Id == pickedB.Id;
+
+                var softwares = await _context.Softwares
+                    .AsNoTracking()
+                    .OrderBy(s => s.Category)
+                    .ThenBy(s => s.Name)
+                    .ToListAsync();
+
+                PcBuildCompareItem BuildCompareItem(SavedBuild b)
+                {
+                    var map = BuildMappingHelper.ToComponentMap(b.Items);
+                    var val = _pcBuilderService.ValidateBuildFromMap(map, softwares);
+                    map.TryGetValue("CPU", out var cpu);
+                    map.TryGetValue("VGA", out var vga);
+                    int cpuScore = cpu?.PerformanceScore ?? 0;
+                    int gpuScore = vga != null ? vga.PerformanceScore : (cpu != null && !PcBuilderService.IsNonIgpuCpu(cpu) ? 35 : 0);
+                    int smoothCnt = val.SoftwareResults.Count(s => s.Status == "Smooth");
+                    int totalSw = Math.Max(1, val.SoftwareResults.Count);
+                    int swPct = val.SoftwareResults.Count > 0 ? (int)Math.Round(smoothCnt * 100.0 / totalSw) : 0;
+
+                    return new PcBuildCompareItem
+                    {
+                        Build = b,
+                        ComponentMap = map,
+                        Validation = val,
+                        CpuScore = cpuScore,
+                        GpuScore = gpuScore,
+                        SmoothSoftwareCount = smoothCnt,
+                        TotalSoftwareCount = val.SoftwareResults.Count,
+                        SoftwareScorePercent = swPct
+                    };
+                }
+
+                if (pickedA != null) vm.BuildA = BuildCompareItem(pickedA);
+                if (pickedB != null) vm.BuildB = BuildCompareItem(pickedB);
+
+                // Tính điểm Hiệu quả chi phí (ValueScore 0–100) an toàn, không bao giờ chia cho 0
+                if (vm.BuildA != null && vm.BuildB != null)
+                {
+                    double Ratio(PcBuildCompareItem item)
+                    {
+                        double perf = item.CpuScore * 0.45 + item.GpuScore * 0.40 + item.SoftwareScorePercent * 0.15;
+                        double millions = Math.Max(1.0, (double)item.Validation.TotalPrice / 1_000_000.0);
+                        return perf / millions;
+                    }
+
+                    double rA = Ratio(vm.BuildA);
+                    double rB = Ratio(vm.BuildB);
+                    double maxR = Math.Max(rA, rB);
+                    if (maxR <= 0.0001 || Math.Abs(rA - rB) < 0.0001)
+                    {
+                        vm.BuildA.ValueScore = 80;
+                        vm.BuildB.ValueScore = 80;
+                    }
+                    else
+                    {
+                        vm.BuildA.ValueScore = Math.Clamp((int)Math.Round(rA / maxR * 92.0), 25, 100);
+                        vm.BuildB.ValueScore = Math.Clamp((int)Math.Round(rB / maxR * 92.0), 25, 100);
+                    }
+                }
+            }
+            catch
+            {
+                vm.DatabaseWarning = "Chưa kết nối được cơ sở dữ liệu TuVanPcLaptopDB. Vui lòng chạy Database/TuVanPcLaptop.sql trên SSMS.";
+            }
+
+            return View(vm);
         }
 
         [HttpGet]

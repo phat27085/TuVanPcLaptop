@@ -1,2 +1,0 @@
-﻿LAPTOP | Asus | Zenbook 14 OLED UX3405MA -> fallback /images/laptops/ultrabook.svg
-COMPONENT (VGA) | ASUS | ASUS TUF Gaming RTX 4070 SUPER 12GB -> fallback /images/components/default-vga.svg

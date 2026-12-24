@@ -187,7 +187,8 @@ namespace TuVanPcLaptop.Services
             List<Laptop> laptops)
         {
             var lower = message.ToLowerInvariant();
-            var budget = ExtractBudgetVnd(lower) ?? 18_000_000m;
+            var explicitBudget = ExtractBudgetVnd(lower);
+            var budget = explicitBudget ?? 18_000_000m;
             var major = DetectMajor(lower, majors);
             var matchedSoftwares = softwares
                 .Where(s => lower.Contains(s.Name.ToLowerInvariant()) ||
@@ -235,7 +236,7 @@ namespace TuVanPcLaptop.Services
                     sb.AppendLine("Gợi ý máy 16GB RAM phù hợp trong CSDL:");
                     foreach (var item in top2)
                     {
-                        sb.AppendLine($"• **{item.Laptop.Model}** ({item.Laptop.PriceVnd.ToVnd()}) — {item.Laptop.RamGb}GB RAM, {item.Laptop.CpuName}");
+                        sb.AppendLine($"• **{item.Laptop.Model}** ({FormatPriceWithBudgetNote(item.Laptop.PriceVnd, explicitBudget ?? 0m)}) — {item.Laptop.RamGb}GB RAM, {item.Laptop.CpuName}");
                         links.Add(new AiChatSuggestedLink
                         {
                             Title = $"Xem {item.Laptop.Model}",
@@ -279,7 +280,7 @@ namespace TuVanPcLaptop.Services
                 var bestLaptop = lapRec.Recommendations.FirstOrDefault();
                 if (bestLaptop != null)
                 {
-                    sb.AppendLine($"👉 Gợi ý Laptop: **{bestLaptop.Laptop.Model}** ({bestLaptop.Laptop.PriceVnd.ToVnd()}) — Phù hợp {bestLaptop.MatchPercent}%.");
+                    sb.AppendLine($"👉 Gợi ý Laptop: **{bestLaptop.Laptop.Model}** ({FormatPriceWithBudgetNote(bestLaptop.Laptop.PriceVnd, budget)}) — Phù hợp {bestLaptop.MatchPercent}%.");
                     links.Add(new AiChatSuggestedLink
                     {
                         Title = $"Laptop: {bestLaptop.Laptop.Model}",
@@ -353,7 +354,7 @@ namespace TuVanPcLaptop.Services
             sb.AppendLine($"Gợi ý Top Laptop cho ngành **{major.Name}** trong tầm **{budget.ToVnd()}**:");
             foreach (var item in top3)
             {
-                sb.AppendLine($"• **{item.Laptop.Model}** — {item.Laptop.PriceVnd.ToVnd()} ({item.MatchPercent}% phù hợp) | {item.Laptop.CpuName}, {item.Laptop.RamGb}GB RAM");
+                sb.AppendLine($"• **{item.Laptop.Model}** — {FormatPriceWithBudgetNote(item.Laptop.PriceVnd, budget)} ({item.MatchPercent}% phù hợp) | {item.Laptop.CpuName}, {item.Laptop.RamGb}GB RAM");
                 links.Add(new AiChatSuggestedLink
                 {
                     Title = item.Laptop.Model,
@@ -370,6 +371,15 @@ namespace TuVanPcLaptop.Services
             });
 
             return new AiChatResponse { Reply = sb.ToString().Trim(), Mode = "local", SuggestedLinks = links };
+        }
+
+        private static string FormatPriceWithBudgetNote(decimal price, decimal budget)
+        {
+            if (price > budget && budget > 0)
+            {
+                return $"{price.ToVnd()} (nhỉnh hơn ngân sách {(price - budget).ToVnd()})";
+            }
+            return price.ToVnd();
         }
 
         private List<AiChatSuggestedLink> ExtractSuggestedLinks(string text, List<Laptop> laptops, List<Major> majors)

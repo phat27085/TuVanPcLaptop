@@ -1,0 +1,43 @@
+@model string
+@{
+    var query = Uri.EscapeDataString((Model ?? string.Empty).Trim());
+}
+@if (!string.IsNullOrEmpty(query))
+{
+    <div class="dropdown d-inline-block no-print">
+        <button class="btn btn-sm btn-outline-secondary dropdown-toggle text-nowrap"
+                type="button"
+                data-bs-toggle="dropdown"
+                data-bs-popper-config='{"strategy":"fixed"}'
+                aria-expanded="false"
+                title="Mở tab mới tìm giá bán thực tế hiện tại">
+            <i class="bi bi-shop me-1"></i>Tra giá hiện tại
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li>
+                <a class="dropdown-item small" target="_blank" rel="noopener noreferrer"
+                   href="https://www.google.com/search?tbm=shop&amp;q=@query">
+                    <i class="bi bi-google me-2 text-primary"></i>Google Shopping
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item small" target="_blank" rel="noopener noreferrer"
+                   href="https://phongvu.vn/search?q=@query">
+                    <i class="bi bi-bag-check me-2 text-info"></i>Phong Vũ
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item small" target="_blank" rel="noopener noreferrer"
+                   href="https://cellphones.com.vn/catalogsearch/result?q=@query">
+                    <i class="bi bi-phone me-2 text-danger"></i>CellphoneS
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item small" target="_blank" rel="noopener noreferrer"
+                   href="https://gearvn.com/search?type=product&amp;q=@query">
+                    <i class="bi bi-controller me-2 text-warning"></i>GearVN
+                </a>
+            </li>
+        </ul>
+    </div>
+}

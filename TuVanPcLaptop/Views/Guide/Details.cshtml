@@ -1,0 +1,91 @@
+@model GuideDetailsViewModel
+@{
+    var g = Model.Guide;
+    ViewData["Title"] = g.Title;
+    string GetCategoryBadgeClass(string cat) => cat switch
+    {
+        "Từ điển nhanh" => "badge-pastel-cyan",
+        "Chọn Laptop" => "badge-pastel-info",
+        "Build PC" => "badge-pastel-success",
+        "Tránh mua nhầm" => "badge-pastel-warning",
+        _ => "badge-pastel-info"
+    };
+}
+
+<div class="guide-reading-wrap mx-auto">
+    <div class="mb-3">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại Cẩm nang
+        </a>
+    </div>
+
+    <article class="card border shadow-sm bg-body mb-4">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <span class="badge @GetCategoryBadgeClass(g.Category) rounded-pill px-3 py-1 fw-semibold">@g.Category</span>
+                <span class="small text-muted"><i class="bi bi-clock me-1"></i>Đọc khoảng @g.ReadingMinutes phút</span>
+                <span class="small text-muted">• <i class="bi bi-calendar3 me-1"></i>Cập nhật @g.UpdatedAt.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                <span class="small text-muted">• <i class="bi bi-eye me-1"></i>@g.ViewCount lượt xem</span>
+            </div>
+
+            <div class="d-flex align-items-start gap-3 mb-3">
+                <span class="guide-icon-box flex-shrink-0 mt-1"><i class="bi @g.IconName"></i></span>
+                <h1 class="h2 fw-bold text-body mb-0 lh-sm">@g.Title</h1>
+            </div>
+
+            <p class="lead fs-6 text-secondary bg-body-tertiary border rounded-3 p-3 mb-4">
+                @g.Summary
+            </p>
+
+            <div class="guide-article-body">
+                @GuideContentHelper.FormatSafeHtml(g.Content)
+            </div>
+        </div>
+    </article>
+
+    <!-- Hộp CTA dẫn sang công cụ thực hành -->
+    <div class="card border shadow-sm bg-body mb-5">
+        <div class="card-body p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <img src="~/images/pixel-mascot.svg" alt="Trợ lý Pixel" width="48" height="48" class="pixel-art flex-shrink-0" />
+                <div>
+                    <h5 class="fw-bold text-body mb-1">Sẵn sàng áp dụng ngay kiến thức vừa đọc?</h5>
+                    <div class="small text-muted">Chọn nhu cầu &amp; túi tiền để xem máy phù hợp nhất hoặc tự ráp bộ PC kiểm tra khớp 100%.</div>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                <a asp-controller="Laptop" asp-action="Advisor" class="btn btn-gradient-primary rounded-pill px-4 fw-semibold text-nowrap">
+                    <i class="bi bi-laptop me-1"></i>Tư vấn Laptop ngay
+                </a>
+                <a asp-controller="PcBuilder" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4 fw-semibold text-nowrap">
+                    <i class="bi bi-pc-display me-1"></i>Thử Build PC
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3 bài viết liên quan -->
+    @if (Model.RelatedGuides.Count > 0)
+    {
+        <section class="mb-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-collection text-primary me-2"></i>Bài viết liên quan</h5>
+            <div class="row g-3">
+                @foreach (var rel in Model.RelatedGuides)
+                {
+                    <div class="col-md-4">
+                        <div class="card card-hover h-100 bg-body">
+                            <div class="card-body d-flex flex-column p-3">
+                                <span class="badge @GetCategoryBadgeClass(rel.Category) align-self-start rounded-pill mb-2">@rel.Category</span>
+                                <h6 class="fw-bold text-body mb-2">@rel.Title</h6>
+                                <p class="small text-muted flex-grow-1 mb-3">@rel.Summary</p>
+                                <a asp-action="Details" asp-route-slug="@rel.Slug" class="btn btn-sm btn-outline-primary rounded-pill align-self-start fw-semibold">
+                                    Đọc tiếp <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+</div>

@@ -19,10 +19,6 @@ namespace TuVanPcLaptop.Controllers
         {
             try
             {
-                ViewBag.LaptopCount = await _context.Laptops.CountAsync(l => l.IsActive);
-                ViewBag.ComponentCount = await _context.PcComponents.CountAsync(c => c.IsActive);
-                ViewBag.SoftwareCount = await _context.Softwares.CountAsync();
-                ViewBag.MajorCount = await _context.Majors.CountAsync(m => m.IsActive);
                 var studentPool = await _context.Laptops
                     .AsNoTracking()
                     .Where(l => l.IsActive && l.PriceVnd >= 13_000_000m && l.PriceVnd <= 23_000_000m)
@@ -69,31 +65,24 @@ namespace TuVanPcLaptop.Controllers
                 }
 
                 ViewBag.FeaturedLaptops = featured;
-
-                var maxLapDate = await _context.Laptops.AsNoTracking().MaxAsync(l => (DateTime?)l.PriceUpdatedAt);
-                var maxCompDate = await _context.PcComponents.AsNoTracking().MaxAsync(c => (DateTime?)c.PriceUpdatedAt);
-                ViewBag.MaxPriceUpdatedAt = (maxLapDate, maxCompDate) switch
-                {
-                    (DateTime a, DateTime b) => a > b ? a : b,
-                    (DateTime a, null) => a,
-                    (null, DateTime b) => b,
-                    _ => (DateTime?)null
-                };
-
-                ViewBag.DbReady = true;
             }
             catch
             {
-                ViewBag.LaptopCount = 28;
-                ViewBag.ComponentCount = 64;
-                ViewBag.SoftwareCount = 12;
-                ViewBag.MajorCount = 5;
                 ViewBag.FeaturedLaptops = new List<Laptop>();
-                ViewBag.MaxPriceUpdatedAt = (DateTime?)null;
-                ViewBag.DbReady = false;
             }
 
             return View();
+        }
+
+        [Route("/Home/StatusCodePage")]
+        public IActionResult StatusCodePage(int code)
+        {
+            Response.StatusCode = code;
+            if (code == 404)
+            {
+                return View("~/Views/Shared/NotFound.cshtml");
+            }
+            return View("Error", new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

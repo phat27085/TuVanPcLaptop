@@ -22,6 +22,7 @@ namespace TuVanPcLaptop.Data
         public DbSet<ConsultationLog> ConsultationLogs => Set<ConsultationLog>();
         public DbSet<SavedBuildLike> SavedBuildLikes => Set<SavedBuildLike>();
         public DbSet<RecommendationFeedback> RecommendationFeedbacks => Set<RecommendationFeedback>();
+        public DbSet<Guide> Guides => Set<Guide>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -167,6 +168,13 @@ namespace TuVanPcLaptop.Data
                     .WithMany()
                     .HasForeignKey(e => e.MajorId)
                     .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            builder.Entity<Guide>(entity =>
+            {
+                entity.ToTable("Guides");
+                entity.HasIndex(e => e.Slug).IsUnique();
+                entity.HasIndex(e => new { e.Category, e.IsPublished });
             });
         }
     }

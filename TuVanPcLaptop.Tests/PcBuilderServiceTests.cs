@@ -377,5 +377,145 @@ namespace TuVanPcLaptop.Tests
             Assert.Equal(150, saved.BuildName.Length);
             Assert.Equal(500, saved.Notes!.Length);
         }
+
+        [Fact]
+        public async Task AutoBuildPcAsync_IntelLga1700_PrefersNonExpoRam()
+        {
+            using var db = CreateInMemoryDb();
+            db.Majors.Add(new Major
+            {
+                Id = 1, Code = "IT", Name = "Công nghệ Thông tin", IsActive = true,
+                BudgetCpuPct = 28, BudgetGpuPct = 18, BudgetMainPct = 15, BudgetRamPct = 15, BudgetSsdPct = 10, BudgetPsuPct = 8, BudgetCasePct = 6
+            });
+            db.PcComponents.AddRange(
+                new PcComponent { Id = 1, Name = "Intel Core i7-13700K", Brand = "Intel", Category = "CPU", Socket = "LGA1700", RamType = "DDR4/DDR5", TdpWatt = 125, PerformanceScore = 91, PriceVnd = 9_490_000m, IsActive = true },
+                new PcComponent { Id = 2, Name = "ASUS TUF B760 D5", Brand = "ASUS", Category = "Mainboard", Socket = "LGA1700", RamType = "DDR5", FormFactor = "ATX", TdpWatt = 50, PerformanceScore = 85, PriceVnd = 4_890_000m, IsActive = true },
+                new PcComponent { Id = 3, Name = "TeamGroup Delta 32GB DDR5 6000", Brand = "TeamGroup", Category = "RAM", RamType = "DDR5", TdpWatt = 10, PerformanceScore = 91, PriceVnd = 2_890_000m, SpecsSummary = "32GB DDR5 6000MHz CL30", IsActive = true },
+                new PcComponent { Id = 4, Name = "G.Skill Trident Z5 Neo 32GB DDR5", Brand = "G.Skill", Category = "RAM", RamType = "DDR5", TdpWatt = 10, PerformanceScore = 94, PriceVnd = 3_190_000m, SpecsSummary = "32GB DDR5 6000MHz EXPO chuẩn cho AMD AM5", IsActive = true },
+                new PcComponent { Id = 5, Name = "ASUS Dual RTX 4060 8GB", Brand = "ASUS", Category = "VGA", TdpWatt = 115, PerformanceScore = 78, PriceVnd = 7_790_000m, IsActive = true },
+                new PcComponent { Id = 6, Name = "Lexar NM790 1TB", Brand = "Lexar", Category = "SSD", TdpWatt = 5, PerformanceScore = 88, PriceVnd = 1_890_000m, IsActive = true },
+                new PcComponent { Id = 7, Name = "MSI MAG A750BN 750W", Brand = "MSI", Category = "PSU", PsuWattage = 750, PerformanceScore = 84, PriceVnd = 1_890_000m, IsActive = true },
+                new PcComponent { Id = 8, Name = "NZXT H5 Flow ATX", Brand = "NZXT", Category = "Case", FormFactor = "ATX", PerformanceScore = 88, PriceVnd = 2_190_000m, IsActive = true }
+            );
+            await db.SaveChangesAsync();
+
+            var svc = new PcBuilderService(db);
+            var res = await svc.AutoBuildPcAsync(1, 32_000_000m, null, logConsultation: false);
+
+            Assert.True(res.Success);
+            Assert.NotNull(res.Components["RAM"]);
+            Assert.DoesNotContain("EXPO", res.Components["RAM"]!.SpecsSummary ?? "", StringComparison.OrdinalIgnoreCase);
+            Assert.Equal("ok", res.Validation.OverallStatus);
+            Assert.Empty(res.Validation.Warnings);
+        }
+
+        [Fact]
+        public async Task AutoBuildPcAsync_LowGpuPctAt20M_AvoidsBottleneckWarning()
+        {
+            using var db = CreateInMemoryDb();
+            db.Majors.Add(new Major
+            {
+                Id = 4, Code = "ECONOMICS", Name = "Kinh tế / Quản trị", IsActive = true,
+                BudgetCpuPct = 28, BudgetGpuPct = 12, BudgetMainPct = 18, BudgetRamPct = 15, BudgetSsdPct = 12, BudgetPsuPct = 8, BudgetCasePct = 7
+            });
+            db.PcComponents.AddRange(
+                new PcComponent { Id = 1, Name = "Intel Core i5-12400F", Brand = "Intel", Category = "CPU", Socket = "LGA1700", RamType = "DDR4/DDR5", TdpWatt = 65, PerformanceScore = 68, PriceVnd = 3_190_000m, IsActive = true },
+                new PcComponent { Id = 2, Name = "AMD Ryzen 5 7500F", Brand = "AMD", Category = "CPU", Socket = "AM5", RamType = "DDR5", TdpWatt = 65, PerformanceScore = 78, PriceVnd = 3_990_000m, IsActive = true },
+                new PcComponent { Id = 3, Name = "MSI PRO B760M-E DDR4", Brand = "MSI", Category = "Mainboard", Socket = "LGA1700", RamType = "DDR4", FormFactor = "mATX", TdpWatt = 40, PerformanceScore = 65, PriceVnd = 2_590_000m, IsActive = true },
+                new PcComponent { Id = 4, Name = "ASROCK B650M-HDV/M.2", Brand = "ASRock", Category = "Mainboard", Socket = "AM5", RamType = "DDR5", FormFactor = "mATX", TdpWatt = 45, PerformanceScore = 74, PriceVnd = 3_190_000m, IsActive = true },
+                new PcComponent { Id = 5, Name = "G.Skill Ripjaws V 32GB DDR4", Brand = "G.Skill", Category = "RAM", RamType = "DDR4", TdpWatt = 8, PerformanceScore = 80, PriceVnd = 1_790_000m, IsActive = true },
+                new PcComponent { Id = 6, Name = "Corsair 32GB DDR5", Brand = "Corsair", Category = "RAM", RamType = "DDR5", TdpWatt = 8, PerformanceScore = 88, PriceVnd = 2_690_000m, IsActive = true },
+                new PcComponent { Id = 7, Name = "ASUS Phoenix GTX 1650 4GB", Brand = "ASUS", Category = "VGA", TdpWatt = 75, PerformanceScore = 45, PriceVnd = 3_590_000m, IsActive = true },
+                new PcComponent { Id = 8, Name = "Gigabyte RTX 3050 6GB", Brand = "GIGABYTE", Category = "VGA", TdpWatt = 70, PerformanceScore = 56, PriceVnd = 4_790_000m, IsActive = true },
+                new PcComponent { Id = 9, Name = "Lexar NM790 1TB", Brand = "Lexar", Category = "SSD", TdpWatt = 5, PerformanceScore = 88, PriceVnd = 1_890_000m, IsActive = true },
+                new PcComponent { Id = 10, Name = "DeepCool PK650D 650W", Brand = "DeepCool", Category = "PSU", PsuWattage = 650, PerformanceScore = 74, PriceVnd = 1_350_000m, IsActive = true },
+                new PcComponent { Id = 11, Name = "DeepCool CH370 mATX", Brand = "DeepCool", Category = "Case", FormFactor = "mATX", PerformanceScore = 80, PriceVnd = 1_290_000m, IsActive = true }
+            );
+            await db.SaveChangesAsync();
+
+            var svc = new PcBuilderService(db);
+            var res = await svc.AutoBuildPcAsync(4, 20_000_000m, null, logConsultation: false);
+
+            Assert.True(res.Success);
+            Assert.True(res.Validation.TotalPrice <= 20_000_000m);
+            Assert.Equal("ok", res.Validation.OverallStatus);
+            Assert.Null(res.Validation.BottleneckMessage);
+        }
+
+        [Theory]
+        [InlineData("Kingston Fury Beast 16GB (2x8GB) DDR4 3200", "16GB Dual Channel", 16)]
+        [InlineData("G.Skill Ripjaws V (2x16GB) DDR4 3200", "Dual Channel", 32)]
+        [InlineData("Corsair Vengeance 32GB (2x16GB) DDR5 5600", "32GB DDR5", 32)]
+        [InlineData("TeamGroup DDR5 Kit", "2 x 32GB 6000MHz", 64)]
+        [InlineData("Unknown RAM Stick", "DDR4 3200MHz", 16)]
+        public void ExtractRamGb_ParsesKitAndSingleCapacityWithSafeFallback(string name, string specs, int expectedGb)
+        {
+            var ram = MakeRam(name, "DDR4", specs);
+            Assert.Equal(expectedGb, PcBuilderService.ExtractRamGb(ram));
+        }
+
+        [Fact]
+        public void EvaluatePcSoftwareCompatibility_MissingCpuOrRam_ReturnsEmpty()
+        {
+            using var db = CreateInMemoryDb();
+            var svc = new PcBuilderService(db);
+            var softwares = new List<Software>
+            {
+                new() { Id = 1, Name = "VS Code", Category = "Lập trình", MinRamGb = 8, RecRamGb = 16, MinCpuScore = 40, RecCpuScore = 60, MinGpuScore = 20, RecGpuScore = 30, NeedDedicatedGpu = false }
+            };
+
+            var mapMissingRam = EmptyMap();
+            mapMissingRam["CPU"] = MakeCpu("AMD Ryzen 5 5600G", "AM4", "DDR4", 65, 64);
+            Assert.Empty(svc.EvaluatePcSoftwareCompatibility(mapMissingRam, softwares));
+
+            var mapMissingCpu = EmptyMap();
+            mapMissingCpu["RAM"] = MakeRam("Kingston 16GB DDR4", "DDR4");
+            Assert.Empty(svc.EvaluatePcSoftwareCompatibility(mapMissingCpu, softwares));
+        }
+
+        [Fact]
+        public void EvaluatePcSoftwareCompatibility_OfficeIgpuBuild_SmoothOfficeNotRecommendedBlender()
+        {
+            using var db = CreateInMemoryDb();
+            var svc = new PcBuilderService(db);
+            var softwares = new List<Software>
+            {
+                new() { Id = 1, Name = "MS Office", Category = "Văn phòng", MinRamGb = 8, RecRamGb = 8, MinCpuScore = 30, RecCpuScore = 50, MinGpuScore = 15, RecGpuScore = 25, NeedDedicatedGpu = false },
+                new() { Id = 2, Name = "Blender", Category = "Đồ họa 3D", MinRamGb = 16, RecRamGb = 16, MinCpuScore = 60, RecCpuScore = 75, MinGpuScore = 60, RecGpuScore = 70, NeedDedicatedGpu = true }
+            };
+
+            var map = EmptyMap();
+            map["CPU"] = new PcComponent { Id = 66, Name = "AMD Ryzen 5 5600G (có iGPU Radeon Vega 7)", Brand = "AMD", Category = "CPU", Socket = "AM4", RamType = "DDR4", TdpWatt = 65, PerformanceScore = 64, SpecsSummary = "có iGPU Radeon Vega 7" };
+            map["RAM"] = MakeRam("Kingston Fury 16GB (2x8GB) DDR4", "DDR4");
+
+            var results = svc.EvaluatePcSoftwareCompatibility(map, softwares);
+
+            Assert.Equal(2, results.Count);
+            Assert.Equal("Smooth", results.Single(r => r.SoftwareName == "MS Office").Status);
+            var blender = results.Single(r => r.SoftwareName == "Blender");
+            Assert.Equal("NotRecommended", blender.Status);
+            Assert.Contains("thiếu GPU rời", blender.Reason);
+        }
+
+        [Fact]
+        public void EvaluatePcSoftwareCompatibility_CreatorRtx4060Build_SmoothBlenderAndPremiere()
+        {
+            using var db = CreateInMemoryDb();
+            var svc = new PcBuilderService(db);
+            var softwares = new List<Software>
+            {
+                new() { Id = 1, Name = "Blender", Category = "Đồ họa 3D", MinRamGb = 16, RecRamGb = 16, MinCpuScore = 60, RecCpuScore = 75, MinGpuScore = 60, RecGpuScore = 70, NeedDedicatedGpu = true },
+                new() { Id = 2, Name = "Adobe Premiere Pro", Category = "Dựng phim", MinRamGb = 16, RecRamGb = 16, MinCpuScore = 62, RecCpuScore = 75, MinGpuScore = 55, RecGpuScore = 70, NeedDedicatedGpu = true }
+            };
+
+            var map = EmptyMap();
+            map["CPU"] = MakeCpu("AMD Ryzen 5 7500F", "AM5", "DDR5", 65, 78);
+            map["RAM"] = MakeRam("Corsair Vengeance 32GB (2x16GB) DDR5", "DDR5");
+            map["VGA"] = MakeVga("ASUS Dual GeForce RTX 4060 OC 8GB", 115, 78);
+
+            var results = svc.EvaluatePcSoftwareCompatibility(map, softwares);
+
+            Assert.All(results, r => Assert.Equal("Smooth", r.Status));
+        }
     }
 }

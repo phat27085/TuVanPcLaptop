@@ -29,7 +29,7 @@
             <div class="container">
                 <a class="navbar-brand d-flex align-items-center gap-2 navbar-brand-pixel text-body" asp-area="" asp-controller="Home" asp-action="Index">
                     <img src="~/images/pixel-mascot.svg" alt="TuVanPcLaptop" width="32" height="32" class="pixel-art" />
-                    <span>TuVan<span class="text-primary">PcLaptop</span></span>
+                    <span>TuVan<span class="text-muted fw-medium">PcLaptop</span></span>
                 </a>
 
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Mở menu">
@@ -70,9 +70,15 @@
                             </a>
                             <ul class="dropdown-menu shadow">
                                 <li>
-                                    <a class="dropdown-item @(curController == "PcBuilder" && curAction != "Community" ? "active" : "")"
+                                    <a class="dropdown-item @(curController == "PcBuilder" && curAction != "Community" && curAction != "Compare" ? "active" : "")"
                                        asp-area="" asp-controller="PcBuilder" asp-action="Index">
                                         <i class="bi bi-tools me-1"></i>Build PC
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item @(curController == "PcBuilder" && curAction == "Compare" ? "active" : "")"
+                                       asp-area="" asp-controller="PcBuilder" asp-action="Compare">
+                                        <i class="bi bi-columns-gap me-1"></i>So sánh 2 cấu hình PC
                                     </a>
                                 </li>
                                 <li>
@@ -83,10 +89,15 @@
                                 </li>
                             </ul>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(curArea == "" && curController == "Guide" ? "active-route" : "")" asp-area="" asp-controller="Guide" asp-action="Index">
+                                <i class="bi bi-book me-1"></i>Cẩm nang
+                            </a>
+                        </li>
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-warning-emphasis fw-semibold @(curArea == "Admin" ? "active-route" : "")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                                <a class="nav-link fw-semibold @(curArea == "Admin" ? "active-route" : "")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
                                     <i class="bi bi-shield-lock me-1"></i>Quản trị
                                 </a>
                             </li>
@@ -103,7 +114,7 @@
                         </li>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-2 rounded-pill px-3 border bg-body shadow-sm text-nowrap" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-person-circle text-primary"></i>
+                                <i class="bi bi-person-circle"></i>
                                 @if (User.Identity?.IsAuthenticated == true)
                                 {
                                     <span class="sta-nav-account-name">@User.Identity.Name</span>
@@ -118,7 +129,7 @@
                                 {
                                     <li>
                                         <a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Profile">
-                                            <i class="bi bi-person-badge me-1"></i>Trang cá nhân Sinh viên
+                                            <i class="bi bi-person-badge me-1"></i>Trang cá nhân
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider" /></li>
@@ -140,7 +151,7 @@
                                     </li>
                                     <li>
                                         <a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Register">
-                                            <i class="bi bi-person-plus me-1"></i>Đăng ký Sinh viên
+                                            <i class="bi bi-person-plus me-1"></i>Đăng ký
                                         </a>
                                     </li>
                                 }
@@ -158,8 +169,8 @@
 
     <footer class="bg-body border-top py-3 mt-auto no-print">
         <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center small text-muted gap-2">
-            <div><strong>TuVanPcLaptop</strong> &mdash; Hệ thống Tư vấn Laptop &amp; Build PC cho Sinh viên</div>
-            <div>Chọn đúng máy học tập &amp; kiểm tra tương thích nhanh</div>
+            <div><strong>TuVanPcLaptop</strong> &mdash; Hệ thống Tư vấn Laptop &amp; Build PC</div>
+            <div>&copy; 2026 TuVanPcLaptop</div>
         </div>
     </footer>
 

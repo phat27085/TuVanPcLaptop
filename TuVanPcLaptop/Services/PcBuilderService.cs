@@ -18,6 +18,12 @@ namespace TuVanPcLaptop.Services
         [GeneratedRegex(@"\bRyzen\s+[3579]\s+5\d{3}(?!G)[A-Za-z0-9]*\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
         private static partial Regex Ryzen5000NoIgpuRegex();
 
+        [GeneratedRegex(@"(\d+)\s*[x×]\s*(\d+)\s*GB\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+        private static partial Regex RamKitCapacityRegex();
+
+        [GeneratedRegex(@"\b(\d+)\s*GB\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+        private static partial Regex RamSingleCapacityRegex();
+
         private readonly ApplicationDbContext _context;
 
         public PcBuilderService(ApplicationDbContext context)
@@ -71,10 +77,15 @@ namespace TuVanPcLaptop.Services
         public async Task<BuildValidationResult> ValidateBuildAsync(CurrentBuildDto build)
         {
             var map = await ResolveComponentsMapAsync(build);
-            return ValidateBuildFromMap(map);
+            var softwares = await _context.Softwares
+                .AsNoTracking()
+                .OrderBy(s => s.Category)
+                .ThenBy(s => s.Name)
+                .ToListAsync();
+            return ValidateBuildFromMap(map, softwares);
         }
 
-        public BuildValidationResult ValidateBuildFromMap(Dictionary<string, PcComponent?> map)
+        public BuildValidationResult ValidateBuildFromMap(Dictionary<string, PcComponent?> map, List<Software>? softwares = null)
         {
             map.TryGetValue("CPU", out var cpu);
             map.TryGetValue("Mainboard", out var mb);
@@ -199,7 +210,125 @@ namespace TuVanPcLaptop.Services
                 res.OverallStatus = "ok";
             }
 
+            if (softwares != null && softwares.Count > 0)
+            {
+                res.SoftwareResults = EvaluatePcSoftwareCompatibility(map, softwares);
+            }
+
             return res;
+        }
+
+        public List<PcSoftwareCompatibilityDto> EvaluatePcSoftwareCompatibility(Dictionary<string, PcComponent?> map, List<Software> softwares)
+        {
+            var results = new List<PcSoftwareCompatibilityDto>();
+            if (softwares == null || softwares.Count == 0) return results;
+
+            map.TryGetValue("CPU", out var cpu);
+            map.TryGetValue("RAM", out var ram);
+            map.TryGetValue("VGA", out var vga);
+
+            if (cpu == null || ram == null) return results;
+
+            int ramGb = ExtractRamGb(ram);
+            int cpuScore = cpu.PerformanceScore;
+            bool hasDedicatedGpu = vga != null;
+            int gpuScore = vga != null
+                ? vga.PerformanceScore
+                : (IsNonIgpuCpu(cpu) ? 0 : 35);
+
+            foreach (var sw in softwares)
+            {
+                bool missingDedicatedGpu = sw.NeedDedicatedGpu && !hasDedicatedGpu;
+                bool belowMinRam = ramGb < sw.MinRamGb;
+                bool belowMinCpu = cpuScore < sw.MinCpuScore;
+                bool belowMinGpu = gpuScore < sw.MinGpuScore;
+
+                if (missingDedicatedGpu || belowMinRam || belowMinCpu || belowMinGpu)
+                {
+                    var reasons = new List<string>();
+                    if (missingDedicatedGpu) reasons.Add("thiếu GPU rời");
+                    if (belowMinRam) reasons.Add($"RAM {ramGb}GB < tối thiểu {sw.MinRamGb}GB");
+                    if (belowMinCpu) reasons.Add($"CPU ({cpuScore}đ) < tối thiểu {sw.MinCpuScore}đ");
+                    if (belowMinGpu) reasons.Add($"GPU ({gpuScore}đ) < tối thiểu {sw.MinGpuScore}đ");
+
+                    results.Add(new PcSoftwareCompatibilityDto
+                    {
+                        SoftwareId = sw.Id,
+                        SoftwareName = sw.Name,
+                        Category = sw.Category,
+                        Status = "NotRecommended",
+                        StatusLabel = "Không khuyến nghị",
+                        BadgeClass = "bg-danger",
+                        Reason = "Chưa đạt cấu hình tối thiểu: " + string.Join(", ", reasons) + "."
+                    });
+                    continue;
+                }
+
+                bool meetsRecRam = ramGb >= sw.RecRamGb;
+                bool meetsRecCpu = cpuScore >= sw.RecCpuScore;
+                bool meetsRecGpu = gpuScore >= sw.RecGpuScore;
+
+                if (meetsRecRam && meetsRecCpu && meetsRecGpu)
+                {
+                    results.Add(new PcSoftwareCompatibilityDto
+                    {
+                        SoftwareId = sw.Id,
+                        SoftwareName = sw.Name,
+                        Category = sw.Category,
+                        Status = "Smooth",
+                        StatusLabel = "Chạy mượt",
+                        BadgeClass = "bg-success",
+                        Reason = $"Đạt chuẩn khuyến nghị (RAM {ramGb}GB, CPU {cpuScore}đ, GPU {gpuScore}đ)."
+                    });
+                }
+                else
+                {
+                    var notes = new List<string>();
+                    if (!meetsRecRam) notes.Add($"khuyến nghị RAM {sw.RecRamGb}GB");
+                    if (!meetsRecCpu) notes.Add($"khuyến nghị CPU {sw.RecCpuScore}đ");
+                    if (!meetsRecGpu) notes.Add($"khuyến nghị GPU {sw.RecGpuScore}đ");
+
+                    results.Add(new PcSoftwareCompatibilityDto
+                    {
+                        SoftwareId = sw.Id,
+                        SoftwareName = sw.Name,
+                        Category = sw.Category,
+                        Status = "Basic",
+                        StatusLabel = "Chạy cơ bản",
+                        BadgeClass = "bg-warning text-dark",
+                        Reason = "Đạt mức tối thiểu, chạy tác vụ vừa phải (" + string.Join(", ", notes) + ")."
+                    });
+                }
+            }
+
+            return results;
+        }
+
+        internal static int ExtractRamGb(PcComponent? ram)
+        {
+            if (ram == null) return 16;
+            string combined = $"{ram.Name} {ram.SpecsSummary}";
+            int best = 0;
+
+            foreach (Match m in RamKitCapacityRegex().Matches(combined))
+            {
+                if (int.TryParse(m.Groups[1].Value, out int count) &&
+                    int.TryParse(m.Groups[2].Value, out int perStick))
+                {
+                    int total = count * perStick;
+                    if (total is >= 4 and <= 512 && total > best) best = total;
+                }
+            }
+
+            foreach (Match m in RamSingleCapacityRegex().Matches(combined))
+            {
+                if (int.TryParse(m.Groups[1].Value, out int cap) && cap is >= 4 and <= 512 && cap > best)
+                {
+                    best = cap;
+                }
+            }
+
+            return best > 0 ? best : 16;
         }
 
         public async Task<AutoBuildResultDto> AutoBuildPcAsync(int majorId, decimal budgetVnd, string? userId, bool logConsultation = true)
@@ -241,12 +370,24 @@ namespace TuVanPcLaptop.Services
                              .OrderByDescending(c => c.PerformanceScore).FirstOrDefault()
                       ?? cpuPool.First();
 
+            PcComponent PickPreferredRam(PcComponent curCpu, PcComponent curMb, decimal target, bool cheapestOnly = false)
+            {
+                var compatRams = rams.Where(r => IsRamTypeCompatible(curMb.RamType, r.RamType)).ToList();
+                bool isIntelLga1700 = string.Equals(curCpu.Socket, "LGA1700", StringComparison.OrdinalIgnoreCase);
+                var preferred = isIntelLga1700
+                    ? compatRams.Where(r => !IsAmdExpoRam(r)).ToList()
+                    : compatRams;
+                var pool = preferred.Count > 0 ? preferred : compatRams;
+                return cheapestOnly
+                    ? pool.OrderBy(r => r.PriceVnd).First()
+                    : (PickClosestUnder(pool, target) ?? pool.First());
+            }
+
             // Khóa nền tảng tương thích từ CPU
             var mb = PickClosestUnder(mbs.Where(m => m.Socket == cpu.Socket && IsRamTypeCompatible(cpu.RamType, m.RamType)), mbTarget)
                      ?? mbs.Where(m => m.Socket == cpu.Socket).First();
 
-            var ram = PickClosestUnder(rams.Where(r => IsRamTypeCompatible(mb.RamType, r.RamType)), ramTarget)
-                      ?? rams.First(r => IsRamTypeCompatible(mb.RamType, r.RamType));
+            var ram = PickPreferredRam(cpu, mb, ramTarget);
 
             var pcCase = PickClosestUnder(cases.Where(cs => IsFormFactorCompatible(cs.FormFactor, mb.FormFactor)), caseTarget)
                          ?? cases.First(cs => IsFormFactorCompatible(cs.FormFactor, mb.FormFactor));
@@ -297,7 +438,7 @@ namespace TuVanPcLaptop.Services
                     {
                         cpu = cheaperCpu;
                         mb = mbs.Where(m => m.Socket == cpu.Socket && IsRamTypeCompatible(cpu.RamType, m.RamType)).OrderBy(m => m.PriceVnd).First();
-                        ram = rams.Where(r => IsRamTypeCompatible(mb.RamType, r.RamType)).OrderBy(r => r.PriceVnd).First();
+                        ram = PickPreferredRam(cpu, mb, ramTarget, cheapestOnly: true);
                         pcCase = cases.Where(cs => IsFormFactorCompatible(cs.FormFactor, mb.FormFactor)).OrderBy(cs => cs.PriceVnd).First();
                         reduced = true;
                     }
@@ -306,7 +447,10 @@ namespace TuVanPcLaptop.Services
                 {
                     var cheaperSsd = ssds.Where(s => s.PriceVnd < ssd.PriceVnd).OrderByDescending(s => s.PriceVnd).FirstOrDefault();
                     if (cheaperSsd != null) { ssd = cheaperSsd; reduced = true; }
-                    var cheaperRam = rams.Where(r => r.PriceVnd < ram.PriceVnd && IsRamTypeCompatible(mb.RamType, r.RamType)).OrderByDescending(r => r.PriceVnd).FirstOrDefault();
+                    var cheaperRam = rams
+                        .Where(r => r.PriceVnd < ram.PriceVnd && IsRamTypeCompatible(mb.RamType, r.RamType)
+                            && (!string.Equals(cpu.Socket, "LGA1700", StringComparison.OrdinalIgnoreCase) || !IsAmdExpoRam(r)))
+                        .OrderByDescending(r => r.PriceVnd).FirstOrDefault();
                     if (!reduced && cheaperRam != null) { ram = cheaperRam; reduced = true; }
                 }
                 if (!reduced) break;
@@ -330,6 +474,58 @@ namespace TuVanPcLaptop.Services
                     {
                         vga = betterVga;
                         psu = upgradedPsu;
+                    }
+                }
+            }
+
+            // Khử cảnh báo Bottleneck (>= 30đ) nếu sau vòng hạ giá CPU và VGA bị lệch nhau quá nhiều
+            if (!skipDiscreteVga && vga != null && Math.Abs(cpu.PerformanceScore - vga.PerformanceScore) >= 30)
+            {
+                decimal curSpare = budgetVnd - Total();
+                // Ưu tiên 1: nâng nhẹ VGA nếu đủ tiền để vừa cân đối vừa mạnh hơn
+                var balancedVga = vgas
+                    .Where(v => v.PriceVnd > vga.PriceVnd
+                        && (v.PriceVnd - vga.PriceVnd) <= curSpare
+                        && Math.Abs(v.PerformanceScore - cpu.PerformanceScore) < 30)
+                    .OrderByDescending(v => v.PerformanceScore)
+                    .FirstOrDefault();
+
+                if (balancedVga != null)
+                {
+                    int newEst = cpu.TdpWatt + balancedVga.TdpWatt + 100;
+                    var upgradedPsu = PickSafePsu(newEst, cpu, balancedVga, psuTarget, curSpare - (balancedVga.PriceVnd - vga.PriceVnd) + psu.PriceVnd);
+                    if ((Total() - vga.PriceVnd + balancedVga.PriceVnd - psu.PriceVnd + upgradedPsu.PriceVnd) <= budgetVnd)
+                    {
+                        vga = balancedVga;
+                        psu = upgradedPsu;
+                    }
+                }
+                else if (cpu.PerformanceScore - vga.PerformanceScore >= 30)
+                {
+                    // Ưu tiên 2: hạ nhẹ CPU cho cân xứng với VGA hiện tại (giữ tổng tiền <= budgetVnd và 0 lỗi tương thích)
+                    var balancedCpu = cpuPool
+                        .Where(c => Math.Abs(c.PerformanceScore - vga.PerformanceScore) < 30
+                            && mbs.Any(m => m.Socket == c.Socket && IsRamTypeCompatible(c.RamType, m.RamType)))
+                        .OrderByDescending(c => c.PerformanceScore)
+                        .FirstOrDefault();
+                    if (balancedCpu != null)
+                    {
+                        var newMb = PickClosestUnder(mbs.Where(m => m.Socket == balancedCpu.Socket && IsRamTypeCompatible(balancedCpu.RamType, m.RamType)), mbTarget)
+                                    ?? mbs.First(m => m.Socket == balancedCpu.Socket && IsRamTypeCompatible(balancedCpu.RamType, m.RamType));
+                        var newRam = PickPreferredRam(balancedCpu, newMb, ramTarget);
+                        var newCase = PickClosestUnder(cases.Where(cs => IsFormFactorCompatible(cs.FormFactor, newMb.FormFactor)), caseTarget)
+                                      ?? cases.First(cs => IsFormFactorCompatible(cs.FormFactor, newMb.FormFactor));
+                        int newEst = balancedCpu.TdpWatt + vga.TdpWatt + 100;
+                        var newPsu = PickSafePsu(newEst, balancedCpu, vga, psuTarget, psuTarget * 1.5m);
+                        decimal newTotal = balancedCpu.PriceVnd + newMb.PriceVnd + newRam.PriceVnd + vga.PriceVnd + ssd.PriceVnd + newPsu.PriceVnd + newCase.PriceVnd;
+                        if (newTotal <= budgetVnd)
+                        {
+                            cpu = balancedCpu;
+                            mb = newMb;
+                            ram = newRam;
+                            pcCase = newCase;
+                            psu = newPsu;
+                        }
                     }
                 }
             }
@@ -564,6 +760,13 @@ namespace TuVanPcLaptop.Services
         {
             if (string.IsNullOrWhiteSpace(cpuName)) return false;
             return NoIgpuCpuRegex().IsMatch(cpuName) || Ryzen5000NoIgpuRegex().IsMatch(cpuName);
+        }
+
+        internal static bool IsAmdExpoRam(PcComponent ram)
+        {
+            if (ram == null) return false;
+            return (ram.Name?.Contains("EXPO", StringComparison.OrdinalIgnoreCase) == true)
+                || (ram.SpecsSummary?.Contains("EXPO", StringComparison.OrdinalIgnoreCase) == true);
         }
 
         internal static bool IsNonIgpuCpu(PcComponent cpu)
