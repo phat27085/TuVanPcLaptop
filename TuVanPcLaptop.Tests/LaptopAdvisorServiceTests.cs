@@ -453,5 +453,32 @@ namespace TuVanPcLaptop.Tests
 
             Assert.True(top1Ids.Count >= 4, $"Kỳ vọng ít nhất 4 Top 1 khác nhau, thực tế: {top1Ids.Count}");
         }
+
+        [Fact]
+        public async Task RecommendAsync_BalancedLaptopWithNoDrawbacks_ReturnsEmptyConsAndFormats1TbStorage()
+        {
+            using var db = CreateInMemoryDb();
+            db.Majors.Add(new Major { Id = 1, Code = "IT", Name = "Công nghệ Thông tin", WeightCpu = 30, WeightGpu = 10, WeightRam = 25, WeightPortability = 15, WeightDisplay = 10, WeightPrice = 10, IsActive = true });
+            db.Laptops.Add(new Laptop
+            {
+                Id = 100, Brand = "Dell", Model = "Inspiron 14 Plus", PriceVnd = 20_000_000m,
+                CpuName = "Core i7-13620H", CpuScore = 83, GpuName = "Iris Xe", GpuScore = 40,
+                HasDedicatedGpu = false, RamGb = 16, SsdGb = 1024, WeightKg = 1.66m,
+                BatteryHours = 8.0m, PortabilityScore = 78, DisplayScore = 88, ColorGamutPercent = 100,
+                IsRamUpgradeable = true, IsActive = true
+            });
+            await db.SaveChangesAsync();
+
+            var svc = new LaptopAdvisorService(db);
+            var res = await svc.RecommendAsync(new LaptopAdvisorRequest
+            {
+                MajorId = 1, MinBudget = 15_000_000m, MaxBudget = 25_000_000m, Priority = AdvisorPriority.Balanced, LogConsultation = false
+            });
+
+            var item = Assert.Single(res.Recommendations);
+            Assert.Empty(item.Cons);
+            Assert.Contains(item.Pros, p => p.Contains("1 TB"));
+            Assert.DoesNotContain(item.Pros, p => p.Contains("1024GB"));
+        }
     }
 }

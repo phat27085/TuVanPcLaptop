@@ -13,7 +13,7 @@ namespace TuVanPcLaptop.Models
         [Required(ErrorMessage = "Vui lòng nhập tên mẫu máy."), StringLength(150)]
         public string Model { get; set; } = string.Empty;
 
-        [Range(1000000, 200000000, ErrorMessage = "Giá phải lớn hơn 1.000.000₫.")]
+        [Range(1000000, 200000000, ErrorMessage = "Giá phải lớn hơn 1.000.000 đ.")]
         [Column(TypeName = "decimal(18,0)")]
         public decimal PriceVnd { get; set; }
 

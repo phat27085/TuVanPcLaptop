@@ -60,6 +60,26 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     });
+
+    // Toggle Show / Hide Password across all password inputs
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.sta-password-toggle');
+        if (!btn) return;
+        const group = btn.closest('.sta-password-group');
+        const input = group ? group.querySelector('input') : null;
+        if (!input) return;
+
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        const icon = btn.querySelector('i');
+        if (icon) {
+            icon.classList.toggle('bi-eye', !isHidden);
+            icon.classList.toggle('bi-eye-slash', isHidden);
+        }
+        const label = isHidden ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+    });
 });
 
 window.getCsrfToken = function () {

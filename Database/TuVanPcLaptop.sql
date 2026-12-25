@@ -225,7 +225,7 @@ CREATE TABLE dbo.Laptops (
     BatteryHours DECIMAL(4,1) NOT NULL,
     PortabilityScore INT NOT NULL,
     DisplayScore INT NOT NULL,
-    ImageUrl NVARCHAR(300) NOT NULL CONSTRAINT DF_Laptops_ImageUrl DEFAULT N'/images/laptops/ultrabook.svg',
+    ImageUrl NVARCHAR(300) NOT NULL CONSTRAINT DF_Laptops_ImageUrl DEFAULT N'/images/laptops/zenbook-14-oled-ux3405ma.png',
     Description NVARCHAR(600) NULL,
     IsActive BIT NOT NULL CONSTRAINT DF_Laptops_IsActive DEFAULT 1,
     PriceUpdatedAt DATETIME2 NOT NULL CONSTRAINT DF_Laptops_PriceUpdatedAt DEFAULT GETUTCDATE(),
@@ -443,7 +443,7 @@ VALUES
 (N'Lenovo', N'LOQ 15IAX9 (83GS001RVN)', 19490000, N'Intel Core i5-12450HX', 75, N'NVIDIA GeForce RTX 3050 6GB', 68, 1, 16, 512, 15.6, 100, 2.38, 4.5, 44, 84, N'/images/laptops/loq-15iax9-83gs001rvn.jpg', N'Màn hình 100% sRGB hiếm có ở phân khúc dưới 20tr, RTX 3050 6GB làm đồ họa & AutoCAD tốt.'),
 (N'Asus', N'TUF Gaming F15 FX507ZC4', 19990000, N'Intel Core i5-12500H', 77, N'NVIDIA GeForce RTX 3050 4GB', 65, 1, 16, 512, 15.6, 65, 2.20, 5.0, 48, 70, N'/images/laptops/tuf-gaming-f15-fx507zc4.jpg', N'Tản nhiệt khỏe, CPU 12 nhân mạnh mẽ cho lập trình Docker và AutoCAD 2D/3D.'),
 (N'HP', N'Victus 16-r0226TX', 21490000, N'Intel Core i5-13500H', 78, N'NVIDIA GeForce RTX 4050 6GB', 78, 1, 16, 512, 16.1, 65, 2.31, 5.5, 46, 72, N'/images/laptops/victus-16-r0226tx.jpg', N'RTX 4050 6GB mạnh mẽ cho Revit, Blender và render video trong tầm giá 21 triệu.'),
-(N'Asus', N'Zenbook 14 OLED UX3405MA', 22490000, N'Intel Core Ultra 5 125H', 79, N'Intel Arc Graphics', 48, 0, 16, 512, 14.0, 100, 1.20, 11.5, 93, 95, N'/images/laptops/ultrabook.svg', N'Thiết kế kim loại sang trọng chỉ 1.2kg, màn OLED 120Hz chuẩn màu đồ họa 2D.'),
+(N'Asus', N'Zenbook 14 OLED UX3405MA', 22490000, N'Intel Core Ultra 5 125H', 79, N'Intel Arc Graphics', 48, 0, 16, 512, 14.0, 100, 1.20, 11.5, 93, 95, N'/images/laptops/zenbook-14-oled-ux3405ma.png', N'Thiết kế kim loại sang trọng chỉ 1.2kg, màn OLED 120Hz chuẩn màu đồ họa 2D.'),
 (N'Dell', N'Inspiron 14 Plus 7430', 20990000, N'Intel Core i7-13620H', 83, N'Intel UHD Graphics', 32, 0, 16, 1024, 14.0, 100, 1.66, 8.0, 78, 88, N'/images/laptops/inspiron-14-plus-7430.jpg', N'SSD 1TB rộng rãi, CPU i7 dòng H mạnh mẽ cho sinh viên IT cần lưu nhiều máy ảo.'),
 (N'Acer', N'Nitro V ANV15-51-58AN', 21990000, N'Intel Core i5-13420H', 75, N'NVIDIA GeForce RTX 4050 6GB', 78, 1, 16, 512, 15.6, 65, 2.11, 5.0, 50, 70, N'/images/laptops/nitro-v-anv15-51-58an.jpg', N'Hiệu năng GPU RTX 4050 vượt trội trong tầm giá, thích hợp Kiến trúc và Render.'),
 (N'Lenovo', N'ThinkPad T14 Gen 4', 25990000, N'Intel Core i5-1345U', 73, N'Intel Iris Xe Graphics', 36, 0, 16, 512, 14.0, 100, 1.32, 11.0, 91, 86, N'/images/laptops/thinkpad-t14-gen-4.jpg', N'Dòng doanh nhân cao cấp siêu bền, chạy Linux/Docker cực ổn định.'),
@@ -512,7 +512,7 @@ VALUES
 (N'Gigabyte Radeon RX 7600 Gaming OC 8GB', N'GIGABYTE', N'VGA', 6890000, NULL, NULL, NULL, 165, 0, 74, N'8GB GDDR6, 3 quạt mát mẻ', N'/images/components/vga-gigabyte-radeon-rx-7600-gaming-oc-8gb.jpg'),
 (N'MSI GeForce RTX 4060 Ti Ventus 2X 8GB', N'MSI', N'VGA', 10290000, NULL, NULL, NULL, 160, 0, 84, N'Hiệu năng dựng hình 3D & Premiere 4K mạnh mẽ', N'/images/components/vga-msi-geforce-rtx-4060-ti-ventus-2x-8gb.jpg'),
 (N'Gigabyte GeForce RTX 4070 Windforce OC 12GB', N'GIGABYTE', N'VGA', 14990000, NULL, NULL, NULL, 200, 0, 91, N'12GB GDDR6X, xử lý đồ án kiến trúc 3D & AI mượt', N'/images/components/vga-gigabyte-geforce-rtx-4070-windforce-oc-12gb.jpg'),
-(N'ASUS TUF Gaming RTX 4070 SUPER 12GB', N'ASUS', N'VGA', 17490000, NULL, NULL, NULL, 220, 0, 96, N'3 quạt TUF cao cấp, render Blender siêu nhanh', N'/images/components/default-vga.svg'),
+(N'ASUS TUF Gaming RTX 4070 SUPER 12GB', N'ASUS', N'VGA', 17490000, NULL, NULL, NULL, 220, 0, 96, N'3 quạt TUF cao cấp, render Blender siêu nhanh', N'/images/components/vga-asus-tuf-gaming-rtx-4070-super-12gb.png'),
 (N'Sapphire Pulse Radeon RX 7700 XT 12GB', N'Sapphire', N'VGA', 11490000, NULL, NULL, NULL, 245, 0, 87, N'12GB VRAM 192-bit mạnh mẽ phân khúc cận cao cấp', N'/images/components/vga-sapphire-pulse-radeon-rx-7700-xt-12gb.jpg'),
 
 (N'Kingston NV2 500GB PCIe 4.0 NVMe', N'Kingston', N'SSD', 950000, NULL, NULL, NULL, 5, 0, 62, N'M.2 2280 NVMe PCIe 4.0, đọc 3500MB/s', N'/images/components/ssd-kingston-nv2-500gb-pcie-4-0-nvme.jpg'),
@@ -872,5 +872,76 @@ FROM @SeedGuides s
 WHERE NOT EXISTS (SELECT 1 FROM dbo.Guides g WHERE g.Slug = s.Slug);
 GO
 
+-- 4.8. Seed 5 bộ cấu hình PC cộng đồng chuẩn cho 5 ngành học (tương thích 100%, nguồn dư dả)
+DECLARE @AdminId NVARCHAR(450) = (SELECT TOP 1 Id FROM dbo.AspNetUsers WHERE Email = N'admin@studytech.vn');
+
+DECLARE @SeedBuilds TABLE (
+    ShareCode NVARCHAR(16),
+    MajorCode NVARCHAR(30),
+    BuildName NVARCHAR(150),
+    Notes NVARCHAR(500),
+    LikesCount INT,
+    CpuName NVARCHAR(180),
+    MbName NVARCHAR(180),
+    RamName NVARCHAR(180),
+    VgaName NVARCHAR(180),
+    SsdName NVARCHAR(180),
+    PsuName NVARCHAR(180),
+    CaseName NVARCHAR(180)
+);
+
+INSERT INTO @SeedBuilds VALUES
+(N'COMM-IT01', N'IT', N'PC CNTT Quốc dân 15tr (i5-12400F + RTX 3050)', N'Cân mượt VS Code, Docker, Android Studio với 16GB RAM và SSD 1TB rộng rãi.', 24,
+ N'Intel Core i5-12400F', N'MSI PRO B760M-E DDR4', N'Kingston Fury Beast 16GB (2x8GB) DDR4 3200', N'Gigabyte GeForce RTX 3050 Windforce OC 6GB', N'Kingston NV2 1TB PCIe 4.0 NVMe', N'DeepCool PK650D 650W 80 Plus Bronze', N'Montech AIR 100 LITE (mATX)'),
+(N'COMM-GR01', N'GRAPHIC', N'PC Đồ họa 25tr (i5-13400F + RTX 4060)', N'32GB DDR5 + RTX 4060 8GB xử lý mượt Blender, Premiere Pro 4K và Photoshop.', 31,
+ N'Intel Core i5-13400F', N'MSI B760M GAMING PLUS WIFI DDR5', N'Corsair Vengeance 32GB (2x16GB) DDR5 5600', N'ASUS Dual GeForce RTX 4060 OC 8GB', N'WD Black SN770 1TB PCIe 4.0 NVMe', N'DeepCool PK650D 650W 80 Plus Bronze', N'DeepCool CH370 (mATX)'),
+(N'COMM-AR01', N'ARCH_ENG', N'PC Kiến trúc Render 38tr (i7-13700K + RTX 4070)', N'16 nhân 24 luồng + RTX 4070 12GB + nguồn 750W dư tải cho Revit, Lumion, Blender.', 19,
+ N'Intel Core i7-13700K', N'ASUS TUF GAMING B760-PLUS WIFI D5', N'Corsair Vengeance 32GB (2x16GB) DDR5 5600', N'Gigabyte GeForce RTX 4070 Windforce OC 12GB', N'Samsung 980 PRO 1TB PCIe 4.0 NVMe', N'MSI MAG A750BN PCIE5 750W', N'Corsair 4000D Airflow (ATX)'),
+(N'COMM-EC01', N'ECONOMICS', N'PC Kinh tế / Phân tích dữ liệu 13tr (Ryzen 5 5600)', N'Ổn định, tiết kiệm cho SPSS, Excel lớn, Power BI và thuyết trình đa màn hình.', 14,
+ N'AMD Ryzen 5 5600', N'GIGABYTE B550M DS3H', N'Kingston Fury Beast 16GB (2x8GB) DDR4 3200', N'ASUS Phoenix GTX 1650 4GB GDDR6', N'Kingston NV2 500GB PCIe 4.0 NVMe', N'MSI MAG A550BN 550W 80 Plus Bronze', N'Xigmatek NYX 3F (mATX)'),
+(N'COMM-OF01', N'OFFICE', N'PC Văn phòng Tối ưu 11.5tr (i3-12100F + GTX 1650)', N'Chi phí tối ưu nhất cho sinh viên năm 1 học trực tuyến, Word/Excel và xuất 2 màn hình.', 11,
+ N'Intel Core i3-12100F', N'ASUS PRIME H610M-K D4', N'Kingston Fury Beast 16GB (2x8GB) DDR4 3200', N'ASUS Phoenix GTX 1650 4GB GDDR6', N'Kingston NV2 500GB PCIe 4.0 NVMe', N'MSI MAG A550BN 550W 80 Plus Bronze', N'Xigmatek NYX 3F (mATX)');
+
+DECLARE @sc NVARCHAR(16), @mc NVARCHAR(30), @bn NVARCHAR(150), @nt NVARCHAR(500), @lk INT;
+DECLARE @cN NVARCHAR(180), @mN NVARCHAR(180), @rN NVARCHAR(180), @vN NVARCHAR(180), @sN NVARCHAR(180), @pN NVARCHAR(180), @caN NVARCHAR(180);
+
+DECLARE cur CURSOR FOR SELECT ShareCode, MajorCode, BuildName, Notes, LikesCount, CpuName, MbName, RamName, VgaName, SsdName, PsuName, CaseName FROM @SeedBuilds;
+OPEN cur;
+FETCH NEXT FROM cur INTO @sc, @mc, @bn, @nt, @lk, @cN, @mN, @rN, @vN, @sN, @pN, @caN;
+
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM dbo.SavedBuilds WHERE ShareCode = @sc)
+    BEGIN
+        DECLARE @majId INT = (SELECT TOP 1 Id FROM dbo.Majors WHERE Code = @mc);
+        DECLARE @cpuId INT = (SELECT TOP 1 Id FROM dbo.PcComponents WHERE Name = @cN);
+        DECLARE @mbId INT = (SELECT TOP 1 Id FROM dbo.PcComponents WHERE Name = @mN);
+        DECLARE @ramId INT = (SELECT TOP 1 Id FROM dbo.PcComponents WHERE Name = @rN);
+        DECLARE @vgaId INT = (SELECT TOP 1 Id FROM dbo.PcComponents WHERE Name = @vN);
+        DECLARE @ssdId INT = (SELECT TOP 1 Id FROM dbo.PcComponents WHERE Name = @sN);
+        DECLARE @psuId INT = (SELECT TOP 1 Id FROM dbo.PcComponents WHERE Name = @pN);
+        DECLARE @caseId INT = (SELECT TOP 1 Id FROM dbo.PcComponents WHERE Name = @caN);
+
+        IF @cpuId IS NOT NULL AND @mbId IS NOT NULL AND @ramId IS NOT NULL AND @vgaId IS NOT NULL AND @ssdId IS NOT NULL AND @psuId IS NOT NULL AND @caseId IS NOT NULL
+        BEGIN
+            DECLARE @totalPrice DECIMAL(18,0) = (SELECT SUM(PriceVnd) FROM dbo.PcComponents WHERE Id IN (@cpuId, @mbId, @ramId, @vgaId, @ssdId, @psuId, @caseId));
+            DECLARE @totalWatt INT = (SELECT SUM(TdpWatt) FROM dbo.PcComponents WHERE Id IN (@cpuId, @vgaId)) + 100;
+
+            INSERT INTO dbo.SavedBuilds (UserId, MajorId, BuildName, ShareCode, TotalPrice, TotalWattage, Notes, IsPublic, LikesCount)
+            VALUES (@AdminId, @majId, @bn, @sc, @totalPrice, @totalWatt, @nt, 1, @lk);
+
+            DECLARE @newBuildId INT = SCOPE_IDENTITY();
+            INSERT INTO dbo.SavedBuildItems (SavedBuildId, PcComponentId, SlotCategory, Quantity, UnitPriceVnd)
+            SELECT @newBuildId, Id, Category, 1, PriceVnd
+            FROM dbo.PcComponents
+            WHERE Id IN (@cpuId, @mbId, @ramId, @vgaId, @ssdId, @psuId, @caseId);
+        END
+    END
+    FETCH NEXT FROM cur INTO @sc, @mc, @bn, @nt, @lk, @cN, @mN, @rN, @vN, @sN, @pN, @caN;
+END
+
+CLOSE cur;
+DEALLOCATE cur;
+GO
 PRINT N'=== Khởi tạo CSDL TuVanPcLaptopDB thành công! ===';
 GO

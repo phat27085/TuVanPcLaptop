@@ -120,6 +120,55 @@ namespace TuVanPcLaptop.Tests
         }
 
         [Fact]
+        public async Task GuideController_Index_UnaccentedVietnameseQuery_MatchesAccentedGuides()
+        {
+            using var db = CreateDb();
+            db.Guides.AddRange(
+                new Guide
+                {
+                    Id = 1, Title = "Hướng dẫn chọn nguồn PSU an toàn", Slug = "chon-nguon-psu",
+                    Category = "Build PC", Summary = "Tính hệ số nguồn", Content = "Chọn nguồn dư tải.",
+                    IsPublished = true
+                },
+                new Guide
+                {
+                    Id = 2, Title = "Đọc mã CPU Intel", Slug = "doc-ma-cpu",
+                    Category = "Chọn Laptop", Summary = "Ý nghĩa đuôi U, H, HX", Content = "Giải thích dễ hiểu.",
+                    IsPublished = true
+                }
+            );
+            await db.SaveChangesAsync();
+
+            var controller = new GuideController(db);
+
+            var resNguon = Assert.IsType<ViewResult>(await controller.Index("nguon", null));
+            var vmNguon = Assert.IsType<GuideIndexViewModel>(resNguon.Model);
+            Assert.Single(vmNguon.ArticleItems);
+            Assert.Equal("chon-nguon-psu", vmNguon.ArticleItems[0].Slug);
+
+            var resDocMa = Assert.IsType<ViewResult>(await controller.Index("doc ma", null));
+            var vmDocMa = Assert.IsType<GuideIndexViewModel>(resDocMa.Model);
+            Assert.Single(vmDocMa.ArticleItems);
+            Assert.Equal("doc-ma-cpu", vmDocMa.ArticleItems[0].Slug);
+        }
+
+        [Fact]
+        public void GuideContentHelper_FormatSafeHtml_ParsesBoldAndItalicWithoutBreakingMultiplicationOrXss()
+        {
+            var raw = "Công thức: **65W * 1.45** và *Chỉ hiện linh kiện tương thích* cùng 100 * 2 và <script>alert(1)</script>.";
+            var htmlContent = GuideContentHelper.FormatSafeHtml(raw);
+            using var writer = new StringWriter();
+            htmlContent.WriteTo(writer, HtmlEncoder.Default);
+            var html = writer.ToString();
+
+            Assert.Contains("<strong>65W * 1.45</strong>", html);
+            Assert.Contains($"<em>{System.Net.WebUtility.HtmlEncode("Chỉ hiện linh kiện tương thích")}</em>", html);
+            Assert.Contains("100 * 2", html);
+            Assert.DoesNotContain("<script>", html, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", html);
+        }
+
+        [Fact]
         public void GuideContentHelper_ToSlug_NormalizesVietnameseCorrectly()
         {
             var slug = GuideContentHelper.ToSlug("Đọc mã CPU Intel & AMD: Hướng dẫn chọn đúng!");

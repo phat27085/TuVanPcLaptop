@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TuVanPcLaptop.Data;
+using TuVanPcLaptop.Helpers;
 using TuVanPcLaptop.Models;
 using TuVanPcLaptop.Models.ViewModels;
 
@@ -46,11 +47,15 @@ namespace TuVanPcLaptop.Controllers
 
                 if (!string.IsNullOrWhiteSpace(vm.Query))
                 {
-                    var kw = vm.Query;
-                    filtered = filtered.Where(g =>
-                        g.Title.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
-                        g.Summary.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
-                        g.Content.Contains(kw, StringComparison.OrdinalIgnoreCase));
+                    var normKw = GuideContentHelper.NormalizeSearchText(vm.Query);
+                    if (!string.IsNullOrEmpty(normKw))
+                    {
+                        filtered = filtered.Where(g =>
+                            GuideContentHelper.NormalizeSearchText(g.Title).Contains(normKw, StringComparison.Ordinal) ||
+                            GuideContentHelper.NormalizeSearchText(g.Summary).Contains(normKw, StringComparison.Ordinal) ||
+                            GuideContentHelper.NormalizeSearchText(g.Content).Contains(normKw, StringComparison.Ordinal) ||
+                            g.Slug.Contains(normKw, StringComparison.OrdinalIgnoreCase));
+                    }
                 }
 
                 var filteredList = filtered.ToList();

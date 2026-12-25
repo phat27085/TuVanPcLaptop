@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using TuVanPcLaptop.Data;
+using TuVanPcLaptop.Helpers;
 using TuVanPcLaptop.Models;
 using TuVanPcLaptop.Services;
 
@@ -38,6 +39,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.SignIn.RequireConfirmedAccount = false;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
+.AddErrorDescriber<VietnameseIdentityErrorDescriber>()
 .AddDefaultTokenProviders();
 
 builder.Services.ConfigureApplicationCookie(options =>
@@ -85,11 +87,11 @@ builder.Services.AddRateLimiter(options =>
                 <!DOCTYPE html>
                 <html lang="vi"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
                 <title>Quá nhiều yêu cầu - TuVanPcLaptop</title></head>
-                <body style="font-family:system-ui,sans-serif;background:#f6f8fc;color:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:16px;">
-                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:28px;max-width:440px;text-align:center;box-shadow:0 10px 26px rgba(15,23,42,.08);">
-                <h2 style="margin:0 0 10px;color:#dc2626;">Thao tác quá nhanh (HTTP 429)</h2>
-                <p style="color:#475569;line-height:1.5;margin:0 0 20px;">Bạn đã gửi yêu cầu vượt giới hạn an toàn. Vui lòng đợi <strong>1 phút</strong> rồi thử lại.</p>
-                <a href="/Account/Login" style="display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:600;">Quay lại Đăng nhập</a>
+                <body style="font-family:system-ui,-apple-system,sans-serif;background:#fafafa;color:#111111;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:16px;">
+                <div style="background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;padding:28px;max-width:440px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.03);">
+                <h2 style="margin:0 0 10px;color:#b91c1c;">Thao tác quá nhanh (HTTP 429)</h2>
+                <p style="color:#6b7280;line-height:1.5;margin:0 0 20px;">Bạn đã gửi yêu cầu vượt giới hạn an toàn. Vui lòng đợi <strong>1 phút</strong> rồi thử lại.</p>
+                <a href="/Account/Login" style="display:inline-block;background:#111111;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:600;">Quay lại Đăng nhập</a>
                 </div></body></html>
                 """, token);
             return;

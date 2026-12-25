@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TuVanPcLaptop.Data;
@@ -74,10 +75,60 @@ namespace TuVanPcLaptop.Controllers
             return View();
         }
 
+        private static readonly string[] ApiPathPrefixes =
+        [
+            "/AiChat/",
+            "/Feedback/",
+            "/Laptop/ToggleFavorite",
+            "/Account/UpdateFavoriteNote",
+            "/PcBuilder/GetComponents",
+            "/PcBuilder/Validate",
+            "/PcBuilder/AutoBuild",
+            "/PcBuilder/ResolveBuild",
+            "/PcBuilder/SaveBuild",
+            "/PcBuilder/ToggleLike"
+        ];
+
+        internal static bool IsApiOrAjaxRequest(HttpRequest request, string? originalPath)
+        {
+            if (!string.IsNullOrEmpty(originalPath))
+            {
+                foreach (var prefix in ApiPathPrefixes)
+                {
+                    if (originalPath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            if (string.Equals(request.Headers["X-Requested-With"], "XMLHttpRequest", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            var accept = request.Headers.Accept.ToString();
+            return accept.Contains("application/json", StringComparison.OrdinalIgnoreCase)
+                && !accept.Contains("text/html", StringComparison.OrdinalIgnoreCase);
+        }
+
         [Route("/Home/StatusCodePage")]
         public IActionResult StatusCodePage(int code)
         {
             Response.StatusCode = code;
+            var originalPath = HttpContext.Features.Get<IStatusCodeReExecuteFeature>()?.OriginalPath;
+            if (IsApiOrAjaxRequest(Request, originalPath))
+            {
+                return Json(new
+                {
+                    success = false,
+                    error = code == 404
+                        ? "Không tìm thấy tài nguyên hoặc đường dẫn API."
+                        : $"Yêu cầu không hợp lệ (HTTP {code}).",
+                    statusCode = code
+                });
+            }
+
             if (code == 404)
             {
                 return View("~/Views/Shared/NotFound.cshtml");

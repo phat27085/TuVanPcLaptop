@@ -502,8 +502,12 @@ appsettings.Local.json
 secrets.json
 **/secrets.json
 
-# AI agent / IDE assistant metadata (never commit or package)
+# Local IDE / tool metadata
 .agent/
 **/.agent/
 .agents/
 **/.agents/
+
+# Local working directories (keep Git clean)
+BaoCao_DoAn2/
+design-system/

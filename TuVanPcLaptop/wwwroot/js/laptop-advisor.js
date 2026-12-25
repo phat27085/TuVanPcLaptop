@@ -1,5 +1,15 @@
 (function () {
     const formatVnd = (v) => new Intl.NumberFormat('vi-VN').format(v || 0) + ' đ';
+    const escapeHtml = (str) => String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    const safeLocalImg = (src) => {
+        const s = String(src ?? '').trim();
+        return (s.startsWith('/') && !s.startsWith('//')) ? s : '/images/laptops/ultrabook.svg';
+    };
 
     document.addEventListener('DOMContentLoaded', () => {
         // Loading spinner khi submit form tư vấn
@@ -107,11 +117,12 @@
 
                     if (thumbsList) {
                         thumbsList.innerHTML = checked.map(cb => {
-                            const imgSrc = (cb.dataset.img && cb.dataset.img.trim()) ? cb.dataset.img.trim() : '/images/laptops/ultrabook.svg';
+                            const imgSrc = escapeHtml(safeLocalImg(cb.dataset.img));
+                            const safeName = escapeHtml(cb.dataset.name || '');
                             return `
                             <img src="${imgSrc}"
-                                 alt="${cb.dataset.name || ''}"
-                                 title="${cb.dataset.name || ''}"
+                                 alt="${safeName}"
+                                 title="${safeName}"
                                  class="compare-mini-thumb"
                                  onerror="this.onerror=null;this.src='/images/laptops/ultrabook.svg';" />`;
                         }).join('');

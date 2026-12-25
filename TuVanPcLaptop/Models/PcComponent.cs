@@ -16,7 +16,7 @@ namespace TuVanPcLaptop.Models
         [Required(ErrorMessage = "Vui lòng chọn danh mục."), StringLength(30)]
         public string Category { get; set; } = string.Empty;
 
-        [Range(100000, 200000000, ErrorMessage = "Giá phải lớn hơn 100.000₫.")]
+        [Range(100000, 200000000, ErrorMessage = "Giá phải lớn hơn 100.000 đ.")]
         [Column(TypeName = "decimal(18,0)")]
         public decimal PriceVnd { get; set; }
 

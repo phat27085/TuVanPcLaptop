@@ -364,7 +364,7 @@ namespace TuVanPcLaptop.Services
             if (smoothSw.Count > 0)
                 pros.Add($"✅ RAM {laptop.RamGb}GB & cấu hình chạy mượt {string.Join(", ", smoothSw.Take(3))}.");
             else if (laptop.RamGb >= 16)
-                pros.Add($"✅ Sẵn {laptop.RamGb}GB RAM & SSD {laptop.SsdGb}GB đa nhiệm thoải mái.");
+                pros.Add($"✅ Sẵn {laptop.RamGb}GB RAM & SSD {laptop.SsdGb.ToStorageText()} đa nhiệm thoải mái.");
 
             if (laptop.HasDedicatedGpu && laptop.GpuScore >= 65)
                 pros.Add($"✅ Có GPU rời {laptop.GpuName} xử lý tốt đồ họa 3D/render.");
@@ -398,9 +398,6 @@ namespace TuVanPcLaptop.Services
                 cons.Add($"⚠️ Pin khoảng {laptop.BatteryHours:0.#} tiếng, nên mang theo sạc khi học cả ngày.");
             if (laptop.ColorGamutPercent < 70)
                 cons.Add($"⚠️ Độ phủ màu màn hình {laptop.ColorGamutPercent}% sRGB chỉ phù hợp học tập/kỹ thuật cơ bản.");
-
-            if (cons.Count == 0)
-                cons.Add("💡 Cấu hình cân bằng tốt, chưa ghi nhận điểm trừ đáng kể trong tầm giá.");
 
             return (pros.Take(4).ToList(), cons.Take(4).ToList());
         }

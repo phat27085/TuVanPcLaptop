@@ -73,8 +73,10 @@
                 const linksWrap = document.createElement('div');
                 linksWrap.className = 'ai-links-wrap';
                 item.links.forEach(lnk => {
+                    const rawUrl = String(lnk.url || '');
+                    const safeUrl = (rawUrl.startsWith('/') && !rawUrl.startsWith('//')) ? rawUrl : '#';
                     const a = document.createElement('a');
-                    a.href = lnk.url || '#';
+                    a.href = safeUrl;
                     a.className = 'ai-link-chip';
                     a.innerHTML = `<span>${escapeHtml(lnk.title)}</span>${lnk.badge ? `<span class="ai-link-badge">${escapeHtml(lnk.badge)}</span>` : ''}`;
                     linksWrap.appendChild(a);

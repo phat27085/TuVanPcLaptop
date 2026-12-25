@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Quản trị TuVanPcLaptop</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/pixel-mascot.svg" asp-append-version="true" />
     <script>
         (function () {
             var t = localStorage.getItem('sta-theme') || 'light';
@@ -15,35 +16,42 @@
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <style>
-        .admin-sidebar { min-height: 100vh; background: #0f172a; color: #e2e8f0; width: 256px; border-right: 1px solid #1e293b; }
-        .admin-sidebar .nav-link { color: #cbd5e1; border-radius: 10px; margin-bottom: 0.3rem; padding: 0.55rem 0.85rem; transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease; }
-        .admin-sidebar .nav-link:hover { background: #1e293b; color: #ffffff; }
-        .admin-sidebar .nav-link.active { background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #ffffff; font-weight: 600; box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28); }
-        [data-bs-theme="dark"] .admin-sidebar { background: #0f0f0f; color: #f1f1f1; border-right: 1px solid #272727; }
-        [data-bs-theme="dark"] .admin-sidebar .nav-link { color: #aaaaaa; }
-        [data-bs-theme="dark"] .admin-sidebar .nav-link:hover { background: #212121; color: #ffffff; }
-        [data-bs-theme="dark"] .admin-topbar { background: #0f0f0f !important; border-bottom-color: #272727 !important; }
-        [data-bs-theme="dark"] main { background: #0f0f0f; }
+        .admin-sidebar { min-height: 100vh; width: 256px; }
+        .admin-sidebar .nav-link { border-radius: 9px; margin-bottom: 0.3rem; padding: 0.55rem 0.85rem; transition: background-color 0.16s ease, color 0.16s ease; }
     </style>
 </head>
 <body>
-    <div class="d-flex">
+    @{
+        var adminCtrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var navItems = new[]
+        {
+            ("Dashboard", "Dashboard", "bi-speedometer2"),
+            ("Majors", "Ngành & Trọng số", "bi-sliders"),
+            ("Softwares", "Phần mềm", "bi-app-indicator"),
+            ("Laptops", "Quản lý Laptop", "bi-laptop"),
+            ("Components", "Linh kiện PC", "bi-cpu"),
+            ("CommunityBuilds", "Cấu hình Cộng đồng", "bi-collection"),
+            ("Guides", "Cẩm nang", "bi-book"),
+            ("Users", "Người dùng", "bi-people")
+        };
+    }
+
+    <div class="d-flex w-100">
+        <!-- Sidebar Desktop (>= 992px) -->
         <aside class="admin-sidebar p-3 d-none d-lg-flex flex-column flex-shrink-0">
             <a asp-area="" asp-controller="Home" asp-action="Index" class="text-decoration-none text-white fw-bold fs-5 mb-4 d-flex align-items-center gap-2">
                 <i class="bi bi-shield-lock-fill text-warning"></i> Admin Panel
             </a>
-            @{
-                var adminCtrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
-            }
             <ul class="nav nav-pills flex-column mb-auto">
-                <li><a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="nav-link @(adminCtrl == "Dashboard" ? "active" : "")"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
-                <li><a asp-area="Admin" asp-controller="Majors" asp-action="Index" class="nav-link @(adminCtrl == "Majors" ? "active" : "")"><i class="bi bi-sliders me-2"></i>Ngành &amp; Trọng số</a></li>
-                <li><a asp-area="Admin" asp-controller="Softwares" asp-action="Index" class="nav-link @(adminCtrl == "Softwares" ? "active" : "")"><i class="bi bi-app-indicator me-2"></i>Phần mềm</a></li>
-                <li><a asp-area="Admin" asp-controller="Laptops" asp-action="Index" class="nav-link @(adminCtrl == "Laptops" ? "active" : "")"><i class="bi bi-laptop me-2"></i>Quản lý Laptop</a></li>
-                <li><a asp-area="Admin" asp-controller="Components" asp-action="Index" class="nav-link @(adminCtrl == "Components" ? "active" : "")"><i class="bi bi-cpu me-2"></i>Linh kiện PC</a></li>
-                <li><a asp-area="Admin" asp-controller="CommunityBuilds" asp-action="Index" class="nav-link @(adminCtrl == "CommunityBuilds" ? "active" : "")"><i class="bi bi-collection me-2"></i>Cấu hình Cộng đồng</a></li>
-                <li><a asp-area="Admin" asp-controller="Guides" asp-action="Index" class="nav-link @(adminCtrl == "Guides" ? "active" : "")"><i class="bi bi-book me-2"></i>Cẩm nang</a></li>
-                <li><a asp-area="Admin" asp-controller="Users" asp-action="Index" class="nav-link @(adminCtrl == "Users" ? "active" : "")"><i class="bi bi-people me-2"></i>Người dùng</a></li>
+                @foreach (var (ctrl, label, icon) in navItems)
+                {
+                    <li>
+                        <a asp-area="Admin" asp-controller="@ctrl" asp-action="Index"
+                           class="nav-link @(adminCtrl == ctrl ? "active" : "")">
+                            <i class="bi @icon me-2"></i>@label
+                        </a>
+                    </li>
+                }
             </ul>
             <hr class="border-secondary" />
             <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-light">
@@ -51,21 +59,54 @@
             </a>
         </aside>
 
-        <div class="flex-grow-1 d-flex flex-column min-vh-100 min-w-0">
-            <nav class="navbar navbar-expand-lg bg-body border-bottom px-4 py-2 admin-topbar">
-                <span class="fw-bold">@ViewData["Title"]</span>
-                <div class="ms-auto d-flex align-items-center gap-3 small">
-                    <a asp-area="" asp-controller="Home" asp-action="Index" class="d-lg-none btn btn-sm btn-outline-secondary">Trang chủ</a>
+        <!-- Offcanvas Drawer Mobile / Tablet (< 992px) -->
+        <div class="offcanvas offcanvas-start admin-mobile-drawer d-lg-none" tabindex="-1" id="adminMobileDrawer" aria-labelledby="adminMobileDrawerLabel">
+            <div class="offcanvas-header border-bottom">
+                <h5 class="offcanvas-title fw-bold d-flex align-items-center gap-2 mb-0" id="adminMobileDrawerLabel">
+                    <i class="bi bi-shield-lock-fill"></i> Admin Panel
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Đóng"></button>
+            </div>
+            <div class="offcanvas-body d-flex flex-column p-3">
+                <ul class="nav nav-pills flex-column mb-auto">
+                    @foreach (var (ctrl, label, icon) in navItems)
+                    {
+                        <li>
+                            <a asp-area="Admin" asp-controller="@ctrl" asp-action="Index"
+                               class="nav-link @(adminCtrl == ctrl ? "active" : "")">
+                                <i class="bi @icon me-2"></i>@label
+                            </a>
+                        </li>
+                    }
+                </ul>
+                <hr />
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Về trang người dùng
+                </a>
+            </div>
+        </div>
+
+        <div class="flex-grow-1 d-flex flex-column min-vh-100 admin-content-wrapper">
+            <nav class="navbar navbar-expand-lg bg-body border-bottom px-3 px-lg-4 py-2 admin-topbar">
+                <div class="d-flex align-items-center gap-2 min-width-0">
+                    <button type="button" class="btn btn-sm btn-outline-secondary d-lg-none flex-shrink-0"
+                            data-bs-toggle="offcanvas" data-bs-target="#adminMobileDrawer"
+                            aria-controls="adminMobileDrawer" aria-label="Mở menu quản trị">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <span class="fw-bold text-truncate">@ViewData["Title"]</span>
+                </div>
+                <div class="ms-auto d-flex align-items-center gap-2 gap-sm-3 small flex-shrink-0">
                     <button type="button" id="themeToggleBtn" class="btn theme-toggle-btn"
                             aria-label="Chuyển đổi giao diện Sáng / Tối"
                             data-bs-toggle="tooltip" data-bs-placement="bottom" title="Chuyển sang giao diện Tối">
                         <i class="bi bi-moon-stars-fill text-primary"></i>
                     </button>
-                    <span class="text-muted"><i class="bi bi-person-check text-success me-1"></i>@User.Identity?.Name</span>
+                    <span class="text-muted d-none d-sm-inline text-truncate admin-user-label"><i class="bi bi-person-check text-success me-1"></i>@User.Identity?.Name</span>
                 </div>
             </nav>
 
-            <main class="p-4 flex-grow-1">
+            <main class="p-3 p-lg-4 flex-grow-1">
                 @if (TempData["SuccessMessage"] != null)
                 {
                     <div class="alert alert-success alert-dismissible fade show shadow-sm">

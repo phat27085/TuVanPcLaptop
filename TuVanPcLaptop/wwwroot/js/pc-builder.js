@@ -7,6 +7,7 @@
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 
+    const DRAFT_KEY = 'sta_pc_builder_draft_v1';
     const SLOT_KEYS = {
         CPU: 'cpuId',
         Mainboard: 'mainboardId',
@@ -21,11 +22,11 @@
     function buildSpecBadgesHtml(comp) {
         if (!comp) return '';
         const tags = [];
-        if (comp.socket) tags.push(`<span class="badge badge-pastel-info">${comp.socket}</span>`);
-        if (comp.ramType) tags.push(`<span class="badge badge-pastel-info">${comp.ramType}</span>`);
-        if (comp.formFactor) tags.push(`<span class="badge badge-pastel-info">${comp.formFactor}</span>`);
-        if (comp.psuWattage > 0) tags.push(`<span class="badge badge-pastel-warning">${comp.psuWattage}W</span>`);
-        else if (comp.tdpWatt > 0) tags.push(`<span class="badge bg-body-tertiary text-body border">${comp.tdpWatt}W</span>`);
+        if (comp.socket) tags.push(`<span class="badge badge-pastel-info">${escapeHtml(comp.socket)}</span>`);
+        if (comp.ramType) tags.push(`<span class="badge badge-pastel-info">${escapeHtml(comp.ramType)}</span>`);
+        if (comp.formFactor) tags.push(`<span class="badge badge-pastel-info">${escapeHtml(comp.formFactor)}</span>`);
+        if (comp.psuWattage > 0) tags.push(`<span class="badge badge-pastel-warning">${Number(comp.psuWattage) || 0}W</span>`);
+        else if (comp.tdpWatt > 0) tags.push(`<span class="badge bg-body-tertiary text-body border">${Number(comp.tdpWatt) || 0}W</span>`);
         return tags.join(' ');
     }
 
@@ -43,6 +44,20 @@
         let currentBuild = JSON.parse(stateEl.textContent || '{}');
         let currentModalCategory = '';
         let cachedOptions = [];
+
+        const hasAnyPart = (b) => b && Object.values(SLOT_KEYS).some(k => Number(b[k]) > 0);
+        const saveDraft = () => {
+            try {
+                if (hasAnyPart(currentBuild)) {
+                    localStorage.setItem(DRAFT_KEY, JSON.stringify(currentBuild));
+                } else {
+                    localStorage.removeItem(DRAFT_KEY);
+                }
+            } catch { }
+        };
+        const clearDraft = () => {
+            try { localStorage.removeItem(DRAFT_KEY); } catch { }
+        };
         let lastTotalPrice = 0;
 
         const selectedBrandMeta = {
@@ -198,22 +213,22 @@
                     statusTitleEl.textContent = 'Phát hiện lỗi tương thích!';
                     statusTitleEl.className = 'fw-bold text-danger';
                     if (bubbleBox) { bubbleBox.style.background = ''; bubbleBox.classList.add('status-tone-error'); }
-                    (val.errors || []).forEach(e => msgs.push(`<li class="text-danger fw-semibold">❌ ${e}</li>`));
-                    (val.warnings || []).forEach(w => msgs.push(`<li class="text-warning-emphasis">⚠️ ${w}</li>`));
+                    (val.errors || []).forEach(e => msgs.push(`<li class="text-danger fw-semibold">❌ ${escapeHtml(e)}</li>`));
+                    (val.warnings || []).forEach(w => msgs.push(`<li class="text-warning-emphasis">⚠️ ${escapeHtml(w)}</li>`));
                 } else if (val.overallStatus === 'warning') {
                     statusIconEl.classList.remove('d-none');
                     statusIconEl.src = '/images/pixel/icon-warning.svg';
                     statusTitleEl.textContent = 'Cảnh báo hiệu năng / Lưu ý';
                     statusTitleEl.className = 'fw-bold text-warning-emphasis';
                     if (bubbleBox) { bubbleBox.style.background = ''; bubbleBox.classList.add('status-tone-warning'); }
-                    (val.warnings || []).forEach(w => msgs.push(`<li class="text-warning-emphasis">⚠️ ${w}</li>`));
+                    (val.warnings || []).forEach(w => msgs.push(`<li class="text-warning-emphasis">⚠️ ${escapeHtml(w)}</li>`));
                 } else if (val.overallStatus === 'incomplete') {
                     statusIconEl.classList.remove('d-none');
                     statusIconEl.src = '/images/pixel/icon-ok.svg';
                     statusTitleEl.textContent = `Đang hoàn thiện cấu hình (${val.essentialSelectedCount}/${val.essentialTotalCount} linh kiện thiết yếu)`;
                     statusTitleEl.className = 'fw-bold text-primary small';
                     if (bubbleBox) { bubbleBox.style.background = ''; bubbleBox.classList.add('status-tone-incomplete'); }
-                    const missing = (val.missingEssentials || []).join(', ');
+                    const missing = (val.missingEssentials || []).map(escapeHtml).join(', ');
                     msgs.push(`<li class="text-primary">ℹ️ Các linh kiện đã chọn hiện tương thích tốt. Còn thiếu: <strong>${missing}</strong>.</li>`);
                 } else {
                     statusIconEl.classList.remove('d-none');
@@ -372,29 +387,35 @@
             }
 
             pickerListBody.innerHTML = filtered.map(item => {
+                const reason = escapeHtml(item.incompatibilityReason || 'Không tương thích');
+                const safeImg = escapeHtml((item.imageUrl && item.imageUrl.trim() && item.imageUrl.trim().startsWith('/') && !item.imageUrl.trim().startsWith('//'))
+                    ? item.imageUrl.trim()
+                    : '/images/pixel-mascot.svg');
+                const safeName = escapeHtml(item.name || '');
+                const safeSpecs = escapeHtml(item.specsSummary || '');
                 const badge = item.isCompatible
                     ? '<span class="badge badge-pastel-success">Tương thích</span>'
-                    : `<span class="badge bg-danger" title="${item.incompatibilityReason || ''}">${item.incompatibilityReason || 'Không tương thích'}</span>`;
+                    : `<span class="badge bg-danger" title="${reason}">${reason}</span>`;
 
                 return `
                     <tr>
                         <td>
                             <div class="d-flex align-items-center gap-3">
                                 <div class="comp-thumb-box">
-                                    <img src="${(item.imageUrl && item.imageUrl.trim()) ? item.imageUrl : '/images/pixel-mascot.svg'}" alt="${escapeHtml(item.name)}"
+                                    <img src="${safeImg}" alt="${safeName}"
                                          onerror="this.onerror=null;this.src='/images/pixel-mascot.svg';" />
                                 </div>
                                 <div>
-                                    <div class="fw-semibold">${item.name}</div>
+                                    <div class="fw-semibold">${safeName}</div>
                                     <div class="d-flex flex-wrap gap-1 my-1">${buildSpecBadgesHtml(item)} ${badge}</div>
-                                    <div class="small text-muted">${item.specsSummary || ''}</div>
+                                    <div class="small text-muted">${safeSpecs}</div>
                                 </div>
                             </div>
                         </td>
-                        <td class="text-center"><span class="badge bg-secondary">${item.performanceScore}/100</span></td>
+                        <td class="text-center"><span class="badge bg-secondary">${Number(item.performanceScore) || 0}/100</span></td>
                         <td class="text-end fw-bold text-danger text-nowrap">${formatVnd(item.priceVnd)}</td>
                         <td class="text-end">
-                            <button type="button" class="btn btn-sm ${item.isCompatible ? 'btn-primary' : 'btn-outline-danger'} btn-choose-comp" data-id="${item.id}">
+                            <button type="button" class="btn btn-sm ${item.isCompatible ? 'btn-primary' : 'btn-outline-danger'} btn-choose-comp" data-id="${Number(item.id) || 0}">
                                 Chọn
                             </button>
                         </td>
@@ -407,6 +428,7 @@
                     const chosen = cachedOptions.find(x => x.id === id);
                     if (!chosen) return;
                     currentBuild[SLOT_KEYS[currentModalCategory]] = chosen.id;
+                    saveDraft();
                     updateSlotRowUI(currentModalCategory, chosen);
                     pickerModal?.hide();
                     syncBuildState(currentModalCategory);
@@ -423,6 +445,7 @@
             btn.addEventListener('click', () => {
                 const cat = btn.dataset.category;
                 currentBuild[SLOT_KEYS[cat]] = null;
+                saveDraft();
                 updateSlotRowUI(cat, null);
                 syncBuildState();
             });
@@ -433,6 +456,7 @@
                 currentBuild[key] = null;
                 updateSlotRowUI(cat, null);
             });
+            clearDraft();
             syncBuildState();
             window.showToast?.('Đã làm mới bảng cấu hình PC', 'info');
         });
@@ -460,6 +484,7 @@
                 const res = await resp.json();
                 if (res.success) {
                     currentBuild = res.build;
+                    saveDraft();
                     Object.entries(SLOT_KEYS).forEach(([cat]) => {
                         updateSlotRowUI(cat, res.components[cat] || null);
                     });
@@ -565,6 +590,7 @@
                 }
                 if (res.success) {
                     sessionStorage.removeItem('pendingPcBuild');
+                    clearDraft();
                     const fullUrl = window.location.origin + res.shareUrl;
                     resultBox.className = 'alert alert-success mt-3';
                     resultBox.innerHTML = `
@@ -610,11 +636,66 @@
                     Object.entries(SLOT_KEYS).forEach(([cat]) => {
                         updateSlotRowUI(cat, data.components[cat] || null);
                     });
+                    saveDraft();
                     syncBuildState();
                 });
                 return;
             } catch {
                 sessionStorage.removeItem('pendingPcBuild');
+            }
+        }
+
+        // Khôi phục bản nháp localStorage nếu chưa có cấu hình nạp sẵn
+        let draftRaw = null;
+        try { draftRaw = localStorage.getItem(DRAFT_KEY); } catch { draftRaw = null; }
+        if (draftRaw && !hasInitial && !urlParams.get('loadShareCode') && urlParams.get('openAutoBuild') !== '1') {
+            try {
+                const parsed = JSON.parse(draftRaw);
+                if (!parsed || typeof parsed !== 'object') {
+                    clearDraft();
+                } else {
+                    const candidate = {};
+                    Object.values(SLOT_KEYS).forEach(k => {
+                        const n = parseInt(parsed[k], 10);
+                        candidate[k] = Number.isInteger(n) && n > 0 ? n : null;
+                    });
+                    if (hasAnyPart(candidate)) {
+                        fetch('/PcBuilder/ResolveBuild', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'RequestVerificationToken': window.getCsrfToken ? window.getCsrfToken() : ''
+                            },
+                            body: JSON.stringify(candidate)
+                        })
+                        .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+                        .then(data => {
+                            let resolvedCount = 0;
+                            const comps = (data && data.components) ? data.components : {};
+                            Object.entries(SLOT_KEYS).forEach(([cat, key]) => {
+                                const comp = comps[cat] || null;
+                                currentBuild[key] = comp ? comp.id : null;
+                                if (comp) resolvedCount++;
+                                updateSlotRowUI(cat, comp);
+                            });
+                            if (resolvedCount > 0) {
+                                saveDraft();
+                                window.showToast?.('Đã khôi phục cấu hình PC bạn đang ráp dở', 'info');
+                            } else {
+                                clearDraft();
+                            }
+                            syncBuildState();
+                        })
+                        .catch(() => {
+                            clearDraft();
+                            syncBuildState();
+                        });
+                        return;
+                    }
+                    clearDraft();
+                }
+            } catch {
+                clearDraft();
             }
         }
 

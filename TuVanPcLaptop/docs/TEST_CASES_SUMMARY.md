@@ -1,6 +1,6 @@
 # Bảng Tổng hợp Kiểm thử Đơn vị (xUnit Unit Tests — `TuVanPcLaptop.Tests`)
 
-Tài liệu này tổng hợp **68 ca kiểm thử (Test Cases)** sử dụng **xUnit** và **EntityFrameworkCore.InMemory** trên các dịch vụ nghiệp vụ cốt lõi, phân hệ Cẩm nang, so sánh PC chống IDOR, tài khoản cá nhân, quản trị và các bảng tương tác của hệ thống **TuVanPcLaptop**, phục vụ trình bày trong **Chương 4 – Kiểm thử & Đánh giá** của Báo cáo Đồ án 2.
+Tài liệu này tổng hợp **73 ca kiểm thử (Test Cases)** sử dụng **xUnit** và **EntityFrameworkCore.InMemory** trên các dịch vụ nghiệp vụ cốt lõi, phân hệ Cẩm nang, so sánh PC chống IDOR, tài khoản cá nhân, quản trị, Việt hóa lỗi Identity, phản hồi JSON API 404 và các bảng tương tác của hệ thống **TuVanPcLaptop**, phục vụ trình bày trong **Chương 4 – Kiểm thử & Đánh giá** của Báo cáo Đồ án 2.
 
 ---
 
@@ -34,7 +34,7 @@ Tài liệu này tổng hợp **68 ca kiểm thử (Test Cases)** sử dụng **
 
 ---
 
-## 2. Phân hệ Tư vấn Laptop (`LaptopAdvisorServiceTests` — 29 Test Runs)
+## 2. Phân hệ Tư vấn Laptop (`LaptopAdvisorServiceTests` — 30 Test Runs)
 
 | Mã TC | Tên Test Method | Kịch bản kiểm thử | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|
@@ -57,10 +57,11 @@ Tài liệu này tổng hợp **68 ca kiểm thử (Test Cases)** sử dụng **
 | TC-LT-25..27 | `FormatHelper_ToConsultationTypeLabel_MapsAllTypesToVietnamese` (3 Types) | Chuyển đổi 3 mã `Type` sang tiếng Việt | Trả về `Tư vấn Laptop`, `Auto-Build PC`, `Build PC thủ công` | Passed |
 | TC-LT-28 | `RecommendAsync_DifferentMajors_ReturnDistinctTop1Categories` | So sánh Top 1 giữa `Đồ họa`, `Kinh tế (Performance)`, `Văn phòng (Budget)` | Phân hóa rõ Creator 100% sRGB / Ultrabook CPU mạnh / Máy giá tốt | Passed |
 | TC-LT-29 | `RecommendAsync_FivePrioritiesOnItMajor_ProduceAtLeastFourDistinctTop1` | 5 tiêu chí ưu tiên trên ngành `CNTT` (12–24tr) | Cho ra tối thiểu 4 mẫu Top 1 khác nhau | Passed |
+| TC-LT-30 | `RecommendAsync_BalancedLaptopWithNoDrawbacks_ReturnsEmptyConsAndFormats1TbStorage` | Máy cân bằng 16GB / SSD 1024GB không có nhược điểm | `Cons` rỗng (không chèn fallback vào hộp vàng), `Pros` hiển thị `1 TB` | Passed |
 
 ---
 
-## 3. Phân hệ Cẩm nang, So sánh PC, Tài khoản, Chat AI & Quản trị (`GuideTests` + `PcBuilderCompareAndAccountTests` + `AiChatServiceTests` + `FeedbackAndLikesTests` + `AdminUsersControllerTests` — 12 Tests)
+## 3. Phân hệ Cẩm nang, So sánh PC, Tài khoản, Chat AI, Bảo mật & Quản trị (`GuideTests` + `IdentityAndStatusCodeTests` + `PcBuilderCompareAndAccountTests` + `AiChatServiceTests` + `FeedbackAndLikesTests` + `AdminUsersControllerTests` — 16 Tests)
 
 | Mã TC | Tên Test Method | Kịch bản kiểm thử | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|
@@ -76,7 +77,11 @@ Tài liệu này tổng hợp **68 ca kiểm thử (Test Cases)** sử dụng **
 | TC-FB-01 | `SavedBuildLike_EnforcesSingleLikePerUserPerBuild` | Lưu lượt thích vào `SavedBuildLikes` theo khóa ghép `(UserId, SavedBuildId)` | Ghi nhận đúng 1 lượt thích duy nhất cho mỗi tài khoản | Passed |
 | TC-FB-02 | `RecommendationFeedback_SavesHelpfulAndComment` | Lưu đánh giá 👍/👎 vào `RecommendationFeedbacks` | Lưu đầy đủ `FeatureType`, `IsHelpful`, `Comment` | Passed |
 | TC-AD-01 | `Edit_WeakPassword_DoesNotSavePartialChanges` | Admin đổi Họ tên + nhập mật khẩu yếu `"123"` ở `Users/Edit` | Trả `ModelState` lỗi, Họ tên trong DB không bị lưu dở dang | Passed |
+| TC-GD-05 | `GuideController_Index_UnaccentedVietnameseQuery_MatchesAccentedGuides` | Tìm kiếm không dấu `"nguon"` và `"doc ma"` trên `/Guide` | Khớp chính xác bài chứa `"nguồn"` và `"Đọc mã"` | Passed |
+| TC-GD-06 | `GuideContentHelper_FormatSafeHtml_ParsesBoldAndItalicWithoutBreakingMultiplicationOrXss` | Nội dung chứa `**65W * 1.45**`, `*in nghiêng*`, `100 * 2`, `<script>` | Parse `<strong>` & `<em>` đúng, giữ nguyên phép nhân `*`, encode `<script>` | Passed |
+| TC-AU-01 | `VietnameseIdentityErrorDescriber_ReturnsVietnameseMessages` | Kiểm tra `DuplicateEmail`, `DuplicateUserName`, `PasswordTooShort`, `PasswordRequiresNonAlphanumeric` | Trả về thông báo lỗi tiếng Việt tự nhiên, không còn tiếng Anh mặc định | Passed |
+| TC-AU-02 | `HomeController_StatusCodePage_ReturnsJsonForApiAndAjax_ReturnsViewForHtml` | ReExecute 404 cho `/PcBuilder/ToggleLike`, request `XMLHttpRequest` và HTML `/khong-ton-tai` | API/AJAX trả `JsonResult` HTTP `404`; HTML trả View `NotFound.cshtml` | Passed |
 
 ---
 
-**Kết quả thực thi lệnh `dotnet test TuVanPcLaptop.sln`:** **68/68 Passed (0 Failed, 0 Skipped, 0 Warnings)**.
+**Kết quả thực thi lệnh `dotnet test TuVanPcLaptop.sln`:** **73/73 Passed (0 Failed, 0 Skipped, 0 Warnings)**.

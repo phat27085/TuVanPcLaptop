@@ -40,7 +40,12 @@
 
                     <div class="mb-3">
                         <label asp-for="Password" class="form-label fw-semibold"></label>
-                        <input asp-for="Password" id="loginPassword" class="form-control" placeholder="••••••" />
+                        <div class="input-group sta-password-group">
+                            <input asp-for="Password" id="loginPassword" class="form-control" placeholder="••••••" />
+                            <button type="button" class="btn btn-outline-secondary sta-password-toggle" aria-label="Hiện mật khẩu" title="Hiện mật khẩu">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
                         <span asp-validation-for="Password" class="text-danger small"></span>
                     </div>
 

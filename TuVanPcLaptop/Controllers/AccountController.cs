@@ -104,9 +104,17 @@ namespace TuVanPcLaptop.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
+            var addedMessages = new HashSet<string>(StringComparer.Ordinal);
             foreach (var error in result.Errors)
             {
-                ModelState.AddModelError(string.Empty, error.Description);
+                var message = (error.Code is "DuplicateEmail" or "DuplicateUserName")
+                    ? "Email này đã được đăng ký. Vui lòng dùng email khác hoặc đăng nhập."
+                    : error.Description;
+
+                if (addedMessages.Add(message))
+                {
+                    ModelState.AddModelError(string.Empty, message);
+                }
             }
             return View(model);
         }

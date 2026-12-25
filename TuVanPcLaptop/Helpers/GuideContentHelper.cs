@@ -14,6 +14,34 @@ namespace TuVanPcLaptop.Helpers
         [GeneratedRegex(@"\*\*(.+?)\*\*", RegexOptions.CultureInvariant)]
         private static partial Regex BoldSyntaxRegex();
 
+        [GeneratedRegex(@"(?<!\*)\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\*)", RegexOptions.CultureInvariant)]
+        private static partial Regex ItalicSyntaxRegex();
+
+        [GeneratedRegex(@"\s+", RegexOptions.CultureInvariant)]
+        private static partial Regex MultiSpaceRegex();
+
+        /// <summary>
+        /// Chuẩn hóa chuỗi tiếng Việt phục vụ tìm kiếm không dấu (không phân biệt hoa/thường, gộp khoảng trắng).
+        /// </summary>
+        public static string NormalizeSearchText(string? input)
+        {
+            if (string.IsNullOrWhiteSpace(input)) return string.Empty;
+
+            var replaced = input.Trim().Replace('đ', 'd').Replace('Đ', 'd');
+            var normalized = replaced.Normalize(NormalizationForm.FormD);
+            var sb = new StringBuilder(normalized.Length);
+            foreach (var ch in normalized)
+            {
+                if (CharUnicodeInfo.GetUnicodeCategory(ch) != UnicodeCategory.NonSpacingMark)
+                {
+                    sb.Append(char.ToLowerInvariant(ch));
+                }
+            }
+
+            var ascii = sb.ToString().Normalize(NormalizationForm.FormC);
+            return MultiSpaceRegex().Replace(ascii, " ").Trim();
+        }
+
         /// <summary>
         /// Tạo slug URL không dấu, gọn gàng từ tiêu đề tiếng Việt.
         /// </summary>
@@ -65,7 +93,8 @@ namespace TuVanPcLaptop.Helpers
             static string EncodeInline(string text)
             {
                 var encoded = WebUtility.HtmlEncode(text);
-                return BoldSyntaxRegex().Replace(encoded, "<strong>$1</strong>");
+                var withBold = BoldSyntaxRegex().Replace(encoded, "<strong>$1</strong>");
+                return ItalicSyntaxRegex().Replace(withBold, "<em>$1</em>");
             }
 
             foreach (var rawLine in lines)

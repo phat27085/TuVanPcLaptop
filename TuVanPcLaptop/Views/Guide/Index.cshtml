@@ -66,7 +66,7 @@ else
             </form>
 
             <div class="d-flex flex-wrap gap-2 align-items-center" role="navigation" aria-label="Lọc theo danh mục cẩm nang">
-                <a asp-action="Index" asp-route-q="@Model.Query"
+                <a asp-action="Index"
                    class="btn btn-sm rounded-pill px-3 fw-semibold @(string.IsNullOrWhiteSpace(Model.SelectedCategory) ? "btn-primary" : "btn-outline-secondary")">
                     Tất cả <span class="ms-1 opacity-75">(@Model.TotalPublishedCount)</span>
                 </a>
@@ -74,12 +74,24 @@ else
                 {
                     var isSelected = string.Equals(Model.SelectedCategory, cat, StringComparison.OrdinalIgnoreCase);
                     var count = Model.CategoryCounts.TryGetValue(cat, out var c) ? c : 0;
-                    <a asp-action="Index" asp-route-category="@cat" asp-route-q="@Model.Query"
+                    <a asp-action="Index" asp-route-category="@cat"
                        class="btn btn-sm rounded-pill px-3 fw-semibold @(isSelected ? "btn-primary" : "btn-outline-secondary")">
                         @cat <span class="ms-1 opacity-75">(@count)</span>
                     </a>
                 }
             </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Query))
+            {
+                <div class="d-flex align-items-center flex-wrap gap-2 mt-3 pt-2 border-top small">
+                    <span class="badge badge-editorial-neutral rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2">
+                        <span>Đang tìm: <strong>@Model.Query</strong></span>
+                        <a asp-action="Index" asp-route-category="@Model.SelectedCategory"
+                           class="text-reset text-decoration-none fw-bold lh-1"
+                           aria-label="Xóa từ khóa tìm kiếm" title="Xóa từ khóa">×</a>
+                    </span>
+                </div>
+            }
         </div>
     </div>
 
@@ -108,7 +120,7 @@ else
                     var item = Model.DictionaryItems[i];
                     var headingId = $"dictHead_{item.Id}";
                     var collapseId = $"dictBody_{item.Id}";
-                    var searchBlob = $"{item.Title} {item.Summary} {item.Content}".ToLowerInvariant();
+                    var searchBlob = GuideContentHelper.NormalizeSearchText($"{item.Title} {item.Summary} {item.Content}");
                     <div class="accordion-item guide-searchable mb-2 border rounded-4 overflow-hidden bg-body shadow-sm"
                          data-search="@searchBlob" data-kind="dict">
                         <h2 class="accordion-header" id="@headingId">
@@ -160,7 +172,7 @@ else
             <div class="row g-4">
                 @foreach (var art in Model.ArticleItems)
                 {
-                    var searchBlob = $"{art.Title} {art.Summary} {art.Content}".ToLowerInvariant();
+                    var searchBlob = GuideContentHelper.NormalizeSearchText($"{art.Title} {art.Summary} {art.Content}");
                     <div class="col-md-6 col-lg-4 guide-searchable" data-search="@searchBlob" data-kind="article">
                         <article class="card card-hover h-100 bg-body">
                             <div class="card-body d-flex flex-column p-4">
@@ -200,8 +212,16 @@ else
 
             if (!searchInput || items.length === 0) return;
 
+            const normalizeVi = (s) => (s || '')
+                .toLowerCase()
+                .replace(/[đĐ]/g, 'd')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
             function filterInstant() {
-                const kw = (searchInput.value || '').trim().toLowerCase();
+                const kw = normalizeVi(searchInput.value);
                 let dictVisible = 0;
                 let artVisible = 0;
 
